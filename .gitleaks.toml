@@ -7,8 +7,10 @@ title = "gitleaks config"
 [extend]
 useDefault = true
 
+# 文書（.md）は例示・ダミー値を含むため許可する。実 secret は文書に書かず、.env 等も commit しない。
+# 許可を広げすぎると検出漏れになるため、.md 以外の追加は理由を残して最小限にする。
 [allowlist]
-description = "プレースホルダー・ダミー値・生成物のみ許可"
+description = "プレースホルダー・ダミー値・生成物・手順書のみ許可"
 paths = [
   '''\.gitleaks\.toml''',
   '''\.md$''',

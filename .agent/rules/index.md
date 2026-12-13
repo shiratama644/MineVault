@@ -8,9 +8,9 @@
 
 | ファイル | 内容 | 発火条件（paths） |
 | :--- | :--- | :--- |
-| [01_information-hierarchy.md](./01_information-hierarchy.md) | 情報の正本と優先順位（AGENTS.md・docs・skills の役割） | Markdown と `docs/` |
-| [02_git-workflow.md](./02_git-workflow.md) | Git 運用、環境復旧、フック | `.git/`、`.agent/hooks/` |
-| [03_doc-style.md](./03_doc-style.md) | 文書の書式と文体 | `docs/**/*.md`、`README.md` |
+| [01_information-hierarchy.md](./01_information-hierarchy.md) | 情報の正本と優先順位（AGENTS.md・docs・skills の役割） | Markdown（`**/*.md`）・`docs/`・`.agent/` |
+| [02_git-workflow.md](./02_git-workflow.md) | Git 運用、環境復旧、フック | `.git/`、`.agent/hooks/`、`AGENTS.md` |
+| [03_doc-style.md](./03_doc-style.md) | 文書の書式と文体 | `docs/**/*.md`、`README.md`、`AGENTS.md` |
 | [04_verification.md](./04_verification.md) | 検証・品質保証（`make check` など） | 全般（常時） |
 | [05_communication.md](./05_communication.md) | コミュニケーション規約の詳細（`AGENTS.md §7` の正本。報告の型・事実と推測の分離・質問・Web 検索・失敗時の 3 段） | 全般（常時） |
 | [06_autonomy.md](./06_autonomy.md) | 自律的なタスク遂行の詳細（`AGENTS.md §1.3` の正本。目的優先・範囲の線引き・裁量と安全性・追加作業の報告） | 全般（常時） |

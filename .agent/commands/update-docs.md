@@ -25,10 +25,12 @@ Sync documentation with the codebase, generating from source-of-truth files.
 ```markdown
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start development server with hot reload |
-| `npm run build` | Production build with type checking |
-| `npm test` | Run test suite with coverage |
+| `<dev command>` | Start the project |
+| `<build command>` | Production build |
+| `<test command>` | Run the test suite |
 ```
+
+`<>` は例。検出した `package.json` / `Makefile` 等の実際のコマンドに置き換える。
 
 ## Step 3: Generate Environment Documentation
 

@@ -144,9 +144,9 @@ Detect the project type from config files (`package.json`, `Cargo.toml`, `go.mod
 **Node.js / TypeScript** (has `package.json`):
 ```bash
 <project type-check command>  # Type check (use the one defined by the project)
-npm run lint                                                    # Lint
-npm test                                                        # Tests
-npm run build                                                   # Build
+<project lint command>        # Lint (use the one defined by the project)
+<project test command>        # Tests (run once, not watch mode)
+<project build command>       # Build (use the one defined by the project)
 ```
 
 **Rust** (has `Cargo.toml`):
