@@ -28,7 +28,7 @@ paths:
 | `docs/planning/` | 個別タスクの計画 | `_TEMPLATE.md` 準拠 |
 | `docs/research/` | 調査結果 | `<TOPIC>_RESEARCH.md` |
 | `docs/audit/` | 差分・問題・活動の記録 | `diff-{context}.md` / `issues-{context}.md` / `activity.md` |
-| `docs/ops/` | 運用手順 | 大文字スネークケース（例: `RELEASE.md`） |
+| `docs/ops/` | 運用手順 | 大文字スネークケース（例: `RELEASE.md`）。目次は `index.md` |
 
 計画書の必須セクション: 開始前確認、目的、変更範囲、禁止事項、完了条件、停止条件、実績と証拠。
 

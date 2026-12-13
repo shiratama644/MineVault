@@ -17,7 +17,7 @@
 ├── rules/                     # トピック別ルール（pathsで発火条件を絞れる）。入口は rules/index.md
 │   ├── index.md
 │   └── common/                # ECC 由来の共通規約 10 件（一部は paths でコード系に限定）
-├── skills/<name>/SKILL.md     # 再利用プロンプト（46 件。入口は skills/index.md）
+├── skills/<name>/SKILL.md     # 再利用プロンプト（47 件。入口は skills/index.md）
 ├── agents/                    # サブエージェント定義（planner, architect, code-explorer, docs-lookup ほか）
 ├── hooks/                     # フック手順(.md) + 実行スクリプト(.sh)
 │   ├── index.md
@@ -84,6 +84,7 @@ sh .agent/hooks/session-start.sh | head -c 200                                  
 - **workflows/** の `implement-task.js` は探索・計画・テスト観点・検証計画まで。**実装や検証の成功を保証しない**（戻り値 `ready_for_implementation`）。
 - 作業用ログはテンプレートに同梱しない。進捗・検証証拠は `docs/task-list.md` に記録する。
 - 上流から取り込んだ skill / agent / command / hook は出典を `skills/index.md` と `THIRD_PARTY_NOTICES.md` に記録する。
+- 入口索引（rules / skills / hooks）・`docs/README.md`・skills/agents の frontmatter は `bun run index`（`bun run check` に含む）が検査する。
 
 ## 新規プロジェクトへの適用手順
 

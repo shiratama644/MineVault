@@ -6,13 +6,16 @@
 TEMPLATE_REPO/
 ├── AGENTS.md              # 作業規約（§1〜§5・§7・§8は汎用、§6はプロジェクト固有）
 ├── CLAUDE.md              # AGENTS.md への symlink
+├── .claude -> .agent      # .agent への symlink
 ├── README.md              # プロジェクトの概要（テンプレート利用時に書き換える）
 ├── LICENSE
-├── Makefile               # 検証の入口（check / links / mermaid / setup）
+├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks / setup）
 ├── package.json / bun.lock # Bun の依存・検証・setup の入口
 ├── patches/               # Bun install で適用する agents-md-lint の修正
 ├── .githooks/             # Bun 検証と commit-msg フック
 ├── biome.json             # JSON / JS / TS / CSS の整形と lint
+├── tsconfig.json          # 型検査の対象（scripts/ と tests/）
+├── knip.jsonc             # 未使用コード・依存の独立ゲート設定
 ├── .editorconfig          # エディタ間の基本書式
 ├── .gitleaks.toml         # 秘密情報検出の許可リスト
 ├── .gitignore
@@ -20,14 +23,18 @@ TEMPLATE_REPO/
 │   ├── setup.ts / setup_manifest.ts / setup_schema.ts # 初期設定・選択肢・Zod スキーマ
 │   ├── verify_generated.ts # 生成物の静的検査・明示ビルド
 │   ├── check.ts / check_agents.ts / walk.ts # 全ゲート・指示ファイル・ファイル列挙
-│   ├── install_hooks.ts # Git フックの安全な導入
+│   ├── check_index.ts     # 入口索引と frontmatter
 │   ├── check_doc_links.ts # Markdown の内部リンク
 │   ├── check_mermaid.ts   # Mermaid 図の宣言
-│   └── check_language.ts  # 日本語・英語ゲート
-├── tests/                 # セットアップ・スキーマ・npm bin の回帰テスト
+│   ├── check_language.ts  # 日本語・英語ゲート
+│   ├── check_commit.ts / conventional_commit.ts # コミットメッセージ形式
+│   ├── git_report.ts      # 読み取り専用の Git/PR レポート
+│   └── install_hooks.ts   # Git フックの安全な導入
+├── tests/                 # セットアップ・スキーマ・コミット・Git レポート・フック・knip・計画検証・索引の回帰テスト
 ├── .github/               # CI・リリース・依存関係レビュー・dependabot
 ├── .agent/                # Agent の設定と知識（.claude はここへの symlink）
 │   ├── README.md          # .agent/ の説明
+│   ├── THIRD_PARTY_NOTICES.md # 取り込んだ上流 OSS のライセンス表示
 │   ├── settings.json      # 共有設定（permissions・hooks・env）
 │   ├── rules/             # トピック別ルール
 │   ├── skills/            # 分野別ノウハウ（入口: skills/index.md）
@@ -74,4 +81,6 @@ TEMPLATE_REPO/
 - フックのスクリプトは POSIX `sh` で書き、判定は JSON を stdout へ出して `exit 0` で返す（PreToolUse は `hookSpecificOutput.permissionDecision`、PostToolUse は top-level `decision`）。exit code の意味は公式リファレンスに従い、`.agent/hooks/index.md` に規約を記録する。
 - 環境に依存する設定（OS・ランタイム・外部サービス）はテンプレート本体に入れず、`AGENTS.md §6` に書く。
 - 図の正本は `.md` 内の Mermaid ソースで、生成物の画像をリポジトリに置かない。図の検証は `make mermaid`。
+- `.agent` の入口索引（rules / skills / hooks）・`docs/README.md` の網羅・skills/agents の frontmatter は `make index`（`bun run check` の 1 ゲート）で検査する。索引の内容の妥当性はレビューで確認する。
 - `scripts/` の検証スクリプトは TypeScript / Bun を前提とする。日本語判定には Bun 管理の `iconv-lite` を用いる。
+- `biome.json` は `.agent/skills` と `.agent/workflows` を除外し、`tsconfig.json` の型検査は `scripts/` と `tests/` を対象にする。スキル内のサンプルコードは言語ゲートと knip の対象で、Biome・型検査の対象外。

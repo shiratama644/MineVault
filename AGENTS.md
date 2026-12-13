@@ -61,7 +61,7 @@ AI Agent が本プロジェクトを変更する時の**開発規約**。最優�
 ### 3.1 検証コマンドの実行
 - **定義された検証手段のみ**を使う。未記録のコマンドを捏造・実行しない（正本は §6.1。無ければ先に確認する）。
 - commit 前に記録済み検証をすべて PASS させる。watch モードではなく一回実行（run 相当）を使う。
-- 実行できない検証は無理に回避せず、**できなかった事実と理由を報告**する（§6.2）。exit code が 0 なら成功扱いで、環境起因の既知エラーは §6 に追記して引き継ぐ。分野別の例は `.agent/rules/04_verification.md`。
+- 実行できない検証は無理に回避せず、**できなかった事実と理由を報告**する（§6.2）。exit code 0 だけで成功とせず、期待した成果物・出力・負例で no-op を排除する（`.agent/rules/04_verification.md`）。環境起因の既知エラーは §6 に追記して引き継ぐ。
 
 ### 3.2 エラー対応と品質維持
 - エラーはメッセージ・スタックトレースから根本原因を特定し、最小範囲で修正する。
@@ -70,6 +70,25 @@ AI Agent が本プロジェクトを変更する時の**開発規約**。最優�
 
 ### 3.3 既存バグの扱い
 タスクを妨げるバグと**目的達成に必要な不整合**は必要最小限の修正（§1.3.2）、目的と無関係な既存バグは勝手に直さず報告する。可能なら回帰テストを追加する。
+
+### 3.4 機械検証されない規約（レビューと記録で担保する）
+
+`bun run check` と CI が機械的に検査するのは、内部リンク・Mermaid・言語・AGENTS.md・入口索引・Biome・型・テスト・knip・秘密情報・Actions 監査・依存脆弱性です。それ以外の規約はゲートでは強制されないため、差分レビューと `docs/task-list.md` の記録で担保します。
+
+| 規約 | 担保方法 |
+| :--- | :--- |
+| §1.1 の目的外拡張の禁止 / §1.2 の作業単位 | 計画書 §9 と差分レビュー |
+| §3.1 の watch モード禁止・§6.1 外コマンドの禁止 | 実行コマンドの自己申告（記録済みのみ使う） |
+| §3.2 のテスト削除・skip・緩和の禁止 | 差分レビュー |
+| §4.4 のブランチ固定 | `.agent/settings.json` の deny と `.agent/hooks/block-dangerous-git.sh` は main/master・force push を止めるが、任意の別ブランチへの push は防げない |
+| §5・§8.4 の task-list 更新 | `.agent/hooks/log-task.md` の手順と差分レビュー |
+| §7 の文体・表・絵文字 | 差分レビュー |
+| `.agent/rules` の `paths` 発火・スキルの自動発火 | ホスト（Claude Code 等）依存。本リポジトリでは入口ファイルを手動で読む |
+| ADR・監査記録の追記のみ | 差分レビュー |
+| 文書の命名規約（`.agent/rules/03_doc-style.md` §3） | 差分レビュー |
+| §2 の秘密情報の検査 | CI の gitleaks が検査する。ローカルの pre-commit は `.env` の混入（ファイル名）だけを見る |
+| §4.2 のコミット形式 | `.githooks/commit-msg` がローカルで検査する。CI はコミットメッセージを検証しない |
+| フックの出力契約（JSON + `exit 0`） | 自動テストなし。手動実行と差分レビューで確認する |
 
 ## 4. Git 運用と環境復旧（Git Workflow）
 
@@ -117,11 +136,11 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 > この節だけ**プロジェクトごとに書き換える**。過去に踏んだ地雷・確立した運用ルールの集約場所。計画書と矛盾すれば計画書を優先し、それ以外は本節を厳守する。不要な小節は削除してよい。
 
 ### 6.1 環境・ツールチェーン・検証コマンド（Commands / Setup）
-- **検証の正本**: `bun run check`（TypeScript の文書・言語・指示品質・Biome・型・テスト）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` を実行する。
+- **検証の正本**: `bun run check`（8 ゲート: 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口索引・Biome・型・テスト）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index`、未使用コードは独立ゲート `bun run knip`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。
 - **Git フック**: `bun install` 後に `.githooks` を自動有効化。既存の commit-msg/pre-commit は上書きせず連鎖実行。他の実行可能フックや別の `core.hooksPath` があれば安全のため導入を停止する（詳細は `docs/ops/index.md`）。
 - **セットアップ**: Bun が前提。対話式・非対話式の `bun run setup [引数]`（対話式は計画後に `[y/N]` 承認、`--apply` は不要。非対話式は `--yes --apply` で適用、`--dry-run` は不変更）。OS パッケージは対話式でコマンドごとに承認を要し、文書削除は候補の案内のみ。生成先 Python FastAPI は `.venv` の pip、Rust Axum は `cargo fetch`、Go は標準ライブラリで扱い、`--no-install` は依存導入をスキップする。
-- 初期セットアップ手順 / 言語・ランタイムのバージョン / パッケージマネージャ / 主要ライブラリのバージョン方針
-- **検証コマンド**（§3.1 の正本。例: 型チェック `tsc --noEmit`・Lint `biome check`・テスト `vitest run`・ビルド `npm run build` を実物に置き換えて記入）
+- **ランタイムとバージョン**: Bun 1.4.4 固定（`package.json` の `packageManager`・CI とも一致）。TypeScript 6・Biome 2.5.15・Knip 6.43.0・Zod 4.6.7（対話 UI は Clack）。Node.js 22 は npm bin の回帰テスト専用。Go / Rust / Python は生成先テンプレートの検証にのみ使う。
+- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`）/ テスト `bun run test`（`bun test`）/ ビルド `bun run build`（型検査と同じ）。文書 4 検査と入口索引は `bun run check` に含む。
 
 ### 6.2 サンドボックス制約（乗り越えず、迂回する）
 （例）外部 API に到達不可 / ブラウザバイナリの install 不可 等、修正対象ではない恒常的制約とその対処。
@@ -183,6 +202,6 @@ Agent の**知識・定型手順**を `.agent/` に永続化し、セッショ�
 
 ### 8.6 運用ルール
 - `.agent/` 配下は Git 追跡対象。ただし `settings.local.json` と `agent-memory/` は `.gitignore` で除外する。
-- スキル/ルール/フック/エージェントを更新したら、対応する入口ファイル（`.agent/rules/index.md` 等）と `.agent/README.md` も必ず更新する。
+- スキル/ルール/フック/エージェントを更新したら、対応する入口ファイル（`.agent/rules/index.md` 等）と `.agent/README.md` も必ず更新する。入口索引と `docs/README.md` の網羅は `bun run index`（`bun run check` に含む）が検査する。
 - 個別の作業ログは公開テンプレートに含めない（Git ignore 対象）。再利用可能な知見は skills/rules、進捗と検証証拠は `docs/task-list.md` に残す。
 - 一括置換の射程は**現用ドキュメント**に限定し、派生プロジェクトの確定済み ADR や監査記録などの時点記録の編集・削除は事前にユーザーへ確認する。

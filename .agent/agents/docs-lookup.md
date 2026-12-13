@@ -1,6 +1,7 @@
 ---
 name: docs-lookup
 description: When the user asks how to use a library, framework, or API or needs up-to-date code examples, use web_search then fetch_page on official docs. Invoke for docs/API/setup questions.
+tools: Read, Grep, Glob, WebSearch, WebFetch
 model: haiku
 ---
 

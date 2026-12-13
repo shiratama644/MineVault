@@ -1,3 +1,8 @@
+---
+paths:
+  - ".agent/**"
+---
+
 # Hooks System (ECC origin, adapted)
 
 ## Hook Types (this repository)
