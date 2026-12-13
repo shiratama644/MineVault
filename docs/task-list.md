@@ -1,7 +1,7 @@
-# タスクリスト（派生プロジェクト用）
+# タスクリスト（MineVault）
 
-> これは新規プロジェクトの空の進捗表です。テンプレート本体を開発したときのタスクは引き継ぎません。
-> 初期設定時に [`project-init`](../.agent/skills/project-init/SKILL.md) を使い、利用者が承認した最初のタスクを登録してください。
+> 本ファイルは進捗の唯一の正本です。チャットや AI の完了報告と矛盾したら本ファイルを確認します。
+> 初期設定は [`project-init`](../.agent/skills/project-init/SKILL.md) に従い、承認済み計画 [`INIT_PLAN.md`](./planning/INIT_PLAN.md) のタスクを登録しました。
 
 ## 運用ルール
 
@@ -14,11 +14,12 @@
 
 ## 未完了サマリー
 
-なし。最初のタスクを登録したら、ここに ID・状態・次に行うことを記載してください。
+なし。初期化タスク（T-001〜T-003）は完了。製品設計タスクは未登録（次の指示を待つ）。
 
 ## タスク一覧
 
-現在、登録済みのタスクはありません。初期設定後に次の列を持つ表を追加してください。
-
 | ID | タスク | 状態 | 進捗 | 依存 | 完了条件 | 証拠 |
 |---|---|---|---:|---|---|---|
+| T-001 | 環境準備: Bun 導入・`bun install --frozen-lockfile`・`.githooks` 有効化 | 完了 | 100% | — | `bun --version` ≥ 1.4.4、依存導入成功、フック有効 | 2026-12-13: Bun 1.4.5 グローバル導入 / `bun install --frozen-lockfile` 成功（128 packages、patch 適用） / `core.hooksPath=.githooks`・`bun run hooks:install` =「導入済み」 |
+| T-002 | 初期化文書の書き換え（許可リスト: `INIT_PLAN.md` / `product.md` / `AGENTS.md` §6 / `project-template.md` / `project-overview` / `README.md` / `architecture.md` / `task-list.md` / `docs/README.md` ＋修正1で追加した `tests/setup.test.ts`） | 完了 | 100% | T-001 | 全パス書き換え済みで許可リスト外の変更が無い | 2026-12-13: `git diff --name-only` が許可リストと一致（リスト外 0 件） / `AGENTS.md` の差分は §6 単独（1 hunk） |
+| T-003 | 検証 PASS の記録と commit / push | ローカル検証済み | 90% | T-002 | `bun run check` と `make links` が PASS、コミット SHA を本表に記録、本ブランチへ push | 2026-12-13: `bun run check` = OK 8 ゲート（65 pass / 0 fail、修正1: `tests/setup.test.ts` 承認済み） / `make links` = OK（127 ファイル） / コミット SHA・push 結果は反映待ち |

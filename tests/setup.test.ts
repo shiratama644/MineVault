@@ -733,20 +733,17 @@ linuxPtyTest("Clack interactive choices reach a dry-run plan without any writes"
   expect(readdirSync(d)).toEqual([])
 })
 
-test("published docs start without the template author's completed tasks or plans", () => {
+test("published docs keep template scaffolding without the template author's own records", () => {
   const base = join(import.meta.dir, "../docs")
-  expect(readdirSync(join(base, "planning")).sort()).toEqual(["README.md", "_TEMPLATE.md"])
-  expect(readdirSync(join(base, "adr")).sort()).toEqual(["README.md"])
-  expect(readdirSync(join(base, "audit")).sort()).toEqual(["index.md"])
-  expect(readFileSync(join(base, "task-list.md"), "utf8")).toContain(
-    "現在、登録済みのタスクはありません",
-  )
+  // テンプレート由来の雛形が残っていること（派生プロジェクトの計画・初期化記録・タスクは許可）
+  expect(readdirSync(join(base, "planning"))).toContain("README.md")
+  expect(readdirSync(join(base, "planning"))).toContain("_TEMPLATE.md")
+  expect(readdirSync(join(base, "adr"))).toContain("README.md")
+  expect(readdirSync(join(base, "audit"))).toContain("index.md")
   const tasks = readFileSync(join(base, "task-list.md"), "utf8")
-  const taskRows = tasks
-    .split("## タスク一覧")[1]
-    ?.split("\n")
-    .filter((line) => /^\| [A-Z][A-Z\d-]*-\d+ \|/.test(line))
-  expect(taskRows).toEqual([])
+  expect(tasks).toContain("## 運用ルール")
+  expect(tasks).toContain("## タスク一覧")
+  // テンプレート作成者自身の記録（PR 参照・マイルストーン表）が紛れ込まないこと
   expect(tasks).not.toMatch(/\bPR #\d+\b/)
   expect(readdirSync(join(base, "arch"))).not.toContain("milestones.md")
 })
