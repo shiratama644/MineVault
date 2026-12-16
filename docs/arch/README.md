@@ -15,7 +15,7 @@ MineVault の**仕様・構成**を記録する場所です。進捗は [`../tas
 |---|---|
 | 製品の全体像を知りたい | [product.md](./product.md) |
 | リポジトリ構成と Agent の読み込みの流れを知りたい | [architecture.md](./architecture.md) |
-| **製品仕様の正本を読みたい** | [spec.md](./spec.md)（完全仕様書 v2.8・Draft for M0a） |
+| **製品仕様の正本を読みたい** | [spec.md](./spec.md)（章別 9 ファイルの入口・完全仕様書 v2.8・Draft for M0a） |
 | なぜそうなっているか知りたい | [`../adr/`](../adr/README.md) |
 | プロジェクトの進捗を知りたい | [`../task-list.md`](../task-list.md) |
 
@@ -23,9 +23,9 @@ MineVault の**仕様・構成**を記録する場所です。進捗は [`../tas
 
 | ファイル | 内容 |
 |---|---|
-| [spec.md](./spec.md) | **製品仕様の正本**。Minecraft 管理 Web ツール完全仕様書 v2.8（要件 FR/NFR/SEC・アーキテクチャ・セキュリティ・マイルストーン・テスト戦略・未解決事項） |
+| [spec.md](./spec.md) + [`spec/`](./spec/README.md) | **製品仕様の正本と章別本文**。v2.8 の要件 FR/NFR/SEC・アーキテクチャ・セキュリティ・製品フロー・テスト戦略・未解決事項・付録をテーマ別に分割 |
 | [product.md](./product.md) | プロダクト定義（目的・対象・用語） |
 | [architecture.md](./architecture.md) | リポジトリのディレクトリ構成・Agent の読み込みの流れ・責務の分担 |
 
-- 製品アーキテクチャの詳細（4 層構造・技術スタック・データモデル）は [spec.md](./spec.md) §3〜§4 が正本。
+- 製品アーキテクチャの詳細（4 層構造・技術スタック・データモデル）は [仕様書 §3〜§4](./spec/01-architecture.md#section-3) が正本です。章別ファイル間の移動は [spec.md](./spec.md) の章一覧から行います。
 - 受領原本と旧版は [`../upload/`](../upload/README.md) に保管する。

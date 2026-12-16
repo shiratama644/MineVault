@@ -5,7 +5,7 @@
 | 場所 | 内容 |
 |---|---|
 | [`task-list.md`](./task-list.md) | 進捗の唯一の正本（タスク・証拠） |
-| [`arch/`](./arch/README.md) | 仕様の正本 [`spec.md`](./arch/spec.md)、プロダクト定義 [`product.md`](./arch/product.md)、構成 [`architecture.md`](./arch/architecture.md) |
+| [`arch/`](./arch/README.md) | 章別仕様の目次 [`spec.md`](./arch/spec.md) と本文 [`spec/`](./arch/spec/README.md)、プロダクト定義 [`product.md`](./arch/product.md)、構成 [`architecture.md`](./arch/architecture.md) |
 | [`adr/`](./adr/README.md) | 新しい設計判断を番号順に記録 |
 | [`planning/`](./planning/README.md) | 計画書の作り方と [`_TEMPLATE.md`](./planning/_TEMPLATE.md)。初期化記録 [`INIT_PLAN.md`](./planning/INIT_PLAN.md) / [`INIT_STATE.md`](./planning/INIT_STATE.md) |
 | [`research/`](./research/README.md) | 調査結果と採否の記録 |

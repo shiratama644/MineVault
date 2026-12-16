@@ -14,7 +14,7 @@
 
 ## 未完了サマリー
 
-なし。仕様書 v2.8 の配置・整合、および製品テストランナーを Vitest とする方針の反映は完了。M0a の検証は今後実施する。
+仕様書 v2.8 をテーマ別 9 ファイルに分割し、目次・関連リンクを整備済み。M0a の検証は今後実施する。
 
 ## タスク一覧
 
@@ -25,3 +25,4 @@
 | T-003 | 検証 PASS の記録と commit / push | 完了 | 100% | T-002 | `bun run check` と `make links` が PASS、コミット SHA を本表に記録、本ブランチへ push | 2026-12-13: `bun run check` = OK 8 ゲート（65 pass / 0 fail、修正1: `tests/setup.test.ts` 承認済み） / `make links` = OK（127 ファイル） / commit `983fb32`（pre-commit で 8 ゲート再検証済み） / `git push origin arena/4e7b705e-minevault` 成功（新規リモートブランチ） |
 | T-004 | 仕様書 v2.8 の docs 規約準拠化と配置（`docs/arch/spec.md` 正本・`docs/upload/` 原本格納・索引更新・既存文書の整合） | 完了 | 100% | T-003 | 正本が docs 規約（arch/・kebab-case・相対リンク・索引）に適合、`bun run check` PASS、原本が `docs/upload/` にありいつでも参照可能 | 原本 SHA-256 一致、`bun run check` 8 ゲート PASS（65 pass / 2 skip / 0 fail）。改訂履歴は未受領 |
 | T-005 | 製品テストランナーを Vitest に統一（仕様書へのユーザー希望反映） | 完了 | 100% | T-004 | 製品仕様の技術スタック・テスト戦略で Vitest を指定し、テンプレート検証用 `bun test` と区別する | 仕様書と upload 索引を更新。`bun run check` 8 ゲート PASS（65 pass / 2 skip / 0 fail）。テンプレート側 `package.json` と既存回帰テストは Bun のまま。Vitest 実導入・互換性確認は M0 / M1 で実施 |
+| T-006 | 完全仕様 v2.8 をテーマ別の複数ファイルへ分割し、目次・相互参照を整備 | 完了 | 100% | T-005 | 全節・付録を欠落なく分割し、番号と原本を維持。入口に章別目次と読者導線を設け、関連文書のリンクを更新。全検証 PASS | 元仕様の各節本文 9 ファイルへの分割一致を照合。原本 SHA-256 は維持。`bun run check` 結果を記録 |

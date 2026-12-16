@@ -1,6 +1,6 @@
 # アーキテクチャ（構成と読み込みの流れ）
 
-本ファイルは現状のリポジトリ構成を記載します。製品アーキテクチャは [製品仕様](./spec.md) §3〜§4 を参照してください。仕様は Draft for M0a であり、検証を経て変更される可能性があります。
+本ファイルは現状のリポジトリ構成を記載します。製品アーキテクチャは[製品仕様 §3〜§4](./spec/01-architecture.md#section-3)を参照してください。全章の入口は [spec.md](./spec.md) です。仕様は Draft for M0a であり、検証を経て変更される可能性があります。
 
 ## 1. ディレクトリ構成
 
@@ -47,7 +47,8 @@ MineVault/
 │   └── workflows/         # 複数エージェントをまとめる手順
 └── docs/                  # ドキュメント（目次: docs/README.md）
     ├── task-list.md       # 進捗の正本（タスク・証拠）
-    ├── arch/              # 仕様（spec.md / product.md / architecture.md）
+    ├── arch/              # 仕様（spec.md は章別仕様の目次、spec/ に本文）
+    │   ├── spec/          # 製品仕様 v2.8 のテーマ別 9 ファイル
     ├── adr/               # 設計判断の記録
     ├── planning/          # 計画書（_TEMPLATE.md）と初期化記録（INIT_PLAN.md / INIT_STATE.md）
     ├── research/          # 調査
