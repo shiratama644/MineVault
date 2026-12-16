@@ -7,5 +7,5 @@
 | [`Minecraft 管理Webツール 完全仕様 v2.8.md`](./Minecraft%20管理Webツール%20完全仕様%20v2.8.md) | 完全仕様書 v2.8（§0〜§16＋付録 A/B、1,334 行） | **現行版**。正本は [`../arch/spec.md`](../arch/spec.md)（docs 規約準拠） |
 | [`Minecraft 管理Webツール 完全仕様.md`](./Minecraft%20管理Webツール%20完全仕様.md) | 完全仕様書 v2.0（§0〜§9 で欠番あり、699 行） | 旧版。v2.8 により置き換え |
 
-- 参考: 正本 [`../arch/spec.md`](../arch/spec.md) は v2.8 を docs 規約（`docs/arch/`・kebab-case・相対リンク・索引）に合わせて配置し、リポジトリ正本（Bun / Biome / `bun test`）との差分を整えたものです。
+- 参考: 正本 [`../arch/spec.md`](../arch/spec.md) は v2.8 を docs 規約（`docs/arch/`・kebab-case・相対リンク・索引）に合わせて配置し、リポジトリの文書規約に合わせたものです。製品のテスト方針は原本どおり Vitest とし、テンプレート自身の検証テスト（`bun test`）とは区別しています。
 - 改訂履歴と対応表は未受領です。原本の参照先には未受領を明記した案内ファイルを置いており、改訂履歴そのものではありません。

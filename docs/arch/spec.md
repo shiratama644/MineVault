@@ -1,6 +1,6 @@
 # Minecraft 管理Webツール 完全仕様書（MineVault v2.8）
 
-> この文書は [受領原本](../upload/Minecraft%20管理Webツール%20完全仕様%20v2.8.md) を基にリポジトリの文書配置・Bun の検証基盤に合わせて編集したものです。主な変更は文書の保存先、Vitest から `bun test` への変更、および仕様 lint の実行形式です。変更後のテスト構成と互換性は M0 / M1 で検証します。
+> この文書は [受領原本](../upload/Minecraft%20管理Webツール%20完全仕様%20v2.8.md) を基に、リポジトリの文書配置・規約に合わせて編集したものです。主な変更は文書の保存先と仕様 lint の実行形式です。製品のユニット／統合テストには原本どおり Vitest を採用し、M0 / M1 で導入・互換性を検証します。なお、リポジトリ自体のテンプレート検証は既存どおり `bun test` を使います。
 
 - **文書ステータス:** **Draft for M0a**（先行ゲート M0a（§13.1）の通過が実装着手の条件）。v2.7 からの改訂内容は改訂履歴と対応表（別ファイル。このリポジトリには未同梱）を参照。事実主張の出典は付録 B を参照。
 - **対象ゲーム:** Minecraft: Java Edition（対応範囲: 1.13 〜 26.x。§1.3、§7.5）
@@ -198,7 +198,7 @@ export interface CapabilityProfile {
 | エディタ | `@uiw/react-codemirror` | 遅延チャンク |
 | ストレージ | `idb` + OPFS |  |
 | PWA | `vite-plugin-pwa` |  |
-| テスト | bun test（テンプレートの検証ゲートと同一ランナー）、fast-check、Playwright | §14 |
+| テスト | Vitest、fast-check、Playwright | §14 |
 | 3D（M6 任意） | `Schem-at/schematic-renderer` | **AGPL-3.0**。§10.4 の方針に従う |
 
 - ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
@@ -1055,7 +1055,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 - `VfsCommandBus`（§4.4）と EventLog を全機能の状態変更に必須とする（AR-4）。M1 より前の暫定実装でも、M1 で全経路をコマンド化する。
 - `LOAD_SUBTREE`（§4.1）による Base 追記を含む VFS の追記専用ルールを M1 で固定する。
-- テスト基盤（bun test + fast-check、§14）、`dependency-cruiser`、Biome の AR-5 検査（`security/noGlobalEval`・`lint/nursery/noImpliedEval`・`security/noDangerouslySetInnerHtml`＋動的 import のリテラル制約）、Trusted Types Report-Only。
+- テスト基盤（Vitest + fast-check、§14）、`dependency-cruiser`、Biome の AR-5 検査（`security/noGlobalEval`・`lint/nursery/noImpliedEval`・`security/noDangerouslySetInnerHtml`＋動的 import のリテラル制約）、Trusted Types Report-Only。
 - IndexedDB スキーマ v1 と移行関数（§4.6）。
 - **仕様整合性 lint（§14.4）を CI に組み込む。**
 
@@ -1072,12 +1072,12 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 | レイヤ | ツール | 対象 |
 | :-- | :-- | :-- |
-| ユニット | bun test | `core/`・`vfs/`・`parsers/`・`security/` の純粋関数（`compareMcVersion`、`classifyProject`、`selectPrimaryFile`、SyncPlan 導出、`scopePathKey`、素材集計とレッドストーン比率（§12.7）） |
+| ユニット | Vitest | `core/`・`vfs/`・`parsers/`・`security/` の純粋関数（`compareMcVersion`、`classifyProject`、`selectPrimaryFile`、SyncPlan 導出、`scopePathKey`、素材集計とレッドストーン比率（§12.7）） |
 | プロパティ | fast-check | **PathGuard（任意 Unicode・区切り混在・攻撃コーパス: Zip Slip、`\` 変種、予約名、深さ超過、R7 衝突）**、SyncPlan 導出の不変条件（初期状態から任意のコマンド列を適用しても Base 不変・index 一意が保たれる）、`compareMcVersion`（全版ペアの順序性・推移性。**規則 1〜3 が定める順序が日付表の有無に依存しないこと**（日付は規則 1〜3 が決めないペアにのみ用いる））、**DependencySolver（不変量: 決定的・解が環境制約を満たす・バックトラックが必ず停止する。最小変更は §8.6 の目的関数の順序に従う）**、**ConflictDiagnostics（冪等性: 同じ状態への 2 回の診断結果が同一、診断と解決の結果が矛盾しない）**、**`classifyProject`（分類結果が入力の閉じた集合から外れない・同入力は常に同結果）** |
-| 統合 | bun test + モック | zip.js 実データ（正常・爆弾・symlink・予約名を含む修正済みフィクスチャ）、FSA モック、Modrinth API モックサーバー（`valibot` 検証を含む） |
+| 統合 | Vitest + モック | zip.js 実データ（正常・爆弾・symlink・予約名を含む修正済みフィクスチャ）、FSA モック、Modrinth API モックサーバー（`valibot` 検証を含む） |
 | E2E | Playwright | UC-1〜UC-4、クラッシュ復旧（ジャーナルを書き込んだ状態で再起動）、複数タブ排他（2 コンテキストで同一インスタンスを開く）、Mode A / Mode B の経路分岐、**ビューポート 360 / 768 / 1280 px での横スクロールなしとタップターゲット検証（NFR-D1、§16.4）** |
 | 性能 | Playwright + Performance API | §6.1 の計測条件で NFR-P1〜P7・NFR-P10・NFR-D1 を自動計測（**NFR-D2 の検証は §14.5 のマトリクスで行う**）。**D1 の計測を CI に載せる（MUST）** |
-| セキュリティ | bun test + Playwright（実ブラウザ） | CSP 違反を Report-Only ヘッダ＋コンソールで収集し、**違反ゼロを CI で確認**（§5.2。送信型の `report-to` は使わない）。Trusted Types のポリシー経路テスト |
+| セキュリティ | Vitest + Playwright（実ブラウザ） | CSP 違反を Report-Only ヘッダ＋コンソールで収集し、**違反ゼロを CI で確認**（§5.2。送信型の `report-to` は使わない）。Trusted Types のポリシー経路テスト |
 
 ### 14.2 フィクスチャ方針
 
