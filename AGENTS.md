@@ -131,34 +131,39 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - [ ] working tree が clean である（`git status` で確認）
 - [ ] `git push origin <セッション固定ブランチ>` が完了している（§4.4）
 
-## 6. プロジェクト固有の遵守事項（テンプレート利用時に追記する）
+## 6. プロジェクト固有の遵守事項（MineVault）
 
 > この節だけ**プロジェクトごとに書き換える**。過去に踏んだ地雷・確立した運用ルールの集約場所。計画書と矛盾すれば計画書を優先し、それ以外は本節を厳守する。不要な小節は削除してよい。
+> 初期化の正本: [`docs/planning/INIT_PLAN.md`](docs/planning/INIT_PLAN.md)（2026-12-13 承認）。
 
 ### 6.1 環境・ツールチェーン・検証コマンド（Commands / Setup）
 - **検証の正本**: `bun run check`（8 ゲート: 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口索引・Biome・型・テスト）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index`、未使用コードは独立ゲート `bun run knip`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。
 - **Git フック**: `bun install` 後に `.githooks` を自動有効化。既存の commit-msg/pre-commit は上書きせず連鎖実行。他の実行可能フックや別の `core.hooksPath` があれば安全のため導入を停止する（詳細は `docs/ops/index.md`）。
-- **セットアップ**: Bun が前提。対話式・非対話式の `bun run setup [引数]`（対話式は計画後に `[y/N]` 承認、`--apply` は不要。非対話式は `--yes --apply` で適用、`--dry-run` は不変更）。OS パッケージは対話式でコマンドごとに承認を要し、文書削除は候補の案内のみ。生成先 Python FastAPI は `.venv` の pip、Rust Axum は `cargo fetch`、Go は標準ライブラリで扱い、`--no-install` は依存導入をスキップする。
-- **ランタイムとバージョン**: Bun 1.4.4 固定（`package.json` の `packageManager`・CI とも一致）。TypeScript 6・Biome 2.5.15・Knip 6.43.0・Zod 4.6.7（対話 UI は Clack）。Node.js 22 は npm bin の回帰テスト専用。Go / Rust / Python は生成先テンプレートの検証にのみ使う。
+- **セットアップ**: Bun が前提。対話式・非対話式の `bun run setup [引数]`（対話式は計画後に `[y/N]` 承認、`--apply` は不要。非対話式は `--yes --apply` で適用、`--dry-run` は不変更）。OS パッケージは対話式でコマンドごとに承認を要し、文書削除は候補の案内のみ。
+- **ランタイムとバージョン**: Bun 1.4.4+（`package.json` の `packageManager: bun@1.4.4`・CI と一致。初期化時のローカルは 1.4.5）。TypeScript 6・Biome 2.5.15・Knip 6.43.0・Zod 4.6.7（対話 UI は Clack）。Node.js 22 は npm bin の回帰テスト専用。本リポジトリの検証は Bun / TypeScript のみ（Python / Go / Rust は使わない）。
 - **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`）/ テスト `bun run test`（`bun test`）/ ビルド `bun run build`（型検査と同じ）。文書 4 検査と入口索引は `bun run check` に含む。
+- **追加検証（未導入）**: E2E・統合テスト等の強化は導入方針・具体方式が未定（[`docs/arch/product.md`](docs/arch/product.md) §3）。導入が決まったら本節にコマンドを追記してから使う。未記録コマンドは実行しない（§3.1）。
 
 ### 6.2 サンドボックス制約（乗り越えず、迂回する）
-（例）外部 API に到達不可 / ブラウザバイナリの install 不可 等、修正対象ではない恒常的制約とその対処。
+- 本作業環境の外部ネットワークは github.com / registry.npmjs.org 等に限定される。到達不可の外部サービスはモック・サンプルデータで代替し、実 API の検証は人間に依頼する。
+- Minecraft サーバー実機への接続方式は未確定。ADR で方式が確定するまで、実機接続を前提にした手順・検証を書かない。
 
 ### 6.3 リポジトリ固有の Git 制約
-（例）特定ディレクトリへの書き込み不可・不変ディレクトリの存在など。
+- 特になし。ブランチ運用・コミット規約は §4（汎用）に従う。
 
 ### 6.4 実装ルール
-（例）設計方針・命名規則・依存の方向、過去に踏んだ地雷と回避策など。
+- 製品機能は未着手。設計確定前に推測で実装しない。方針は `docs/adr/` に記録してから着手する。
+- 小さく実装 → 検証 → 記録（§1.3）を守る。進行中タスクは `docs/task-list.md` で 1 件に絞る。
 
 ### 6.5 Lint・フォーマット特有ルール（Code Style）
-（例）ignore コメントの置き場所・自動生成ファイルの除外設定、文書の校正ルールなど。
+- `biome.json` / `tsconfig.json` の対象はテンプレートのまま（`.agent/skills` と `.agent/workflows` は Biome 対象外、型検査は `scripts/` と `tests/`）。抑制コメントは最小限にし、理由を隣接行へ書く。
 
 ### 6.6 成果物・表現ルール
-（例）出力形式・用語集・表記ゆれの統一方針、図表の規格、データの単位など。
+- 文書は日本語（`bun run lang` ゲート）。技術用語は英日併記可。実測値・比較・状態一覧は表で示す（§7.1）。
+- 図の正本は Mermaid ソース（`bun run mermaid`）。生成画像をリポジトリに置かない。
 
 ### 6.7 ドキュメント運用
-- 目次と運用ルール `docs/README.md` / 進捗の正本 `docs/task-list.md`（状態定義・証拠記録のルールは冒頭）/ 仕様 `docs/arch/` / 計画 `docs/planning/`（`docs/planning/_TEMPLATE.md` 形式）/ 調査 `docs/research/` / 監査 `docs/audit/` / 運用 `docs/ops/`
+- 目次と運用ルール `docs/README.md` / 進捗の正本 `docs/task-list.md`（状態定義・証拠記録のルールは冒頭）/ 仕様 `docs/arch/` / 計画 `docs/planning/`（`docs/planning/_TEMPLATE.md` 形式。初期化記録は `docs/planning/INIT_PLAN.md`・`docs/planning/INIT_STATE.md`）/ 調査 `docs/research/` / 監査 `docs/audit/` / 運用 `docs/ops/`
 - ドキュメントを追加・削除・移動したら `docs/README.md` の目次を必ず更新する。ファイル名は短く正確、ハイフン最大 1 つ。
 
 ## 7. コミュニケーション規約（要点）

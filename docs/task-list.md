@@ -1,7 +1,7 @@
-# タスクリスト（派生プロジェクト用）
+# タスクリスト（MineVault）
 
-> これは新規プロジェクトの空の進捗表です。テンプレート本体を開発したときのタスクは引き継ぎません。
-> 初期設定時に [`project-init`](../.agent/skills/project-init/SKILL.md) を使い、利用者が承認した最初のタスクを登録してください。
+> 本ファイルは進捗の唯一の正本です。チャットや AI の完了報告と矛盾したら本ファイルを確認します。
+> 初期設定は [`project-init`](../.agent/skills/project-init/SKILL.md) に従い、承認済み計画 [`INIT_PLAN.md`](./planning/INIT_PLAN.md) のタスクを登録しました。
 
 ## 運用ルール
 
@@ -14,11 +14,18 @@
 
 ## 未完了サマリー
 
-なし。最初のタスクを登録したら、ここに ID・状態・次に行うことを記載してください。
+ワールドマップ（2D・LOD ブロック3D、全ディメンション、Java 1.7.x〜1.21.11対応）は仕様追加済み。3D依存は mca-json / deepslate / gl-matrix / minecraft-data を指定。実装は P2/M6、製品機能は未実装。統合IDE機能（saves 管理・ワールド制作・リソパ／データパック作成・設定管理・全カテゴリ更新・厳密依存チェック・インスタンス登録、FR-26〜FR-33）は仕様追加済み。初段は 1.21.11 Fabric のみ対応、MojoLauncher で検証予定。実装は P2/M7、製品機能は未実装。M0a ブロッカー検証（§15.2 項目 1・2・4・9 と体制・工数）は一次情報調査を済ませ、`docs/research/M0_FINDINGS_RESEARCH.md` に記録済み（T-009）。実 API 負荷測定・実機ヘッダ確認・体制作工数の確定は未完了で、M1 着手ゲートは保留中。
 
 ## タスク一覧
 
-現在、登録済みのタスクはありません。初期設定後に次の列を持つ表を追加してください。
-
 | ID | タスク | 状態 | 進捗 | 依存 | 完了条件 | 証拠 |
 |---|---|---|---:|---|---|---|
+| T-001 | 環境準備: Bun 導入・`bun install --frozen-lockfile`・`.githooks` 有効化 | 完了 | 100% | — | `bun --version` ≥ 1.4.4、依存導入成功、フック有効 | 2026-12-13: Bun 1.4.5 グローバル導入 / `bun install --frozen-lockfile` 成功（128 packages、patch 適用） / `core.hooksPath=.githooks`・`bun run hooks:install` =「導入済み」 |
+| T-002 | 初期化文書の書き換え（許可リスト: `INIT_PLAN.md` / `product.md` / `AGENTS.md` §6 / `project-template.md` / `project-overview` / `README.md` / `architecture.md` / `task-list.md` / `docs/README.md` ＋修正1で追加した `tests/setup.test.ts`） | 完了 | 100% | T-001 | 全パス書き換え済みで許可リスト外の変更が無い | 2026-12-13: `git diff --name-only` が許可リストと一致（リスト外 0 件） / `AGENTS.md` の差分は §6 単独（1 hunk） |
+| T-003 | 検証 PASS の記録と commit / push | 完了 | 100% | T-002 | `bun run check` と `make links` が PASS、コミット SHA を本表に記録、本ブランチへ push | 2026-12-13: `bun run check` = OK 8 ゲート（65 pass / 0 fail、修正1: `tests/setup.test.ts` 承認済み） / `make links` = OK（127 ファイル） / commit `983fb32`（pre-commit で 8 ゲート再検証済み） / `git push origin arena/4e7b705e-minevault` 成功（新規リモートブランチ） |
+| T-004 | 仕様書 v2.8 の docs 規約準拠化と配置（`docs/arch/spec.md` 正本・`docs/upload/` 原本格納・索引更新・既存文書の整合） | 完了 | 100% | T-003 | 正本が docs 規約（arch/・kebab-case・相対リンク・索引）に適合、`bun run check` PASS、原本が `docs/upload/` にありいつでも参照可能 | 原本 SHA-256 一致、`bun run check` 8 ゲート PASS（65 pass / 2 skip / 0 fail）。改訂履歴は未受領 |
+| T-005 | 製品テストランナーを Vitest に統一（仕様書へのユーザー希望反映） | 完了 | 100% | T-004 | 製品仕様の技術スタック・テスト戦略で Vitest を指定し、テンプレート検証用 `bun test` と区別する | 仕様書と upload 索引を更新。`bun run check` 8 ゲート PASS（65 pass / 2 skip / 0 fail）。テンプレート側 `package.json` と既存回帰テストは Bun のまま。Vitest 実導入・互換性確認は M0 / M1 で実施 |
+| T-006 | 完全仕様 v2.8 をテーマ別の複数ファイルへ分割し、目次・相互参照を整備 | 完了 | 100% | T-005 | 全節・付録を欠落なく分割し、番号と原本を維持。入口に章別目次と読者導線を設け、関連文書のリンクを更新。全検証 PASS | 元仕様の各節本文 9 ファイルへの分割一致を照合。原本 SHA-256 は維持。`bun run check` 結果を記録 |
+| T-007 | MCA ワールドマップ閲覧（2D・LOD ブロック3D、全ディメンション）を仕様へ追加 | 完了 | 100% | T-006 | FR-25 を定義し、MCA 読込・全ディメンションのパス・読み取り専用・Java 1.7.x〜1.21.11対応・依存ライブラリ・テスト・ロードマップを関連章に反映 | ユーザー指定: LOD付きブロック3D、全ディメンション、P2/M6、mca-json / deepslate / gl-matrix / minecraft-data による実装、対応範囲1.7.x〜1.21.11。`bun run check` 8 ゲート PASS（65 pass / 2 skip / 0 fail）。実装は M6 のため未着手 |
+| T-008 | 統合IDE化（saves 管理・ワールド制作・パック作成・設定管理・全カテゴリ更新・厳密依存チェック・インスタンス登録）を仕様へ追加 | 完了 | 100% | T-007 | FR-26〜FR-33 を定義し、初段は 1.21.11 Fabric のみ・MojoLauncher 検証の範囲を §1.3 に明記。関連章（アーキテクチャ・ワークフロー・品質・マイルストーン・追跡表・product）を整合 | ユーザー指定: 統合IDE化、saves管理、ブラシ機能付きワールド制作、リソパ／データパック作成、options.txt と .config/ の設定管理、全カテゴリ Modrinth 一括更新・検索インポート、依存関係の厳密チェック、.minecraft インスタンス登録（FSA / インスタンス ZIP、mojo_instance.json）、1.21.11 Fabric のみ・MojoLauncher 検証。`bun run check` 結果を記録。実装は M7 のため未着手 |
+| T-009 | M0a ブロッカー検証（§15.2 項目 1・2・4・9 と体制・工数の確定） | 調査中 | 70% | T-008 | 項目 1・2・4・5・9 の一次情報調査を `docs/research/M0_FINDINGS_RESEARCH.md` に記録。体制作工数の見積り案を作成し §15.1・§0 のステータスに反映。実 API 負荷測定・実機ヘッダ確認・体制作工数のユーザー確定を完了し、M1 着手の可否判定を下す | 2026-12-13: 一次情報調査完了（Modrinth 公式 API ドキュメント・Terms・blink-dev UA Intent・競合比較）。結論: 項目 1 は NG 方向（UA 必須）、項目 2 は既定運用 50 件を維持、項目 4 は未 ship。体制作工数は §13.2 の M1 スコープを基に 26 人日の見積り案を作成し §15.1・`product.md` に反映。実 API 負荷測定・CDN 実挙動・`Access-Control-Expose-Headers` 実測・差別化実測ヒアリング・工数のユーザー確定は未完了（未確認の点として記録済み） |

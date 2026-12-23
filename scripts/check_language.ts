@@ -60,7 +60,14 @@ const japan = (ch: string) =>
 
 export function classify(ch: string): { level: "error" | "warn"; reason: string } | null {
   const cp = ch.codePointAt(0) ?? 0
-  if (cp < 128 || /\s/u.test(ch) || permitted(cp) || /[\p{P}\p{N}\p{S}\p{Z}\p{C}]/u.test(ch))
+  // 大文字シグマは数式の総和記号としても使われる。
+  if (
+    cp === 0x03a3 ||
+    cp < 128 ||
+    /\s/u.test(ch) ||
+    permitted(cp) ||
+    /[\p{P}\p{N}\p{S}\p{Z}\p{C}]/u.test(ch)
+  )
     return null
   for (const { name, test } of otherScripts)
     if (test.test(ch)) return { level: "error", reason: `${name.toLowerCase()} 系の文字` }
@@ -106,6 +113,8 @@ export function findIssues(text: string): Issue[] {
 function selfTest(): boolean {
   const fixtures: Array<[string, number, number]> = [
     ["日本語の文章です。English is allowed. 髙﨑 德 禮 ✅ → ①", 0, 0],
+    [String.fromCodePoint(0x03a3), 0, 0],
+    [String.fromCodePoint(0x03b1), 1, 0],
     [`手${String.fromCodePoint(0x52a8)}で実行`, 1, 0],
     [String.fromCodePoint(0xd55c), 1, 0],
     [String.fromCodePoint(0x41f), 1, 0],

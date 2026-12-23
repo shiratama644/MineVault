@@ -1,13 +1,15 @@
 # アーキテクチャ（構成と読み込みの流れ）
 
+本ファイルは現状のリポジトリ構成を記載します。製品アーキテクチャは[製品仕様 §3〜§4](./spec/01-architecture.md#section-3)を参照してください。全章の入口は [spec.md](./spec.md) です。仕様は Draft for M0a であり、検証を経て変更される可能性があります。
+
 ## 1. ディレクトリ構成
 
 ```
-TEMPLATE_REPO/
-├── AGENTS.md              # 作業規約（§1〜§5・§7・§8は汎用、§6はプロジェクト固有）
+MineVault/
+├── AGENTS.md              # 作業規約（§1〜§5・§7・§8は汎用、§6は MineVault 固有）
 ├── CLAUDE.md              # AGENTS.md への symlink
 ├── .claude -> .agent      # .agent への symlink
-├── README.md              # プロジェクトの概要（テンプレート利用時に書き換える）
+├── README.md              # プロジェクトの概要
 ├── LICENSE
 ├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks / setup）
 ├── package.json / bun.lock # Bun の依存・検証・setup の入口
@@ -36,7 +38,7 @@ TEMPLATE_REPO/
 │   ├── README.md          # .agent/ の説明
 │   ├── THIRD_PARTY_NOTICES.md # 取り込んだ上流 OSS のライセンス表示
 │   ├── settings.json      # 共有設定（permissions・hooks・env）
-│   ├── rules/             # トピック別ルール
+│   ├── rules/             # トピック別ルール（プロジェクト固有: project-template.md）
 │   ├── skills/            # 分野別ノウハウ（入口: skills/index.md）
 │   ├── hooks/             # トリガー別の手順（.md）と実行スクリプト（.sh）
 │   ├── agents/            # サブエージェントの定義
@@ -44,13 +46,15 @@ TEMPLATE_REPO/
 │   ├── output-styles/     # 出力スタイル
 │   └── workflows/         # 複数エージェントをまとめる手順
 └── docs/                  # ドキュメント（目次: docs/README.md）
-    ├── task-list.md       # 派生プロジェクト用の空の進捗表
-    ├── arch/              # 仕様（本ディレクトリ）
-    ├── adr/               # 新たに採用した設計判断
-    ├── planning/          # 計画書の書式（過去の開発計画は含めない）
+    ├── task-list.md       # 進捗の正本（タスク・証拠）
+    ├── arch/              # 仕様（spec.md は章別仕様の目次、spec/ に本文）
+    │   ├── spec/          # 製品仕様 v2.8 のテーマ別 9 ファイル
+    ├── adr/               # 設計判断の記録
+    ├── planning/          # 計画書（_TEMPLATE.md）と初期化記録（INIT_PLAN.md / INIT_STATE.md）
     ├── research/          # 調査
     ├── audit/             # 新しい差分・問題の記録
-    └── ops/               # 運用手順
+    ├── ops/               # 運用手順
+    └── upload/            # 受領原本
 ```
 
 ## 2. 責務の分担
@@ -62,7 +66,7 @@ TEMPLATE_REPO/
 | `.agent/skills/` | 「どうやるとうまくいくか」の知識。実測で分かった事実を反映 | 中 |
 | `.agent/hooks/` | トリガー別の定型手順・自動チェック | 低 |
 | `docs/task-list.md` | 進捗と証拠の正本 | 高（タスクごと） |
-| `docs/arch/` | 仕様・構成・判断の記録 | 中 |
+| `docs/arch/` | 仕様・構成の記録 | 中 |
 | `docs/planning/` | 個別タスクの計画 | 高（タスクごと） |
 
 同じ内容を複数箇所に書かない。作業手順は AGENTS.md、詳細ルールは rules/、分野の知識は skills/、進捗は task-list.md を正とする。
@@ -71,13 +75,13 @@ TEMPLATE_REPO/
 
 1. **セッション開始・指示受領時**: `SessionStart` フックから `AGENTS.md §1.3` の自律ルールと作業状態を受け取り、`hooks/pre-task.md` で目的・不足作業・事前確認が必要な境界を特定する。現在のブランチ・直近のコミット・未コミット差分も確認する。
 2. **作業規約の確認**: `AGENTS.md` を読む。プロジェクト固有の検証手段は §6.1 を参照。
-3. **知識の選択**: `.agent/skills/index.md` の「読み方ガイド」から、必要なスキルだけを読む（全件は読まない）。テンプレートのプレースホルダが残っている新規リポジトリでは、先に `project-init` を読む（承認前にファイルを書き換えない）。
+3. **知識の選択**: `.agent/skills/index.md` の「読み方ガイド」から、必要なスキルだけを読む（全件は読まない）。
 4. **編集時**: `PreToolUse` で編集禁止領域を確認し（`pre-edit-guard.sh`）、`PostToolUse` で機密ファイル混入やドキュメント目次の更新漏れを確認する（`post-edit-verify.sh`）。
 5. **完了時**: `hooks/verify-commit.md` に従い、目的の完了条件と検証結果を確認する。証拠・未解決・未実施検証を `task-list.md` に記録し、報告にも残す（`hooks/log-task.md`）。
 
 ## 4. 変更の原則
 
-- 構成を変えたら、本ファイル・`docs/README.md`・`README.md`・`AGENTS.md §8` を同じ変更で更新する。
+- 構成を変えたら、本ファイル・`docs/README.md`・`README.md`・`AGENTS.md §6` を同じ変更で更新する。
 - フックのスクリプトは POSIX `sh` で書き、判定は JSON を stdout へ出して `exit 0` で返す（PreToolUse は `hookSpecificOutput.permissionDecision`、PostToolUse は top-level `decision`）。exit code の意味は公式リファレンスに従い、`.agent/hooks/index.md` に規約を記録する。
 - 環境に依存する設定（OS・ランタイム・外部サービス）はテンプレート本体に入れず、`AGENTS.md §6` に書く。
 - 図の正本は `.md` 内の Mermaid ソースで、生成物の画像をリポジトリに置かない。図の検証は `make mermaid`。
