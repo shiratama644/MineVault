@@ -12,6 +12,6 @@
 | §6・§14 | 品質要件・テスト | [03-quality.md](./03-quality.md) |
 | §7–§9 | 製品ワークフロー | [04-workflows.md](./04-workflows.md) |
 | §10–§11 | 法務・履歴・バックアップ | [05-governance.md](./05-governance.md) |
-| §12・§16 | 機能詳細・デザイン | [06-features.md](./06-features.md) |
+| §12・§16〜§18 | 機能詳細・デザイン・ワールドマップ・統合IDE | [06-features.md](./06-features.md) |
 | §13・§15 | マイルストーン・未解決事項 | [07-delivery.md](./07-delivery.md) |
 | 付録 A/B | 要件追跡・出典 | [08-appendices.md](./08-appendices.md) |

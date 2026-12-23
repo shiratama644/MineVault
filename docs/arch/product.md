@@ -2,7 +2,7 @@
 
 ## 1. 目的
 
-Minecraft のインスタンスをブラウザで管理します。Modrinth による更新・追加と依存解決を主軸とし、フォルダ、ZIP、`.mrpack` を扱います。詳細は [製品仕様 §1](./spec/00-overview.md#section-1) を参照してください。
+Minecraft のインスタンスをブラウザで管理します。Modrinth による更新・追加と依存解決を主軸とし、フォルダ、ZIP、`.mrpack` を扱います。**統合IDE方向**として、saves 管理・ワールド制作・リソースパック／データパック作成・インスタンス設定管理・全カテゴリの一括更新・厳密な依存チェック・`.minecraft` インスタンス登録を一つの環境で提供します。初段は Java Edition 1.21.11 Fabric のみ対応、Android の MojoLauncher で検証する予定です。詳細は[製品仕様 §1](./spec/00-overview.md#section-1)・[ワールドマップ仕様 §17](./spec/06-features.md#section-17)・[統合IDE仕様 §18](./spec/06-features.md#section-18)を参照してください。
 
 ## 2. 対象
 
@@ -10,7 +10,7 @@ Minecraft のインスタンスをブラウザで管理します。Modrinth に�
 
 ## 3. 現状
 
-製品機能は未実装です。[製品仕様](./spec.md) は Draft for M0a であり、M1 着手には先行ゲート M0a の通過が必要です。未解決事項は[仕様 §15](./spec/07-delivery.md#section-15)に記載しています。受領原本は [保管庫](../upload/README.md) を参照してください。
+製品機能は未実装です。[製品仕様](./spec.md) は Draft for M0a であり、M1 着手には先行ゲート M0a の通過が必要です。M0a は一次情報調査を完了し、`docs/research/M0_FINDINGS_RESEARCH.md` に項目 1・2・4・5・9 の結論を記録済み（§15.2-1 は NG 方向＝UA 必須、§15.2-2 は既定運用 50 件を維持、§15.2-4 は未 ship）。実 API 負荷測定・実機ヘッダ確認は未実施。体制作工数は §13.2 の M1 スコープを基に 26 人日の見積り案を提示済みだが、担当人数・週あたり作業時間の確定はユーザー確認事項（§15.1）。未解決事項は[仕様 §15](./spec/07-delivery.md#section-15)に記載しています。受領原本は [保管庫](../upload/README.md) を参照してください。
 
 ## 4. 非目標
 

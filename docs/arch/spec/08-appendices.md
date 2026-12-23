@@ -41,6 +41,15 @@
 | FR-22 | Schematic 3D ビューア（4形式読み込み・素材リスト・コンテナ分析・ステップ表示・レッドストーン比率・置換と生成） | P2 | §10.4, §12.7 |
 | FR-23 | 世代管理（M5） | P1 | §11.3, §11.4 |
 | FR-24 | 移行の確定適用（M3） | P1 | §8.4, §11.3 |
+| FR-25 | Java Edition 1.7.x〜1.21.11 MCA ワールドマップ（2D・LOD ブロック3D、全ディメンション、読み取り専用） | P2 | §17 |
+| FR-26 | saves 一元管理（一覧・情報表示・セーブコピー・バックアップ連携） | P2 | §18.1 |
+| FR-27 | ワールド制作（ブラシ機能付き 3D ブロック編集。セーブコピーに対して編集） | P2 | §18.2 |
+| FR-28 | リソースパック作成（pack.mcmeta・資産の作成と ZIP 出力） | P2 | §18.3 |
+| FR-29 | データパック作成（pack.mcmeta・data/ の作成と ZIP 出力） | P2 | §18.4 |
+| FR-30 | インスタンス設定管理（options.txt・.config/ の Mod ごとの設定一覧と編集） | P2 | §18.5 |
+| FR-31 | 全カテゴリ（mods / resourcepacks / shaderpacks / datapacks）の Modrinth 一括更新と検索インポート | P2 | §18.6 |
+| FR-32 | 依存関係の厳密チェック（事前検証の強化と厳密モード） | P2 | §18.7 |
+| FR-33 | `.minecraft` インスタンス登録（FSA とインスタンス ZIP。mojo_instance.json 対応） | P2 | §18.8 |
 | SEC-WEB | Web アプリの防御（CSP・専用オリジン・描画） | P0 | §5.2 |
 | SEC-PATH | PathGuard v2（R1〜R12） | P0 | §5.3 |
 | SEC-ARC | アーカイブ展開の上限（単一・合計・ネスト） | P0 | §5.4 |
@@ -58,6 +67,7 @@
 | NFR-P8 | ロールバック 30 秒 | **P0** | §6.2, §9.1 |
 | NFR-P9 | 書込増分 3 倍以下（分母＝元内容 1 件の書き込み回数） | P1 | §6.2, §11.3 |
 | NFR-P10 | UC-1 の適用時間 120 秒 | P1 | §6.2, §9.1 |
+| NFR-P11 | ワールドマップの初回描画（BM-W） | P2 | §6.2, §17 |
 | NFR-R1 | 未完了トランザクション 100% 検出 | **P0** | §6.2, §9.1 |
 | NFR-R2 | Undo の 100 回反復で不一致ゼロ | P1 | §6.2, §11.1 |
 
@@ -94,6 +104,11 @@
 | F24 | コンテナ内のアイテム NBT は 1.20.5（24w09a）以降が `id` / `count`（Int、既定 1）/ `components`、それ以前が `id` / `Count`（Byte）/ `tag`。コンテナブロックの `Items` には `Slot`（Byte）が付く | https://minecraft.wiki/w/Data_component_format ／ https://misode.github.io/versions/?id=24w09a |
 | F25 | コンテナのスロット数: chest・trapped chest・barrel・shulker box が 27、hopper が 5、dispenser・dropper・crafter が 9 | https://minecraft.wiki/w/Shulker_Box ／ https://minecraft.wiki/w/Dropper ／ https://minecraft.wiki/w/Crafter |
 | F26 | Sponge schematic は公開仕様（バージョン 1〜3）。WorldEdit 7 が `.schem` で書き出す形式 | https://github.com/SpongePowered/Schematic-Specification |
+| F27 | Java Edition の保存形式とディメンション格納先。26.1 で既定ディメンションの region が `dimensions/minecraft/<dimension>/region/` に移った | https://minecraft.wiki/w/Java_Edition_level_format |
+| F28 | MCA Region の 32×32 チャンク領域、8 KiB ヘッダー、4 KiB セクター、チャンク圧縮方式、外部 `.mcc` 格納 | https://minecraft.wiki/w/Region_file_format ／ https://minecraft.wiki/w/Anvil_file_format |
+| F29 | Chunk NBT の `DataVersion`、Y 付きセクション、block state / biome palette、heightmap | https://minecraft.wiki/w/Chunk_format |
+| F30 | ワールドマップ依存候補の機能・版情報（mca-json 2.0.0 の MCA/NBT API、旧版を含む対応例、LZ4 対応と `.mcc` 制約。deepslate 0.27.3 の描画・NBT API。gl-matrix 3.4.4。minecraft-data 3.120.0 が Java データを1.7 / 1.21.11の各ディレクトリに同梱） | https://www.npmjs.com/package/mca-json ／ https://www.npmjs.com/package/deepslate ／ https://www.npmjs.com/package/gl-matrix ／ https://www.npmjs.com/package/minecraft-data ／ https://github.com/fidian/mca-json#supported-versions |
+| F31 | MojoLauncher は Android 向けの Java Edition ランチャー（PojavLauncher 系）。インスタンスごとにゲームフォルダを持ち、`mojo_instance.json` にローダー・ランタイム・レンダラのメタを保持する。FR-33 の検証対象（LGPL-3.0） | https://github.com/MojoLauncher/MojoLauncher |
 
 - 取得日以降に変更があり得る事項（レート上限、UA 方針、`@material/web` のモード、Bun / Biome / Vite の機能とプラグイン互換性）は §13.1 M0 と v1.0 前の再確認の対象とする。
 

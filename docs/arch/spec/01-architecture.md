@@ -59,7 +59,12 @@
 | ストレージ | `idb` + OPFS |  |
 | PWA | `vite-plugin-pwa` |  |
 | テスト | Vitest、fast-check、Playwright | §14 |
-| 3D（M6 任意） | `Schem-at/schematic-renderer` | **AGPL-3.0**。§10.4 の方針に従う |
+| Schematic 3D（FR-22、M6 任意） | `Schem-at/schematic-renderer` | **AGPL-3.0**。§10.4 の方針に従う |
+| ワールドマップ MCA 読込（FR-25、M6） | `mca-json` | Anvil / NBT 読込の基盤。読み取り API に限定し、外部 `.mcc` と本仕様の上限・境界検証はアダプターで補う。現行参照版 2.0.0。ライセンスと browser bundle を M0 で確認 |
+| ワールドマップ 3D（FR-25、M6） | `deepslate` + `gl-matrix` + `minecraft-data` | `deepslate` はブロック／地形のモデル・描画、`gl-matrix` は座標変換、`minecraft-data` は版別ブロック・バイオーム情報と旧数値 ID の対応データの供給元にする。現行参照版はそれぞれ 0.27.3 / 3.4.4 / 3.120.0（2026-12-13 確認）。全依存の正確な pin、ライセンス、Worker / Vite 8 での browser bundle と版別データ網羅性は M0 で検証し、§10.5 に記録する。実行時には minecraft-data の全データを含めず、必要なブロック・バイオーム・legacy 対応表だけを生成し、対象版ごとに遅延読込する |
+| ワールド制作 3D（FR-27、M7） | `deepslate` + `gl-matrix` + `minecraft-data` | FR-25 の 3D 描画基盤を流用する。編集はセーブのコピーに対して行い、書き込みは Worker 経由。ブラシ編集の実装は M7 で技術検証する |
+| パック作成（FR-28・FR-29、M7） | 既存の JSON 編集（`@uiw/react-codemirror`）＋ `zip.js` | `pack.mcmeta` の生成と検証、`assets/`・`data/` の編集、ZIP 書出は既存の経路（§12.4・§9.2）を流用する。新規依存は追加しない |
+| インスタンス登録（FR-33、M7） | FSA（`showDirectoryPicker`）＋ ZIP 読み込み | 既存の Mode A / Mode B 経路を流用。`mojo_instance.json` の読取は新規の小さなパーサで行う |
 
 - ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 
@@ -81,15 +86,20 @@ src/
 │                 # conflict-diagnostics.ts, env-detector.ts, instance-root-resolver.ts,
 │                 # solver.worker.ts（層 2 の実行環境。DependencySolver をメインスレッド外で実行。§8.6）
 ├── parsers/      # jar-metadata-parser.ts（fabric.mod.json / quilt.mod.json / mods.toml / MANIFEST.MF / mcmod.info）,
+│                 # mca/（mca-json を閉じ込めた読み取り専用アダプター、旧チャンク形式の正規化、外部 .mcc 処理。§17）,
 │                 # archive-reader.ts（zip.js ラップの読み取りポート。§4.2）, semver-range.ts（SemVer 範囲: Fabric / Quilt。§8.6-3）,
-│                 # maven-range.ts（Maven 範囲: Forge / NeoForge。§8.6-3）, pack-meta-parser.ts, nbt-parser.ts, schematic-parser.ts
+│                 # maven-range.ts（Maven 範囲: Forge / NeoForge。§8.6-3）, pack-meta-parser.ts, nbt-parser.ts, schematic-parser.ts,
+│                 # mojo-instance.ts（mojo_instance.json のパーサ。FR-33）
 ├── workers/      # hash.worker.ts, hash-worker.client.ts,
+│                 # mca-read.worker.ts（MCA/NBT 解析、遅延読込。§17）, world-map-mesh.worker.ts（§17）,
+│                 # world-build.worker.ts（セーブコピーのブラシ編集と書き込み。§18.2）,
 │                 # zip-read.worker.ts (中央ディレクトリ解析・展開・ハッシュ),
 │                 # zip-write.worker.ts
 ├── storage/      # indexeddb.ts, migrations/, locks.ts
 ├── store/        # useInstanceStore.ts, useVfsStore.ts, useModrinthStore.ts, useUiStore.ts
 ├── features/     # importer, content-manager, dependency-modal, migration-wizard,
-│                 # explorer, sync-backup, editors, viewers (M6)
+│                 # explorer, sync-backup, editors, viewers (M6: schematic3d/, world-map/),
+│                 # (M7: saves/, world-builder/, pack-builder/, instance-register/)
 └── scripts/      # CI 用チェック（check-literal-imports.ts。`bun run` で実行）
 ```
 
@@ -304,6 +314,17 @@ export interface TargetEnvironment {
   provenance: 'user' | 'manifest' | 'launcher-meta' | 'log' | 'inferred';
 }
 
+/** MojoLauncher のインスタンスメタ（`instance/mojo_instance.json`）。ランチャー固有の情報は参考として保持する */
+export interface MojoInstanceMeta {
+  argsMode: number;                 // 起動引数モード
+  renderer: string;                 // 例: 'opengles3_ltw'
+  selectedRuntime: string;          // 例: 'Internal-25'
+  sharedData: boolean;              // 共有データ使用の有無
+  icon: string;                     // 例: 'fabric'
+  name: string;                     // インスタンス名
+  versionId: string;                // 例: 'fabric-loader-0.19.5-1.21.11'
+}
+
 export interface InstanceWorkspace {
   id: string;
   name: string;
@@ -314,6 +335,7 @@ export interface InstanceWorkspace {
   packMeta: { name: string; versionId: string; summary: string };
   rootHandleKey?: string;            // IndexedDB のハンドルキー（Mode A）
   gameRootPath: string;              // §7.1 で決定したゲームルート（選択フォルダからの相対）
+  mojoMeta?: MojoInstanceMeta;       // FR-33。mojo_instance.json 由来のランチャーメタ（任意）
 }
 ```
 

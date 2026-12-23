@@ -38,8 +38,9 @@
 
 1. F 直下に `mods/`・`config/`・`options.txt`・`saves/` のいずれかがある → F をゲームルートとする。
 2. 次に、F 直下の `minecraft/` または `.minecraft/` の中に 1. のいずれかがある場合、それをゲームルートとし、F 直下の `mmc-pack.json`・`instance.cfg` をランチャーメタとして読む。
-3. ZIP のみ: トップが単一ディレクトリのときは、その配下に 1.〜2. を再適用する（例: `MyPack-1.0/mods/...`）。
-4. いずれも成立しない → 「Minecraft インスタンスに見えません」の確認を出す（空のワークスペースとして続行／別のフォルダを選択）。**選択フォルダが `mods/`・`resourcepacks/`・`shaderpacks/`・`datapacks/` のいずれかそのものだった場合は、「このフォルダの親（ゲームルート）を選択し直しますか」を確認し、承諾したら `showDirectoryPicker` を再実行して親をゲームルートとして開き直す（UC-1 の「`mods/` を開く」経路。FSA は親へ遡れないため、兄弟フォルダの表示は行わない）。再選択を拒否した場合は、当該フォルダ単体の読み取り専用の制限付きワークスペースとして開き、親・兄弟が表示できない旨を明示する**。
+3. **統合IDE（FR-33）:** F 直下に `instance/mojo_instance.json` がある場合、MojoLauncher のインスタンスとみなし、`mojo_instance.json` をランチャーメタとして読む。ゲームルートの判定は 1.〜2. を優先し、`mojo_instance.json` は環境推定（§7.6）の補助情報源とする。
+4. ZIP のみ: トップが単一ディレクトリのときは、その配下に 1.〜3. を再適用する（例: `MyPack-1.0/mods/...`）。**インスタンス ZIP（FR-33）: ZIP のトップに 1.〜3. のいずれかが成立する場合、インスタンスとして登録する（展開せず参照のみ）。**
+5. いずれも成立しない → 「Minecraft インスタンスに見えません」の確認を出す（空のワークスペースとして続行／別のフォルダを選択）。**選択フォルダが `mods/`・`resourcepacks/`・`shaderpacks/`・`datapacks/` のいずれかそのものだった場合は、「このフォルダの親（ゲームルート）を選択し直しますか」を確認し、承諾したら `showDirectoryPicker` を再実行して親をゲームルートとして開き直す（UC-1 の「`mods/` を開く」経路。FSA は親へ遡れないため、兄弟フォルダの表示は行わない）。再選択を拒否した場合は、当該フォルダ単体の読み取り専用の制限付きワークスペースとして開き、親・兄弟が表示できない旨を明示する**。
 
 決定したゲームルートは `InstanceWorkspace.gameRootPath` に保存する。`.mvault/` はゲームルート直下に置く。
 
@@ -56,6 +57,8 @@
 - `env`（client / server それぞれ required・optional・unsupported）はバッジ表示し、再出力時にも保持する。
 
 **フォルダ:** Mode A は `showDirectoryPicker({ mode: 'readwrite' })`、Mode B は `<input webkitdirectory>`（読み取り専用）。
+
+**インスタンス ZIP（FR-33）:** `.minecraft` インスタンス全体（`mods/`・`config/`・`saves/`・`options.txt`・`instance/mojo_instance.json` 等を含む）を ZIP としてアップロードして登録する。通常 ZIP と同様に中央ディレクトリのみを読んで展開せず、ゲームルート判定（§7.1）を適用する。モバイル（Android の MojoLauncher）で FSA が使えない環境では、本経路を既定のインスタンス登録手段とする。
 
 **走査範囲（Lazy Load の定義）:**
 
@@ -113,6 +116,7 @@
 | 2 | CurseForge の `manifest.json`（`minecraft.version`、`minecraft.modLoaders[].id`） | 同上（参考情報） | P1 |
 | 3 | `mmc-pack.json`（`net.minecraft`、`net.fabricmc.fabric-loader`、`org.quiltmc.quilt-loader`、`net.minecraftforge`、`net.neoforged`） | 同上 | P0 |
 | 3 | CurseForge の `minecraftinstance.json`（`gameVersion`、`baseModLoader`） | 同上 | P1 |
+| 3 | `instance/mojo_instance.json`（`versionId` からローダー・ローダー版・MC 版を解析。例: `fabric-loader-0.19.5-1.21.11` → fabric / 0.19.5 / 1.21.11） | 同上 | P1 |
 | 4 | `logs/latest.log` の起動ログ | MC・ローダー（ベストエフォート） | P2 |
 | 5 | 識別済み `mods/` の `gameVersions` と `loaders` の集計（最多かつ最新） | MC・ローダー | P0 |
 
@@ -246,6 +250,7 @@
 - **最小変更の目的関数（閉じた順序）:** 候補の良し悪しは次の優先順位で比較する。(1) **環境制約（`loaders` / `gameVersions` / `version_types` / `dependencies`）をすべて満たす解**、(2) 満たす解が複数なら**現在の構成 C から変更するファイル数（`install`・`update`・`remove` の合計）が最小の解**、(3) 同率なら、**要求元が提示する有限の範囲（両端を持つ）のうち最も狭いものに最も後発で収まる Version**（無限範囲・範囲指定なしは比較に用いず同率として扱う）、(4) 同率なら**取得済みの応答順（2. の第一候補）**、(5) 同率なら**Version のハッシュ値の辞書順**。候補リストは有限のためこの順序で同率が尽き、決定的になる。この順序が §8.6-3 の「最小変更」の意味である。**範囲の入らない入力（Modrinth API のみ由来の `project_id`）では (3) は発生せず、(1)(2)(4)(5) で決着する。この場合の探索は環境制約のフィルタに退化し、バックトラックは発生しない。**
 - **要求文法の分離（`semver-range.ts` / `maven-range.ts`）:** `depends` 範囲の解釈は要求元ローダーの文法に従う — Fabric / Quilt は SemVer（`1.2.3`・`1.2.x`・`>=1.2.0 <1.3.0`）、Forge / NeoForge は Maven（`[1.2,1.3)`・`[1.2,)`・`1.2.+`）。**文法を要求元ローダーから決められない要求は検証不能として扱い（§8.6-3）、導入済み版の維持を既定とする。**
 - **UC-3 の `.mrpack` remote による制約:** `remote` はバイト列を持たないため、要求元の JAR メタを取得するまで Range 先読みができない。**取得前は範囲検証と modId 診断の双方が「検証不能 warning」（§8.6-3）に落ちる。** UC-3 の再インポートではこれを既定として許容する（§9.3。**`remote` の取得は §5.5 の許可ホスト（`cdn.modrinth.com`）からの自動 DL と、§9.3-4 の既定フロー（取得してから出力）による。取得後は範囲検証と modId 診断を再実行する**）。
+- **厳密モード（FR-32）:** ユーザーが厳密チェックを ON にした場合、§8.6-3 の「検証不能は既定で維持」を次のとおり強化する。(a) **事前検証の強化:** 候補 Version の JAR メタを Range 先読みで取得し、範囲検証を可能にする（Range 非対応の環境では該当項目を「検証不能」として **error 相当** に繰り上げる）。(b) **検証不能の扱い:** 厳密モードでは「検証不能 warning」を `warnings` ではなく `conflicts` 相当として扱い、**ユーザーの明示確認を要求する**（既定の「維持」で自動適用しない）。(c) **適用後検証の必須化:** 適用後の実 JAR メタ再照合を必須とし、範囲外の場合は自動ロールバック（§9.1）を実行してエラー通知する。厳密モードの既定は OFF とし、UI で切替える。厳密モードの検証結果は §8.7 の診断に統合して表示する。
 - **API の境界:** Solver の入力はすべて取得済みの Version メタデータであり、**選択ロジック自体は API を呼ばない**。Solver が発生し得る API は 2. の候補 Version 取得（`GET /v2/project/{id}/version`）に限られ、第一候補（`version_files/update` の応答）で収束する場合は **0 本**（§8.6-2）。不動点計算中の再取得は同一 URL の in-flight 統合（§8.1）で重複しない。**本丸の全 Mod 一括更新時の合計リクエスト数・所要時間は NFR-P4 の予算で管理する**（§6.2 を参照）。
 - **出力:** `ResolutionPlan { install[], update[], remove[], warnings[], conflicts[], manualRequired[] }`。承認後に `selectPrimaryFile()` で確定したファイル一覧を含めて `APPLY_BATCH` で反映する。
 

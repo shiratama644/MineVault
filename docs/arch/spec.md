@@ -17,7 +17,7 @@
 | 品質目標・テスト手段 | [品質とテスト §6・§14](./spec/03-quality.md#section-6) |
 | ファイル読込、Modrinth、書込／出力 | [製品ワークフロー §7–§9](./spec/04-workflows.md#section-7) |
 | ライセンス・履歴・バックアップ | [運用と法務 §10–§11](./spec/05-governance.md#section-10) |
-| 機能詳細・画面デザイン | [機能とデザイン §12・§16](./spec/06-features.md#section-12) |
+| 機能詳細・画面デザイン・ワールドマップ・統合IDE | [機能とデザイン §12・§16〜§18](./spec/06-features.md#section-18) |
 | リリース順・未解決事項 | [計画と検証 §13・§15](./spec/07-delivery.md#section-13) |
 | 要件の追跡・事実の出典 | [付録 A/B](./spec/08-appendices.md#section-a) |
 
@@ -31,7 +31,7 @@
 | §6・§14 | 非機能要件・テスト戦略 | [章を開く](./spec/03-quality.md#section-6) |
 | §7–§9 | インポート・Modrinth 管理・同期／出力 | [章を開く](./spec/04-workflows.md#section-7) |
 | §10–§11 | ライセンス・履歴・バックアップ | [章を開く](./spec/05-governance.md#section-10) |
-| §12・§16 | P1 機能・デザインシステム | [章を開く](./spec/06-features.md#section-12) |
+| §12・§16〜§18 | 機能詳細・デザイン・ワールドマップ・統合IDE | [章を開く](./spec/06-features.md#section-18) |
 | §13・§15 | マイルストーン・未解決事項 | [章を開く](./spec/07-delivery.md#section-13) |
 | 付録 A/B | 要件トレーサビリティ・出典台帳 | [章を開く](./spec/08-appendices.md#section-a) |
 

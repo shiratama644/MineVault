@@ -18,4 +18,4 @@ research/
 
 ## 調査一覧
 
-現在、調査文書はありません。
+- `M0_FINDINGS_RESEARCH.md` — M0a ブロッカー検証（§15.2 項目 1・2・4・5・9）の一次情報調査。Modrinth API の UA 必須・レート制限・`projects?ids=` バッチ上限・Chromium UA 設定可能性・Terms・競合環境。結論: 項目 1 は NG 方向（UA 必須）、項目 2 は既定運用 50 件を維持、項目 4 は未 ship。実 API 負荷測定は未実施。
