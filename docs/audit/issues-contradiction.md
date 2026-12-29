@@ -133,6 +133,7 @@
 - 文書: `docs/ops/index.md`「OSV-Scanner **v2.7.1** は `bun.lock` 全体を PR CI・毎週・手動でスキャンします」
 - 実物: `ci.yml` は `google/osv-scanner-action@a2b667c3… # v2.8.0`（step 名は `Scan bun.lock with OSV-Scanner v2.7.1` と旧版表記のまま）
 - 直し方（案）: v2.8.0 に統一し、step 名も合わせる。
+- 状態: **修正済み**（`docs/ops/index.md` と CI のステップ名を v2.8.0 に統一）
 
 #### M10 ネイティブツールチェーン
 
@@ -146,6 +147,7 @@
 - 文書: `AGENTS.md` §6.1「Lint・整形 `bun x biome check .`（書き込みは `bun run format`）」／`README.md`「`bun run format` # 整形（Biome）」
 - 実物: `"format": "biome check --write ."` は整形に加えて安全な lint 修正も適用する。
 - 直し方（案）: 「整形＋自動修正」と書く。
+- 状態: **修正済み**（`AGENTS.md` §6.1 と `README.md` の説明を変更）
 
 ### 4.2 構成の記述（A）
 
@@ -167,6 +169,7 @@
 - 文書: `docs/arch/architecture.md` §1「`tests/` # セットアップ・スキーマ・コミット・Git レポート・フック・knip・計画検証・索引の回帰テスト」
 - 実物: `tests/` は `agents.test.ts` / `commit.test.ts` / `git_report.test.ts` / `hooks-install.test.ts` / `index.test.ts` / `knip.test.ts` / `plan-verify.test.ts` / `setup-schema.test.ts` / `setup.test.ts`（＋ `fixtures/`）。
 - 直し方（案）: 列挙に「AGENTS.md 検査」を追加する（列挙をやめて `ls` に任せる選択肢もある）。
+- 状態: **修正済み**（列挙に追加）
 
 #### A4 `docs/planning/README.md`
 
@@ -255,6 +258,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | 2026-12-29 | `bun run check`（修正前 `f7c748b`） | **NG**。AGENTS.md ゲートが `AMC-PATH` 6 件（`CLAUDE.md` を参照）で失敗。他 7 ゲートは OK |
 | 2026-12-29 | `bun run check`（A1 修正後 `d3f6ece`） | OK 8 ゲート（65 pass / 2 skip / 0 fail） |
 | 2026-12-29 | `bun run knip` | OK（指摘なし） |
+| 2026-12-29 | M9・M11・A3 の修正 | 修正済み。本文の各項に状態を追記 |
 
 - 実行環境: Bun 1.5.0（`packageManager` は `bun@1.4.4`）、`bun install --frozen-lockfile` 成功（128 packages）。
 - skip 2 件は Go / Rust のネイティブビルドを使うテストで、CI では `CI_REQUIRE_NATIVE=1` により skip できない（M10 の背景）。

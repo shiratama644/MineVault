@@ -141,7 +141,7 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - **Git フック**: `bun install` 後に `.githooks` を自動有効化。既存の commit-msg/pre-commit は上書きせず連鎖実行。他の実行可能フックや別の `core.hooksPath` があれば安全のため導入を停止する（詳細は `docs/ops/index.md`）。
 - **セットアップ**: Bun が前提。対話式・非対話式の `bun run setup [引数]`（対話式は計画後に `[y/N]` 承認、`--apply` は不要。非対話式は `--yes --apply` で適用、`--dry-run` は不変更）。OS パッケージは対話式でコマンドごとに承認を要し、文書削除は候補の案内のみ。
 - **ランタイムとバージョン**: Bun 1.4.4+（`package.json` の `packageManager: bun@1.4.4`・CI と一致。初期化時のローカルは 1.4.5）。TypeScript 6・Biome 2.5.15・Knip 6.43.0・Zod 4.6.7（対話 UI は Clack）。Node.js 22 は npm bin の回帰テスト専用。本リポジトリの検証は Bun / TypeScript のみ（Python / Go / Rust は使わない）。
-- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`）/ テスト `bun run test`（`bun test`）/ ビルド `bun run build`（型検査と同じ）。文書 4 検査と入口索引は `bun run check` に含む。
+- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`。整形に加えて安全な lint 修正も適用する）/ テスト `bun run test`（`bun test`）/ ビルド `bun run build`（型検査と同じ）。文書 4 検査と入口索引は `bun run check` に含む。
 - **追加検証（未導入）**: E2E・統合テスト等の強化は導入方針・具体方式が未定（[`docs/arch/product.md`](docs/arch/product.md) §3）。導入が決まったら本節にコマンドを追記してから使う。未記録コマンドは実行しない（§3.1）。
 
 ### 6.2 サンドボックス制約（乗り越えず、迂回する）
