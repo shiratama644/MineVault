@@ -4,10 +4,9 @@ on:
   push:
     paths:
       - ".github/workflows/m0-probe.yml"
-  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   probe:
@@ -15,10 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Probe Modrinth API
         shell: bash
         run: |
           set -u
+          exec > >(tee /tmp/probe.txt) 2>&1
           api="https://api.modrinth.com/v2"
           ua_own="MineVault/0.1 (m0-probe; contact: shiratama644@users.noreply.github.com)"
           ua_browser="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
@@ -26,16 +31,16 @@ jobs:
           echo "===== A. UA 別のステータス（GET /search?limit=1）"
           for label in default browser own; do
             case "$label" in
-              default) args=();;
-              browser) args=(-H "User-Agent: $ua_browser");;
-              own) args=(-H "User-Agent: $ua_own");;
+              default) args=() ;;
+              browser) args=(-H "User-Agent: $ua_browser") ;;
+              own) args=(-H "User-Agent: $ua_own") ;;
             esac
             curl -sS -o /dev/null -w "ua=$label status=%{http_code} time=%{time_total}\n" "${args[@]}" "$api/search?limit=1"
           done
 
-          echo "===== B. 応答ヘッダ（CORS / レート）"
+          echo "===== B. 応答ヘッダ（CORS / レート、Origin 付き）"
           curl -sS -D - -o /dev/null -H "User-Agent: $ua_own" -H "Origin: https://example.invalid" "$api/search?limit=1" \
-            | tr -d '\r' | grep -iE "^(x-ratelimit|access-control|retry-after|content-type):" || true
+            | tr -d '\r' | grep -iE "^(x-ratelimit|access-control|retry-after|content-type|vary):" || true
 
           echo "===== C. POST /version_files（UA 既定 / 自分の UA）"
           body='{"hashes":["da39a3ee5e6b4b0d3255bfef95601890afd80709","aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d"],"algorithm":"sha1"}'
@@ -59,23 +64,25 @@ jobs:
                   ids.extend(hit["project_id"] for hit in json.load(res)["hits"])
           print(f"collected_ids={len(ids)}")
           for n in (50, 100, 300):
-              subset = ids[:n]
-              url = f"https://api.modrinth.com/v2/projects?ids={urllib.parse.quote(json.dumps(subset))}"
+              url = "https://api.modrinth.com/v2/projects?ids=" + urllib.parse.quote(json.dumps(ids[:n]))
               started = time.time()
               try:
-                  req = urllib.request.Request(url, headers={"User-Agent": ua, "Origin": "https://example.invalid"})
+                  req = urllib.request.Request(
+                      url,
+                      headers={"User-Agent": ua, "Origin": "https://example.invalid"},
+                  )
                   with urllib.request.urlopen(req, timeout=60) as res:
                       body = res.read()
                       headers = {k.lower(): v for k, v in res.headers.items()}
                       print(
-                          f"ids={n} status={res.status} ms={int((time.time()-started)*1000)} "
+                          f"ids={n} status={res.status} ms={int((time.time() - started) * 1000)} "
                           f"bytes={len(body)} parsed={len(json.loads(body))} "
-                          f"expose={headers.get('access-control-expose-headers')} "
+                          f"url_len={len(url)} "
                           f"allow_origin={headers.get('access-control-allow-origin')} "
-                          f"x_ratelimit_limit={headers.get('x-ratelimit-limit')} "
-                          f"content_length={headers.get('content-length')}"
+                          f"expose={headers.get('access-control-expose-headers')} "
+                          f"x_ratelimit_limit={headers.get('x-ratelimit-limit')}"
                       )
-              except Exception as error:  # noqa: BLE001
+              except Exception as error:
                   print(f"ids={n} error={error} url_len={len(url)}")
           PY
 
@@ -88,25 +95,40 @@ jobs:
           curl -sS -o /dev/null -w "cdn_status=%{http_code} redirects=%{num_redirects} final=%{url_effective}\n" \
             -H "User-Agent: $ua_own" -H "Range: bytes=0-1" "$file_url"
 
-          echo "===== F. レート負荷（240 req / 約 60 秒、250ms 間隔）"
+          echo "===== F. レート負荷（240 req / 250ms 間隔）"
           ok=0; e403=0; e429=0; other=0; retry_after=""
           start=$(date +%s)
-          for i in $(seq 1 240); do
+          for _ in $(seq 1 240); do
             code=$(curl -s -o /dev/null -w "%{http_code}" -H "User-Agent: $ua_own" "$api/search?limit=1" || echo 000)
             case "$code" in
-              200) ok=$((ok+1)) ;;
-              403) e403=$((e403+1)) ;;
-              429) e429=$((e429+1))
+              200) ok=$((ok + 1)) ;;
+              403) e403=$((e403 + 1)) ;;
+              429) e429=$((e429 + 1))
                    if [ -z "$retry_after" ]; then
-                     retry_after=$(curl -sS -D - -o /dev/null -H "User-Agent: $ua_own" "$api/search?limit=1" | tr -d '\r' | grep -i "^retry-after:" | awk '{print $2}')
+                     retry_after=$(curl -sS -D - -o /dev/null -H "User-Agent: $ua_own" "$api/search?limit=1" \
+                       | tr -d '\r' | grep -i "^retry-after:" | awk '{print $2}')
                    fi ;;
-              *) other=$((other+1)) ;;
+              *) other=$((other + 1)) ;;
             esac
             sleep 0.25
           done
           echo "load ok=$ok e403=$e403 e429=$e429 other=$other retry_after=${retry_after:-none} seconds=$(( $(date +%s) - start ))"
 
           echo "===== G. 実行環境"
-          echo "runner_ip=$(curl -sS https://api.ipify.org || echo unknown)"
+          echo "runner_ip=$(curl -sS https://api.ipify.org/ || echo unknown)"
           curl --version | head -1
           date -u +%Y-%m-%dT%H:%M:%SZ
+
+      - name: 結果をブランチへ書き戻す
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          mkdir -p docs/research
+          cp /tmp/probe.txt docs/research/m0-probe-raw.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/m0-probe-raw.txt
+          git commit -m "ci: M0 実測の生ログを保存" || exit 0
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
