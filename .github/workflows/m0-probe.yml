@@ -1,6 +1,9 @@
 name: M0 probe
 
 on:
+  push:
+    paths:
+      - ".github/workflows/m0-probe.yml"
   workflow_dispatch:
 
 permissions:
