@@ -38,12 +38,12 @@ bun -e 'const t=await Bun.file("AGENTS.md").text(); console.log([...t].length)' 
 | ツール | 読むファイル | 規則 |
 | :--- | :--- | :--- |
 | Codex | `AGENTS.md` | git root から cwd まで各ディレクトリで `AGENTS.override.md` → `AGENTS.md` の順。**1 ディレクトリ 1 ファイル**、root→下へ連結し**近いものが勝つ** |
-| Claude Code | `CLAUDE.md`、無ければ `AGENTS.md` | v2.1.277（2026-09-18）以降フォールバックする。`.claude/` と `CLAUDE.md` を第一に探すので symlink を残すのが安全 |
+| Claude Code | `CLAUDE.md`、無ければ `AGENTS.md` | v2.1.277（2026-09-18）以降フォールバックする。`.claude/` と `CLAUDE.md` を第一に探すが、本リポジトリは別名を置かない（`AGENTS.md` を直接読ませる） |
 | Cursor / Copilot coding agent / OpenCode / Antigravity / Grok CLI / Kimi CLI ほか | `AGENTS.md` | 原生対応。24+ ツール、60,000 以上のリポジトリが採用 |
 
 `AGENTS.md` は OpenAI が始め、2025-12 に **Linux Foundation の Agentic AI Foundation**（MCP・Goose と並ぶ）へ移管された公開標準。特定ツール固有の書式に寄せないこと。
 
-**symlink の作法**: 正本は 1 つだけにする。本テンプレートは `CLAUDE.md` → `AGENTS.md`、`.claude/` → `.agent/` の symlink で、内容を複製しない（複製は必ずずれる）。
+**symlink の作法**: 正本は 1 つだけにする。本テンプレートは別名ファイルや symlink を置かず、`AGENTS.md` と `.agent/` を正本とする（複製は必ずずれる）。別名が必要なホストでは利用者が自前で用意する。
 
 ## 3. 段階開示の振り分け
 

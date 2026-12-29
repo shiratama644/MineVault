@@ -114,10 +114,10 @@
 #### M5 `bunfig.toml`
 
 - 文書: `docs/arch/spec/01-architecture.md` §3.2「新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し」
-- 実物: `bunfig.toml` は存在しない。`trustedDependencies` も未設定。
+- 実物（修正前）: `bunfig.toml` は無く、`trustedDependencies` も未設定だった。
 - ずれ: 現在形で書かれた設定が存在しない。
 - 直し方（案）: 「導入時に設定する」へ変更するか、`bunfig.toml` を作成する（インストール挙動が変わるため要判断）。
-- 状態: **修正済み**（「現状」段落で未導入と明記。作成は未着手）
+- 状態: **修正済み**（`bunfig.toml` を追加し、`minimumReleaseAge = 1209600` を設定。`trustedDependencies` は未設定のまま）
 
 #### M6 `bun audit`
 
@@ -246,7 +246,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | P1 | Vite 8（`01-architecture.md` §3.2） | `vite` 7.3.7 + `vite-plugin-singlefile` | **決定: 仕様（Vite 8）に合わせる**。移行時に更新する |
 | P2 | Vitest + fast-check + Playwright（§3.2・`03-quality.md` §14） | `test/core.test.ts` は「`npx esbuild` でバンドルして `node` で実行」する独自ランナー。`vitest` 依存も `test` script も無い | **決定: 仕様（Vitest）に合わせる**。テスト基盤を作り直す |
 | P3 | `src/{types,security,vfs,parsers,workers,storage,store,app,design,adapters,core,features}`（§3.3） | `src/{app,design,adapters,core,features,parsers,storage,store,utils,workers}` ＋ `App.tsx` / `main.tsx`。`vfs`・`security`・`types` は独立せず `core/vfs`・`core/types.ts` に同居 | ディレクトリ再編が必要 |
-| P4 | API 検証 `zod`、NBT `nbtify`、PWA `vite-plugin-pwa`（§3.2。2026-12-29 に `valibot` / `prismarine-nbt` から変更） | `zod`、`nbtify`、手書き `public/sw.js` + `manifest.webmanifest` | API 検証と NBT は一致。PWA は `vite-plugin-pwa` へ寄せるか、手書きを仕様に追記する |
+| P4 | API 検証 `zod`、NBT `nbtify`、PWA `vite-plugin-pwa`（§3.2。2026-12-29 に `valibot` / `prismarine-nbt` から変更） | `zod`、`nbtify`、手書き `public/sw.js` + `manifest.webmanifest` | API 検証と NBT は一致。**決定: PWA は `vite-plugin-pwa` に寄せる**（手書き `sw.js` は取り込み時に置き換える） |
 | P5 | 「ブラウザ上で一元管理」、初段は 1.21.11 Fabric、Android の MojoLauncher で検証（`product.md`） | 同梱 `docs/ARCHITECTURE.md` は「Android 向け・クライアント完結型 **Craft IDE**」 | **決定: 名称は MineVault に統一**。取り込み時に直す |
 | P6 | リポジトリの構成文書は `docs/arch/architecture.md` | ZIP 内にも `docs/ARCHITECTURE.md` | 取り込み時に名前衝突する |
 
@@ -256,14 +256,14 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 
 矛盾の性質ごとにコミットを分ける。1 コミットで全部直すと、レビューも差し戻しもできなくなる。
 
-| 段階 | 対象 | 内容 |
-| :--- | :--- | :--- |
-| 1 | 本書 | 全件の可視化（この文書） |
-| 2 | F 群（M1・M9・M11・A3・A1・A2） | 実物に合わせる。文言修正と索引・ツリー更新 |
-| 3 | C 群（M2・M3・M10・A4・A5） | 正本の優先順位を決めて片方へ寄せる |
-| 4 | S 群（M4–M8・A6・A7） | 「未導入・予定時期」を明記。実装は M0/M1 のタスクへ |
-| 5 | D 群（E1–E11） | §3.4 追記＋検査実装（サイズ上限・ブランチ名・索引の再帰） |
-| 6 | P 群 | 仕様の技術スタックを更新し、アプリ取り込みタスクを起こす |
+| 段階 | 対象 | 内容 | 状態 |
+| :--- | :--- | :--- | :--- |
+| 1 | 本書 | 全件の可視化（この文書） | 完了 |
+| 2 | F 群（M1・M9・M11・A3・A1・A2） | 実物に合わせる。文言修正と索引・ツリー更新 | 完了 |
+| 3 | C 群（M2・M3・M10・A4・A5） | 正本の優先順位を決めて片方へ寄せる | 完了 |
+| 4 | S 群（M4–M8・A6・A7） | 「未導入・予定時期」を明記。実装は M0/M1 のタスクへ | 完了（明記のみ。実装は M1） |
+| 5 | D 群（E1–E11） | §3.4 追記＋検査実装 | 完了（E1・E7・E8 を実装、他は §3.4 に明記） |
+| 6 | P 群 | 仕様の技術スタックを更新し、アプリ取り込みタスクを起こす | 完了（T-010 を追加） |
 
 ## 6. 未決事項
 
@@ -284,6 +284,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | 2026-12-29 | M1・M2・A2・A4 の修正 | 修正済み。§6.1 の補助コマンド追記、`upload/` の明記と T-010 追加、計画書一覧の更新 |
 | 2026-12-29 | M3・M10・A5 の修正 | 修正済み。カバレッジの注記と §3.4 追加、CI のネイティブ要件の書き分け、§17・§18 の注記 |
 | 2026-12-29 | M4–M8・A6・A7 の明記 | 「未導入／未実装・M1」を仕様に明記。実装は未着手 |
+| 2026-12-29 | E4・M5・PWA の決定 | コミットメッセージの文字種のみ検査する旨を §3.4 に追記。`bunfig.toml`（`minimumReleaseAge` 14 日）を作成。PWA は `vite-plugin-pwa` に寄せる |
 | 2026-12-29 | P 群の決定と A7 の注記 | 仕様は Vite 8・Vitest・`zod`・`nbtify` に更新（`valibot` / `prismarine-nbt` を変更）。未作成の参照先に「（未作成）」を付与。名称は MineVault に統一 |
 | 2026-12-29 | E1・E7・E8 の検査を実装 | `check_doc_links.ts`（`arena/` 形式の検出）、`check_index.ts`（`docs/` 全体の到達性）、`check_language.ts`（日本語の文が無い文書の警告）。回帰テスト 5 件を追加し `bun run check` = OK（70 pass / 2 skip / 0 fail） |
 

@@ -20,7 +20,7 @@ description: MineVault の全体像（目的・構成・ドキュメント・進
 | パス | 役割 |
 |---|---|
 | `AGENTS.md` | 作業規約。§1〜§5・§7・§8 は汎用、§6 は MineVault 固有 |
-| `.agent/` | Agent 設定（rules / skills / hooks など。`.claude` / `CLAUDE.md` は symlink） |
+| `.agent/` | Agent 設定（rules / skills / hooks など。正本は `AGENTS.md` と `.agent/`） |
 | `docs/` | ドキュメント一式。`task-list.md`（進捗の正本）・`arch/`（product / architecture）・`planning/`（計画・初期化記録）・`research/`・`audit/`・`ops/` |
 | `README.md` | プロジェクトの概要 |
 | `scripts/` `tests/` | Bun の検証 CLI と回帰テスト（テンプレート由来） |

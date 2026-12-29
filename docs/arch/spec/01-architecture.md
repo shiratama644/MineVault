@@ -68,7 +68,7 @@
 
 - この表は**固定リストではない**。開発中に必要になったライブラリは追加してよい。追加時はこの表・§10.5 のライセンス確認・§6.5 の依存方針を同じ変更で更新する。
 
-**現状（2026-12-29）:** この表は製品（M1 以降）の確定スタックです。テンプレートには Vite・Vitest・Playwright・`vite-plugin-pwa`・`bunfig.toml`・`trustedDependencies` は未導入で、テストは `bun test` だけです。§3.3 の `src/` 構成も未作成です。
+**現状（2026-12-29）:** この表は製品（M1 以降）の確定スタックです。テンプレートには Vite・Vitest・Playwright・`vite-plugin-pwa`・`trustedDependencies` は未導入で、テストは `bun test` だけです（`bunfig.toml` の `minimumReleaseAge` は導入済み）。§3.3 の `src/` 構成も未作成です。
 
 - ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 
