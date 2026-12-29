@@ -225,11 +225,13 @@
 | E4 | コミットメッセージの日本語・英語（`03_doc-style.md` §1） | `.githooks/commit-msg` は形式（Conventional Commits）だけを検査 | 件名の文字種を `check_language.ts --commit-msg` で検査済みか確認し、§3.4 に実態を書く |
 | E5 | 層の依存方向・書込範囲（AR-1〜AR-5） | `src/` が無く対象外 | M8 / M7 と同じく M1 で導入 |
 | E6 | バイナリを Git に入れない（§2 の境界、`architecture.md` §4） | サイズ・拡張子の検査なし（948 KB の ZIP が実例） | 追跡ファイルのサイズ上限を `check.ts` に追加（例: 1 MB） |
-| E7 | 過去ブランチ名を文書に残さない（`AGENTS.md` §4.4） | 検査なし。`docs/task-list.md` T-003 に `arena/4e7b705e-minevault` が残る | `check_doc_links.ts` か新 script で `arena/` 形式の文字列を検出 |
+| E7 | 過去ブランチ名を文書に残さない（`AGENTS.md` §4.4） | 検査なし（修正前）。`docs/task-list.md` T-003 に過去セッションのブランチ名が残っていた | `check_doc_links.ts` で `arena/` 形式の文字列を検出（実装済み） |
 | E8 | 文書追加時に `docs/README.md` を更新（§6.7） | `check_index.ts` は `docs/` **直下**のみ。サブディレクトリ内の追加は対象外。`post-edit-verify.sh` (B) は警告のみ | 再帰検査へ拡張（各サブディレクトリの索引 or 目次との対応） |
 | E9 | ADR を残す（§6.4） | 機械判定なし | 判定困難。§3.4 に「レビューで担保」と明記 |
 | E10 | `.agent/settings.json` の妥当性 | 検査なし。本環境（Arena）で deny が効くかは文書から判断不能 | JSON Schema 検証を `check.ts` に追加 |
 | E11 | 完了条件の clean tree・push（§5） | 検査なし | 手順で担保。§3.4 に明記 |
+
+**実装状況（2026-12-29）**: E1（日本語の文が無い文書）・E7（`arena/` 形式のブランチ名）・E8（`docs/` 全体の到達性）は検査を実装した。E6 は「検査しない（差分レビューで担保）」と決定。E2・E3・E5・E9・E10・E11 は `AGENTS.md` §3.4 に明記した。
 
 ### 4.4 受領アプリ（`upload/claude-fable-5.2-max.zip`）と仕様の差（P）
 
@@ -278,6 +280,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | 2026-12-29 | M1・M2・A2・A4 の修正 | 修正済み。§6.1 の補助コマンド追記、`upload/` の明記と T-010 追加、計画書一覧の更新 |
 | 2026-12-29 | M3・M10・A5 の修正 | 修正済み。カバレッジの注記と §3.4 追加、CI のネイティブ要件の書き分け、§17・§18 の注記 |
 | 2026-12-29 | M4–M8・A6・A7 の明記 | 「未導入／未実装・M1」を仕様に明記。実装は未着手 |
+| 2026-12-29 | E1・E7・E8 の検査を実装 | `check_doc_links.ts`（`arena/` 形式の検出）、`check_index.ts`（`docs/` 全体の到達性）、`check_language.ts`（日本語の文が無い文書の警告）。回帰テスト 5 件を追加し `bun run check` = OK（70 pass / 2 skip / 0 fail） |
 
 - 実行環境: Bun 1.5.0（`packageManager` は `bun@1.4.4`）、`bun install --frozen-lockfile` 成功（128 packages）。
 - skip 2 件は Go / Rust のネイティブビルドを使うテストで、CI では `CI_REQUIRE_NATIVE=1` により skip できない（M10 の背景）。

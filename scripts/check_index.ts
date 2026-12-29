@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { display, root } from "./walk.ts"
 
@@ -52,6 +52,70 @@ export function indexIssues(base = root): Issue[] {
   return issues.map((issue) => ({ ...issue, file: join(base, issue.file) }))
 }
 
+function markdownFiles(dir: string, prefix: string): string[] {
+  const files: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory())
+      files.push(...markdownFiles(join(dir, entry.name), `${prefix}/${entry.name}`))
+    else if (entry.name.endsWith(".md")) files.push(`${prefix}/${entry.name}`)
+  }
+  return files
+}
+
+function normalizeTarget(path: string): string {
+  const parts: string[] = []
+  for (const part of path.split("/")) {
+    if (!part || part === ".") continue
+    if (part === "..") parts.pop()
+    else parts.push(part)
+  }
+  return parts.join("/")
+}
+
+function linkTargets(path: string, text: string): string[] {
+  const dir = path.split("/").slice(0, -1).join("/")
+  const targets: string[] = []
+  let fenced = false
+  for (const line of text.split("\n")) {
+    if (line.trimStart().startsWith("```")) {
+      fenced = !fenced
+      continue
+    }
+    if (fenced) continue
+    const visible = line.replace(/`[^`]*`/g, "")
+    for (const match of visible.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      const raw = match[1]
+      if (!raw || /^(?:[a-z][a-z\d+.-]*:|#)/i.test(raw)) continue
+      const decoded = decodeURIComponent(raw.split(/[?#]/, 1)[0] ?? "")
+      if (!decoded) continue
+      targets.push(
+        normalizeTarget(decoded.startsWith("/") ? decoded.slice(1) : `${dir}/${decoded}`),
+      )
+    }
+  }
+  return targets
+}
+
+// docs/ 配下の全 Markdown が docs/README.md から相対リンクでたどれるかを見る。
+export function docsReachabilityIssues(base = root): Issue[] {
+  const docsDir = join(base, "docs")
+  if (!existsSync(docsDir)) return []
+  const files = markdownFiles(docsDir, "docs")
+  const texts = new Map(files.map((file) => [file, readFileSync(join(base, file), "utf8")]))
+  const reached = new Set<string>()
+  const queue = ["docs/README.md"]
+  while (queue.length) {
+    const current = queue.pop() as string
+    if (reached.has(current)) continue
+    reached.add(current)
+    for (const target of linkTargets(current, texts.get(current) ?? ""))
+      if (texts.has(target) && !reached.has(target)) queue.push(target)
+  }
+  return files
+    .filter((file) => !reached.has(file))
+    .map((file) => ({ file: join(base, file), message: "docs/README.md からたどれません" }))
+}
+
 export function frontmatterIssues(file: string, text: string): Issue[] {
   if (!text.startsWith("---\n")) return [{ file, message: "frontmatter がありません" }]
   const end = text.indexOf("\n---", 4)
@@ -74,7 +138,7 @@ export function frontmatterAll(base = root): Issue[] {
 }
 
 export function checkIndex(base = root): number {
-  const issues = [...indexIssues(base), ...frontmatterAll(base)]
+  const issues = [...indexIssues(base), ...frontmatterAll(base), ...docsReachabilityIssues(base)]
   for (const issue of issues) console.error(`${display(issue.file, base)}: ${issue.message}`)
   if (issues.length) {
     console.error(`NG: ${issues.length} 件の索引・frontmatter の不備`)

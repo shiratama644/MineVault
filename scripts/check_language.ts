@@ -90,6 +90,14 @@ export function stripCommit(text: string): string {
   }
   return lines.join("\n")
 }
+export function hasJapaneseProse(text: string): boolean {
+  return /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)
+}
+
+function docScope(rel: string): boolean {
+  return rel === "README.md" || rel === "AGENTS.md" || rel.startsWith("docs/")
+}
+
 export function findIssues(text: string): Issue[] {
   const issues: Issue[] = []
   for (const [i, line] of text.split(/\r?\n/).entries()) {
@@ -149,6 +157,10 @@ export function checkLanguage(args: string[] = [], base = process.cwd()): number
       if (bytes.includes(0)) continue
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes)
       checked++
+      if (!commit && rel.endsWith(".md") && docScope(rel) && !hasJapaneseProse(text)) {
+        warns++
+        console.log(`${rel}: 日本語の文がありません（文書は日本語で書く。AGENTS.md §6.6）`)
+      }
       for (const issue of findIssues(commit ? stripCommit(text) : text)) {
         const cp = `U+${(issue.character.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")}`
         const msg = `${rel}:${issue.line}: ${issue.level === "error" ? "日本語・英語以外の文字" : "要確認の文字"} ${cp} ${issue.reason} | ${issue.excerpt}`

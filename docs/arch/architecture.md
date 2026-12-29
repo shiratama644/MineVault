@@ -30,7 +30,7 @@ MineVault/
 │   ├── check_commit.ts / conventional_commit.ts # コミットメッセージ形式
 │   ├── git_report.ts      # 読み取り専用の Git/PR レポート
 │   └── install_hooks.ts   # Git フックの安全な導入
-├── tests/                 # セットアップ・スキーマ・コミット・Git レポート・フック・knip・計画検証・索引・AGENTS.md 検査の回帰テスト
+├── tests/                 # セットアップ・スキーマ・コミット・Git レポート・フック・knip・計画検証・索引・AGENTS.md 検査・文書規約（到達性・ブランチ名・日本語）の回帰テスト
 ├── .github/               # CI・リリース・依存関係レビュー・dependabot
 ├── .agent/                # Agent の設定と知識
 │   ├── README.md          # .agent/ の説明
