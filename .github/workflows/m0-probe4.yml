@@ -1,0 +1,136 @@
+name: M0 probe 4
+
+on:
+  push:
+    paths:
+      - ".github/workflows/m0-probe4.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    name: Modrinth API 実測 4（一時）
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: CDN CORS and 429
+        shell: bash
+        run: |
+          python3 - <<'PY' 2>&1 | tee /tmp/probe4.txt
+          import json
+          import time
+          import urllib.error
+          import urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+
+          UA = "MineVault/0.1 (m0-probe; contact: shiratama644@users.noreply.github.com)"
+          ORIGIN = "https://minevault.example"
+          API = "https://api.modrinth.com/v2"
+
+
+          def raw(url, method="GET", headers=None):
+              req = urllib.request.Request(url, method=method, headers=headers or {})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      return res.status, dict(res.headers.items())
+              except urllib.error.HTTPError as err:
+                  return err.code, dict(err.headers.items())
+              except Exception as error:
+                  return f"ERR:{error}", {}
+
+
+          print("===== T. CDN: ファイル URL 取得")
+          req = urllib.request.Request(API + "/project/fabric-api/version", headers={"User-Agent": UA})
+          with urllib.request.urlopen(req, timeout=30) as res:
+              version = json.load(res)[0]
+          file_url = version["files"][0]["url"]
+          print(f"file={file_url}")
+          print(f"hashes={version['files'][0]['hashes']}")
+
+          print("===== U. CDN: GET（Origin あり、Range なし）")
+          status, headers = raw(file_url, headers={"User-Agent": UA, "Origin": ORIGIN})
+          print(f"status={status}")
+          for key in ("access-control-allow-origin", "access-control-expose-headers", "accept-ranges", "content-type", "cache-control", "server"):
+              print(f"  {key}={headers.get(key)}")
+
+          print("===== V. CDN: GET（Origin あり、Range: bytes=0-1）")
+          status, headers = raw(file_url, headers={"User-Agent": UA, "Origin": ORIGIN, "Range": "bytes=0-1"})
+          print(
+              f"status={status} content_range={headers.get('content-range')} "
+              f"acao={headers.get('access-control-allow-origin')} "
+              f"expose={headers.get('access-control-expose-headers')}"
+          )
+
+          print("===== W. CDN: OPTIONS preflight（Range を要求）")
+          status, headers = raw(
+              file_url,
+              method="OPTIONS",
+              headers={
+                  "User-Agent": UA,
+                  "Origin": ORIGIN,
+                  "Access-Control-Request-Method": "GET",
+                  "Access-Control-Request-Headers": "range",
+              },
+          )
+          print(f"status={status}")
+          for key in ("access-control-allow-origin", "access-control-allow-methods", "access-control-allow-headers", "access-control-max-age"):
+              print(f"  {key}={headers.get(key)}")
+
+          print("===== X. 429 を狙う（16 並列で 600 req）")
+          def hit(index):
+              req = urllib.request.Request(API + "/search?limit=1", headers={"User-Agent": UA})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      res.read()
+                      return res.status, res.headers.get("x-ratelimit-remaining"), res.headers.get("retry-after"), None
+              except urllib.error.HTTPError as err:
+                  return err.code, err.headers.get("x-ratelimit-remaining"), err.headers.get("retry-after"), err.read()[:200]
+              except Exception as error:
+                  return f"ERR:{error}", None, None, None
+
+          started = time.time()
+          first429 = None
+          body_sample = None
+          counts = {}
+          with ThreadPoolExecutor(max_workers=16) as pool:
+              for index, (status, remaining, retry_after, body) in enumerate(pool.map(hit, range(600)), start=1):
+                  counts[str(status)] = counts.get(str(status), 0) + 1
+                  if status == 429 and first429 is None:
+                      first429 = (index, remaining, retry_after, time.time() - started)
+                      body_sample = body
+          print(f"counts={counts} seconds={int(time.time() - started)}")
+          print(f"first429={first429}")
+          print(f"first429_body={body_sample!r}")
+
+          print("===== Y. 429 後の回復（30 秒待って 1 req）")
+          time.sleep(30)
+          req = urllib.request.Request(API + "/search?limit=1", headers={"User-Agent": UA})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as res:
+                  print(f"after30s status={res.status} remaining={res.headers.get('x-ratelimit-remaining')}")
+          except urllib.error.HTTPError as err:
+              print(f"after30s status={err.code} retry_after={err.headers.get('retry-after')}")
+
+          print("===== Z. 時刻")
+          print(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+          PY
+
+      - name: 結果をブランチへ書き戻す
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          mkdir -p docs/research
+          cp /tmp/probe4.txt docs/research/m0-probe4-raw.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/m0-probe4-raw.txt
+          git commit -m "ci: M0 実測 4 の生ログを保存" || exit 0
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
