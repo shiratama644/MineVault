@@ -1,0 +1,121 @@
+name: M0 probe 3
+
+on:
+  push:
+    paths:
+      - ".github/workflows/m0-probe3.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    name: Modrinth API 実測 3（一時）
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Rate boundary
+        shell: bash
+        run: |
+          python3 - <<'PY' 2>&1 | tee /tmp/probe3.txt
+          import json
+          import time
+          import urllib.error
+          import urllib.request
+
+          UA = "MineVault/0.1 (m0-probe; contact: shiratama644@users.noreply.github.com)"
+          API = "https://api.modrinth.com/v2"
+
+
+          def call(path, ua=UA):
+              req = urllib.request.Request(API + path, headers={"User-Agent": ua})
+              started = time.time()
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      res.read()
+                      hdrs = {k.lower(): v for k, v in res.headers.items()}
+                      return res.status, int((time.time() - started) * 1000), hdrs
+              except urllib.error.HTTPError as err:
+                  hdrs = {k.lower(): v for k, v in err.headers.items()}
+                  return err.code, int((time.time() - started) * 1000), hdrs
+              except Exception as error:
+                  return f"ERR:{error}", int((time.time() - started) * 1000), {}
+
+
+          print("===== O. 境界前の単発確認")
+          for _ in range(3):
+              status, ms, hdrs = call("/search?limit=1")
+              print(
+                  f"single status={status} ms={ms} "
+                  f"limit={hdrs.get('x-ratelimit-limit')} "
+                  f"remaining={hdrs.get('x-ratelimit-remaining')} "
+                  f"reset={hdrs.get('x-ratelimit-reset')}"
+              )
+
+          print("===== P. 500 連続 req（間隔なし）で 429 が出るか")
+          started = time.time()
+          counts = {}
+          first429 = None
+          retry_after = None
+          remaining_log = []
+          for index in range(1, 501):
+              status, ms, hdrs = call("/search?limit=1")
+              key = str(status)
+              counts[key] = counts.get(key, 0) + 1
+              remaining = hdrs.get("x-ratelimit-remaining")
+              if index <= 3 or index % 50 == 0:
+                  remaining_log.append(f"req{index}:status={status},remaining={remaining},ms={ms}")
+              if status == 429 and first429 is None:
+                  first429 = index
+                  retry_after = hdrs.get("retry-after")
+          print(f"counts={counts}")
+          print(f"first429_at_req={first429} retry_after={retry_after} seconds={int(time.time() - started)}")
+          for line in remaining_log:
+              print(f"  {line}")
+
+          print("===== Q. 回復確認（30 秒待って 1 req）")
+          time.sleep(30)
+          status, ms, hdrs = call("/search?limit=1")
+          print(
+              f"after30s status={status} ms={ms} "
+              f"remaining={hdrs.get('x-ratelimit-remaining')} reset={hdrs.get('x-ratelimit-reset')}"
+          )
+
+          print("===== R. 429 中の応答本文（先頭 200 文字）")
+          body = ""
+          for _ in range(120):
+              status, _, _ = call("/search?limit=1")
+              if status == 429:
+                  req = urllib.request.Request(API + "/search?limit=1", headers={"User-Agent": UA})
+                  try:
+                      with urllib.request.urlopen(req, timeout=30) as res:
+                          body = res.read()[:200].decode("utf-8", "replace")
+                  except urllib.error.HTTPError as err:
+                      body = err.read()[:200].decode("utf-8", "replace")
+                  print(f"status429_body={body!r}")
+                  break
+          else:
+              print("no_429_in_120_fast_requests")
+
+          print("===== S. 実行時刻")
+          print(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+          PY
+
+      - name: 結果をブランチへ書き戻す
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          mkdir -p docs/research
+          cp /tmp/probe3.txt docs/research/m0-probe3-raw.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/m0-probe3-raw.txt
+          git commit -m "ci: M0 実測 3 の生ログを保存" || exit 0
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
