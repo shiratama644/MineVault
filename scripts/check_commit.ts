@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { validateCommitMessage } from "./conventional_commit.ts"
+import { isMain } from "./runtime.ts"
 
 export function checkCommitFile(path: string): number {
   try {
@@ -18,9 +19,9 @@ export function checkCommitFile(path: string): number {
   }
 }
 
-if (import.meta.main) {
+if (isMain(import.meta.url)) {
   if (process.argv.length !== 3 || !process.argv[2]) {
-    console.error("使用方法: bun scripts/check_commit.ts <commit-message-file>")
+    console.error("使用方法: node scripts/check_commit.ts <commit-message-file>")
     process.exitCode = 1
   } else process.exitCode = checkCommitFile(process.argv[2])
 }

@@ -2,7 +2,7 @@
 
 **Minecraft のインスタンス全体をブラウザ上で一元管理できる統合管理ツール**（構想段階・製品機能は未実装）。
 
-複数の Minecraft インスタンスの状態把握と操作を 1 つの管理画面に集約することを目指しています。現在のリポジトリは、この目的で Bun ベースの開発テンプレートから初期化された開発基盤です（初期化記 [`docs/planning/INIT_PLAN.md`](docs/planning/INIT_PLAN.md)）。
+複数の Minecraft インスタンスの状態把握と操作を 1 つの管理画面に集約することを目指しています。現在のリポジトリは、この目的で Node.js + pnpm ベースの開発基盤として整備した開発環境です（初期化記 [`docs/planning/INIT_PLAN.md`](docs/planning/INIT_PLAN.md)）。
 
 ## 現状
 
@@ -17,17 +17,17 @@
 
 ## 開発環境と検証
 
-前提: **Bun 1.4.4 以降**（`package.json` の `packageManager` と一致）。
+前提: **Node.js 22.18 以降**と **pnpm 12.31.0**（`package.json` の `engines` と `packageManager` に一致）。
 
 ```bash
-bun install --frozen-lockfile   # 依存の固定導入（.githooks を自動有効化）
-bun run check                   # CI と同じ 8 ゲート（内部リンク・Mermaid・言語・AGENTS.md・索引・Biome・型・テスト）
+pnpm install --frozen-lockfile  # 依存の固定導入（.githooks を自動有効化）
+pnpm run check                  # CI と同じ 9 ゲート（内部リンク・Mermaid・言語・AGENTS.md・索引・Biome・型・テスト・アプリテスト）
 make check                      # 同じ入口の互換コマンド
-bun run knip                    # 未使用コードの独立ゲート
-bun run format                  # 整形＋自動修正（Biome）
+pnpm run knip                   # 未使用コードの独立ゲート
+pnpm run format                 # 整形＋自動修正（Biome）
 ```
 
-個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index` / `test`。コマンドの正本は [`AGENTS.md`](AGENTS.md) §6.1、運用手順は [`docs/ops/index.md`](docs/ops/index.md) を参照してください。
+個別検査は `pnpm run links` / `mermaid` / `agents` / `lang` / `index` / `test` / `test:app`。コマンドの正本は [`AGENTS.md`](AGENTS.md) §6.1、運用手順は [`docs/ops/index.md`](docs/ops/index.md) を参照してください。
 
 ## ドキュメント
 

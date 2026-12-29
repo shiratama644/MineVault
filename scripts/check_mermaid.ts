@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
+import { isMain } from "./runtime.ts"
 import { display, files, root } from "./walk.ts"
 
 const declaration =
@@ -75,4 +76,5 @@ export function checkMermaid(base = root): number {
     )
   return errors ? 1 : 0
 }
-if (import.meta.main) process.exit(checkMermaid(process.argv[2] ? resolve(process.argv[2]) : root))
+if (isMain(import.meta.url))
+  process.exit(checkMermaid(process.argv[2] ? resolve(process.argv[2]) : root))

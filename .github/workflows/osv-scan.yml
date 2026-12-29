@@ -8,13 +8,13 @@ permissions:
   contents: read
 jobs:
   scan:
-    name: bun.lock known vulnerabilities
+    name: pnpm-lock.yaml known vulnerabilities
     permissions:
       contents: read
       actions: read # reusable workflow uploads the scan artifact
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
     with:
       scan-args: |-
-        --lockfile=bun.lock
+        --lockfile=pnpm-lock.yaml
       upload-sarif: false
       fail-on-vuln: true

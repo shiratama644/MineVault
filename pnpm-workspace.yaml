@@ -1,0 +1,12 @@
+# pnpm の設定（pnpm 10 以降はワークスペース設定ファイルに書く）
+
+# 公開から 14 日（20160 分）未満の依存は入れない（サプライチェーン対策。仕様 §3.2・§5.2）
+minimumReleaseAge: 20160
+
+# proot 環境ではハードリンクが壊れることがあるため、実ファイルをコピーして導入する。
+# pnpm の既定は hardlink で、Termux + proot-distro では中身が欠けることがある。
+packageImportMethod: copy
+
+# パッチ適用（pnpm は patchedDependencies を使う）
+patchedDependencies:
+  agents-md-lint@1.0.1: patches/agents-md-lint@1.0.1.patch

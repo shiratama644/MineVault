@@ -73,7 +73,7 @@ AI Agent が本プロジェクトを変更する時の**開発規約**。最優�
 
 ### 3.4 機械検証されない規約（レビューと記録で担保する）
 
-`bun run check` と CI が機械的に検査するのは、内部リンク・過去のブランチ名・Mermaid・言語（日本語と英語の文字種、および日本語の文が無い文書の警告）・AGENTS.md・入口索引（`docs/` 全体が `docs/README.md` からたどれるかを含む）・Biome・型・テスト・knip・秘密情報・Actions 監査・依存脆弱性です。それ以外の規約はゲートでは強制されないため、差分レビューと `docs/task-list.md` の記録で担保します。
+`pnpm run check` と CI が機械的に検査するのは、内部リンク・過去のブランチ名・Mermaid・言語（日本語と英語の文字種、および日本語の文が無い文書の警告）・AGENTS.md・入口索引（`docs/` 全体が `docs/README.md` からたどれるかを含む）・Biome・型・テスト・knip・秘密情報・Actions 監査・依存脆弱性です。それ以外の規約はゲートでは強制されないため、差分レビューと `docs/task-list.md` の記録で担保します。
 
 | 規約 | 担保方法 |
 | :--- | :--- |
@@ -143,12 +143,11 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 > 初期化の正本: [`docs/planning/INIT_PLAN.md`](docs/planning/INIT_PLAN.md)（2026-12-13 承認）。
 
 ### 6.1 環境・ツールチェーン・検証コマンド（Commands / Setup）
-- **検証の正本**: `bun run check`（8 ゲート: 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口索引・Biome・型・テスト）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index`、未使用コードは独立ゲート `bun run knip`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。
-- **Git フック**: `bun install` 後に `.githooks` を自動有効化。既存の commit-msg/pre-commit は上書きせず連鎖実行。他の実行可能フックや別の `core.hooksPath` があれば安全のため導入を停止する（詳細は `docs/ops/index.md`）。
-- **セットアップ**: Bun が前提。対話式・非対話式の `bun run setup [引数]`（対話式は計画後に `[y/N]` 承認、`--apply` は不要。非対話式は `--yes --apply` で適用、`--dry-run` は不変更）。OS パッケージは対話式でコマンドごとに承認を要し、文書削除は候補の案内のみ。
-- **ランタイムとバージョン**: Bun 1.4.4+（`package.json` の `packageManager: bun@1.4.4`・CI と一致。初期化時のローカルは 1.4.5）。TypeScript 6・Biome 2.5.15・Knip 6.43.0・Zod 4.6.7（対話 UI は Clack）。Node.js 22 は npm bin の回帰テスト専用。製品コードと検証スクリプトは Bun / TypeScript のみ（Python / Go / Rust は使わない）。ただし CI は回帰テストが黙って skip されるのを防ぐため、Go / Cargo / Python3 の存在を要求する（`CI_REQUIRE_NATIVE=1`。詳細は `docs/ops/index.md`）。
-- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`。整形に加えて安全な lint 修正も適用する）/ テスト `bun run test`（`bun test`）/ ビルド `bun run build`（型検査と同じ。バンドル工程は無く、製品アプリ導入時に追加する）。文書 4 検査と入口索引は `bun run check` に含む。
-- **補助コマンド**（ゲート外。§3.1 の記録）: Git/PR の読み取り専用レポート `bun run git:report [--json]`（`--branch` / `--repo` / `--pr` で照合）/ コミットメッセージ形式の手動検査 `bun run commit:check <メッセージファイル>` / 生成物の静的検査 `bun run verify:generated --dir <project> --template <id> [--build]`（`--build` は信頼できるプロジェクトのみ。いずれも `bun run check` には含まれない）。
+- **検証の正本**: `pnpm run check`（9 ゲート: 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口索引・Biome・型・テスト・アプリテスト）。`make check` は同じ入口。個別検査は `pnpm run links` / `mermaid` / `agents` / `lang` / `index`、未使用コードは独立ゲート `pnpm run knip`。CI も Node.js 22 と pnpm 12.31.0（`npm install -g pnpm@12.31.0`）で `pnpm install --frozen-lockfile` の後に `pnpm run check` と `pnpm run knip` を実行する。
+- **Git フック**: `pnpm install` 後に `.githooks` を自動有効化。既存の commit-msg/pre-commit は上書きせず連鎖実行。他の実行可能フックや別の `core.hooksPath` があれば安全のため導入を停止する（詳細は `docs/ops/index.md`）。
+- **ランタイムとバージョン**: Node.js 22.18+（`package.json` の `engines`・CI の Node.js 22 と一致。型注釈を剥がさずに TypeScript を直接実行するため 22.18 以上が必須）と pnpm 12.31.0（`packageManager: pnpm@12.31.0`）。TypeScript 6・Biome 2.5.15・Knip 6.43.0・Vitest 5.1.2・Zod 4.6.7。製品コードと検証スクリプトは Node.js / TypeScript のみ（Bun / Python / Go / Rust は使わない）。ただし CI は回帰テストが黙って skip されるのを防ぐため、Go / Cargo / Python3 の存在を要求する（`CI_REQUIRE_NATIVE=1`。詳細は `docs/ops/index.md`）。
+- **検証コマンド**（§3.1 の正本。実物）: 型 `pnpm run typecheck`（`tsc --noEmit`）/ Lint・整形 `pnpm exec biome check .`（書き込みは `pnpm run format`。整形に加えて安全な lint 修正も適用する）/ テスト `pnpm run test`（`vitest run tests/`）/ アプリテスト `pnpm run test:app`（`vitest run test/`）/ ビルド `pnpm run build`（型検査＋`vite build`）。文書 4 検査と入口索引は `pnpm run check` に含む。
+- **補助コマンド**（ゲート外。§3.1 の記録）: Git/PR の読み取り専用レポート `pnpm run git:report [--json]`（`--branch` / `--repo` / `--pr` で照合）/ コミットメッセージ形式の手動検査 `pnpm run commit:check <メッセージファイル>`（いずれも `pnpm run check` には含まれない）。
 - **追加検証（未導入）**: E2E・統合テスト等の強化は導入方針・具体方式が未定（[`docs/arch/product.md`](docs/arch/product.md) §3）。導入が決まったら本節にコマンドを追記してから使う。未記録コマンドは実行しない（§3.1）。
 
 ### 6.2 サンドボックス制約（乗り越えず、迂回する）
@@ -166,8 +165,8 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - `biome.json` / `tsconfig.json` の対象はテンプレートのまま（`.agent/skills` と `.agent/workflows` は Biome 対象外、型検査は `scripts/` と `tests/`）。抑制コメントは最小限にし、理由を隣接行へ書く。
 
 ### 6.6 成果物・表現ルール
-- 文書は日本語（`bun run lang` ゲート）。技術用語は英日併記可。実測値・比較・状態一覧は表で示す（§7.1）。
-- 図の正本は Mermaid ソース（`bun run mermaid`）。生成画像をリポジトリに置かない。
+- 文書は日本語（`pnpm run lang` ゲート）。技術用語は英日併記可。実測値・比較・状態一覧は表で示す（§7.1）。
+- 図の正本は Mermaid ソース（`pnpm run mermaid`）。生成画像をリポジトリに置かない。
 
 ### 6.7 ドキュメント運用
 - 目次と運用ルール `docs/README.md` / 進捗の正本 `docs/task-list.md`（状態定義・証拠記録のルールは冒頭）/ 仕様 `docs/arch/` / 計画 `docs/planning/`（`docs/planning/_TEMPLATE.md` 形式。初期化記録は `docs/planning/INIT_PLAN.md`・`docs/planning/INIT_STATE.md`）/ 調査 `docs/research/` / 監査 `docs/audit/` / 運用 `docs/ops/`
@@ -214,6 +213,6 @@ Agent の**知識・定型手順**を `.agent/` に永続化し、セッショ�
 
 ### 8.6 運用ルール
 - `.agent/` 配下は Git 追跡対象。ただし `settings.local.json` と `agent-memory/` は `.gitignore` で除外する。
-- スキル/ルール/フック/エージェントを更新したら、対応する入口ファイル（`.agent/rules/index.md` 等）と `.agent/README.md` も必ず更新する。入口索引と `docs/README.md` の網羅は `bun run index`（`bun run check` に含む）が検査する。
+- スキル/ルール/フック/エージェントを更新したら、対応する入口ファイル（`.agent/rules/index.md` 等）と `.agent/README.md` も必ず更新する。入口索引と `docs/README.md` の網羅は `pnpm run index`（`pnpm run check` に含む）が検査する。
 - 個別の作業ログは公開テンプレートに含めない（Git ignore 対象）。再利用可能な知見は skills/rules、進捗と検証証拠は `docs/task-list.md` に残す。
 - 一括置換の射程は**現用ドキュメント**に限定し、派生プロジェクトの確定済み ADR や監査記録などの時点記録の編集・削除は事前にユーザーへ確認する。

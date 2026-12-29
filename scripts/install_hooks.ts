@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process"
 import { accessSync, constants, existsSync, readdirSync, realpathSync, statSync } from "node:fs"
 import { resolve } from "node:path"
+import { isMain } from "./runtime.ts"
 import { root } from "./walk.ts"
 
 function git(base: string, ...args: string[]) {
@@ -64,4 +65,5 @@ export function installHooks(base = root, optionalGit = false): number {
   else console.log(".githooks を有効化しました（既存の commit-msg/pre-commit は保持）")
   return result.status ?? 1
 }
-if (import.meta.main) process.exitCode = installHooks(root, process.argv.includes("--if-git"))
+if (isMain(import.meta.url))
+  process.exitCode = installHooks(root, process.argv.includes("--if-git"))

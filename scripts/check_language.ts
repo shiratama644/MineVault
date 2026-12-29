@@ -1,6 +1,7 @@
 import { lstatSync, readFileSync, statSync } from "node:fs"
 import { resolve } from "node:path"
 import iconv from "iconv-lite"
+import { isMain } from "./runtime.ts"
 import { display, files } from "./walk.ts"
 
 type Issue = {
@@ -191,4 +192,4 @@ export function checkLanguage(args: string[] = [], base = process.cwd()): number
   )
   return 0
 }
-if (import.meta.main) process.exit(checkLanguage(process.argv.slice(2)))
+if (isMain(import.meta.url)) process.exit(checkLanguage(process.argv.slice(2)))

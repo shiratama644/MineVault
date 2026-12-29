@@ -1,7 +1,8 @@
 import { lstatSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
+import { moduleDir } from "./runtime.ts"
 
-export const root = join(import.meta.dir, "..")
+export const root = join(moduleDir(import.meta.url), "..")
 export function* files(base = root): Generator<string> {
   function* visit(dir: string): Generator<string> {
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>

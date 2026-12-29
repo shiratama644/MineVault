@@ -1,4 +1,4 @@
-/* コア層の結合テスト。Vitest で実行する（`bun run test:app`）。
+/* コア層の結合テスト。Vitest で実行する（`pnpm run test:app`）。
    Worker 依存は `test/poolShim.ts` に差し替える（vite.config.ts の alias）。 */
 
 import { strToU8, zipSync } from "fflate"

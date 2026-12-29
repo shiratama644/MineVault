@@ -38,7 +38,6 @@ Thumbs.db
 
 # Bun / setup
 node_modules/
-.bun/
 .setup-backup/
 .setup-pkg-*.tmp
 

@@ -48,10 +48,12 @@ description: コンテキストウィンドンを予算として扱うスキル�
 
 ```bash
 # スキルの常時ロード分（description）とオンデマンド本文の文字数
-bun -e '
+node -e '
+const { readdirSync, readFileSync } = require("node:fs");
 let desc = 0, body = 0, count = 0;
-for await (const path of new Bun.Glob("*/SKILL.md").scan(".agent/skills")) {
-  const text = await Bun.file(`.agent/skills/${path}`).text();
+for (const dir of readdirSync(".agent/skills")) {
+  let text;
+  try { text = readFileSync(`.agent/skills/${dir}/SKILL.md`, "utf8"); } catch { continue; }
   const front = text.match(/^---\n([\s\S]*?)\n---\n/);
   if (!front) continue;
   count++;

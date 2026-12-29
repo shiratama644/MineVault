@@ -1,5 +1,7 @@
 # INIT_STATE — project-init 作業記憶
 
+
+> 追記（2026-12-29）: 本文は初期化時点（2026-12-13）の記録です。当時は Bun を使っていましたが、同日 pnpm + Node.js へ移行しました（T-013）。現在のコマンドの正本は [`AGENTS.md`](../../AGENTS.md) §6.1 です。
 > 承認前に書いてよい唯一のファイル（`.agent/skills/project-init/SKILL.md`）。中断後はこれを読み直して再開する。確定スロットはリセットしない。
 
 ```yaml

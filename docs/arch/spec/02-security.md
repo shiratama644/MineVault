@@ -76,7 +76,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 - **実行禁止（MUST NOT）:** JAR・スクリプト・Schematic は解析のみ行い、実行しない。
 - **書込範囲の限定（MUST）:** 書込は Mode A でユーザーが選んだルート配下のみ。書込直前に PathGuard で再検証する。作成してよい Minecraft 以外の領域は `.mvault/` のみ。
 - **Service Worker:** キャッシュ対象は同一オリジンのビルド成果物のみ。Modrinth API・CDN の応答はキャッシュしない。
-- **依存管理:** **未導入。** 導入するときは CI で `bun audit --audit-level=high`（high 以上でブロック）、ライセンス台帳の生成（§10.5）、`trustedDependencies` 許可制（インストール時スクリプト既定ブロック）で導入を行う（§3.2）。
+- **依存管理:** **未導入。** 導入するときは CI で `pnpm audit --audit-level=high`（high 以上でブロック）、ライセンス台帳の生成（§10.5）、`onlyBuiltDependencies` による許可制（インストール時スクリプト既定ブロック）で導入を行う（§3.2）。
 
 <a id="section-5-3"></a>
 ### 5.3 PathGuard v2（取り込み・書込・出力の全経路 / SEC-PATH）

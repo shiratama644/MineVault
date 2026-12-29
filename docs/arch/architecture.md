@@ -9,11 +9,11 @@ MineVault/
 ├── AGENTS.md              # 作業規約（§1〜§5・§7・§8は汎用、§6は MineVault 固有）
 ├── README.md              # プロジェクトの概要
 ├── LICENSE
-├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks / setup）
-├── package.json / bun.lock # Bun の依存・検証・setup の入口
-├── bunfig.toml            # 依存導入の方針（公開 14 日未満の版を入れない）
-├── patches/               # Bun install で適用する agents-md-lint の修正
-├── .githooks/             # Bun 検証と commit-msg フック
+├── Makefile               # pnpm コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks）
+├── package.json / pnpm-lock.yaml # 依存・検証コマンドの入口と固定ロック
+├── pnpm-workspace.yaml    # pnpm の設定（公開 14 日未満の版を入れない・copy 導入・パッチ適用）
+├── patches/               # pnpm の patchedDependencies で適用する agents-md-lint の修正
+├── .githooks/             # 検証と commit-msg フック
 ├── biome.json             # JSON / JS / TS / CSS の整形と lint
 ├── tsconfig.json          # 型検査の対象（scripts/ と tests/）
 ├── tsconfig.app.json      # アプリ（src/・test/）の型検査設定（@/ のパス解決を含む）
@@ -21,15 +21,15 @@ MineVault/
 ├── index.html             # アプリの入口
 ├── public/                # アイコン・manifest・手書きの Service Worker（PWA は T-012 で vite-plugin-pwa へ移行）
 ├── src/                   # アプリ本体（§3.3。app / design / types / security / vfs / core / parsers / workers / storage / store / features / adapters）
-├── test/                  # アプリのコア結合テスト（Vitest。bun run test:app）
+├── test/                  # アプリのコア結合テスト（Vitest。pnpm run test:app）
 ├── knip.jsonc             # 未使用コード・依存の独立ゲート設定
 ├── .editorconfig          # エディタ間の基本書式
 ├── .gitleaks.toml         # 秘密情報検出の許可リスト
 ├── .gitignore
-├── scripts/               # Bun の TypeScript CLI と検査
-│   ├── setup.ts / setup_manifest.ts / setup_schema.ts # 初期設定・選択肢・Zod スキーマ
-│   ├── verify_generated.ts # 生成物の静的検査・明示ビルド
+├── scripts/               # Node.js の TypeScript CLI と検査（型注釈を剥がさずに直接実行）
+│   ├── runtime.ts         # Node 互換の補助（script の自パス判定・実行ファイル探索・同期実行）
 │   ├── check.ts / check_agents.ts / walk.ts # 全ゲート・指示ファイル・ファイル列挙
+│   ├── knip.ts            # knip の起動（oxc の raw transfer を無効化）
 │   ├── check_index.ts     # 入口索引と frontmatter
 │   ├── check_doc_links.ts # Markdown の内部リンク
 │   ├── check_mermaid.ts   # Mermaid 図の宣言
@@ -37,7 +37,7 @@ MineVault/
 │   ├── check_commit.ts / conventional_commit.ts # コミットメッセージ形式
 │   ├── git_report.ts      # 読み取り専用の Git/PR レポート
 │   └── install_hooks.ts   # Git フックの安全な導入
-├── tests/                 # セットアップ・スキーマ・コミット・Git レポート・フック・knip・計画検証・索引・AGENTS.md 検査・文書規約（到達性・ブランチ名・日本語）の回帰テスト
+├── tests/                 # コミット・Git レポート・フック・knip・索引・AGENTS.md 検査・文書規約（到達性・ブランチ名・日本語）の回帰テスト（Vitest）
 ├── .github/               # CI・リリース・依存関係レビュー・dependabot
 ├── .agent/                # Agent の設定と知識
 │   ├── README.md          # .agent/ の説明
@@ -91,6 +91,6 @@ MineVault/
 - フックのスクリプトは POSIX `sh` で書き、判定は JSON を stdout へ出して `exit 0` で返す（PreToolUse は `hookSpecificOutput.permissionDecision`、PostToolUse は top-level `decision`）。exit code の意味は公式リファレンスに従い、`.agent/hooks/index.md` に規約を記録する。
 - 環境に依存する設定（OS・ランタイム・外部サービス）はテンプレート本体に入れず、`AGENTS.md §6` に書く。
 - 図の正本は `.md` 内の Mermaid ソースで、生成物の画像をリポジトリに置かない。図の検証は `make mermaid`。
-- `.agent` の入口索引（rules / skills / hooks）・`docs/README.md` の網羅・skills/agents の frontmatter は `make index`（`bun run check` の 1 ゲート）で検査する。索引の内容の妥当性はレビューで確認する。
-- `scripts/` の検証スクリプトは TypeScript / Bun を前提とする。日本語判定には Bun 管理の `iconv-lite` を用いる。
+- `.agent` の入口索引（rules / skills / hooks）・`docs/README.md` の網羅・skills/agents の frontmatter は `make index`（`pnpm run check` の 1 ゲート）で検査する。索引の内容の妥当性はレビューで確認する。
+- `scripts/` の検証スクリプトは TypeScript / Node.js（22.18 以上）を前提とし、`node` で直接実行する。日本語判定は `iconv-lite` を用いる。
 - `biome.json` は `.agent/skills` と `.agent/workflows` を除外し、`tsconfig.json` の型検査は `scripts/` と `tests/` を対象にする。スキル内のサンプルコードは言語ゲートと knip の対象で、Biome・型検査の対象外。

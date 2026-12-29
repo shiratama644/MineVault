@@ -1,4 +1,3 @@
-import { afterEach, expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import {
   chmodSync,
@@ -12,7 +11,9 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { afterEach, expect, test } from "vitest"
 import { installHooks } from "../scripts/install_hooks.ts"
+import { moduleDir } from "../scripts/runtime.ts"
 
 const dirs: string[] = []
 afterEach(() => {
@@ -21,7 +22,7 @@ afterEach(() => {
 function fixture() {
   const d = mkdtempSync(join(tmpdir(), "hook-install-"))
   dirs.push(d)
-  const source = join(import.meta.dir, "..")
+  const source = join(moduleDir(import.meta.url), "..")
   const git = (...args: string[]) => spawnSync("git", args, { cwd: d, encoding: "utf8" })
   expect(git("init", "-q").status).toBe(0)
   mkdirSync(join(d, ".githooks"))
@@ -31,7 +32,7 @@ function fixture() {
   }
   symlinkSync(join(source, "scripts"), join(d, "scripts"), "dir")
   // Pre-commit invokes the project gate. Keep this temporary fixture small.
-  writeFileSync(join(d, "package.json"), '{"scripts":{"check":"bun -e \'process.exit(0)\'"}}\n')
+  writeFileSync(join(d, "package.json"), '{"scripts":{"check":"node -e \'process.exit(0)\'"}}\n')
   return { d, git }
 }
 const posix = process.platform === "win32" ? test.skip : test
