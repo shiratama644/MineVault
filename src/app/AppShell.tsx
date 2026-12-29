@@ -1,15 +1,15 @@
 import { AnimatePresence, motion } from "motion/react"
 import { lazy, Suspense, useEffect, useState } from "react"
-import { MC_VERSION } from "@/core/types"
-import { lastUndoableEvent } from "@/core/vfs/EventLog"
+import { TaskBanner } from "@/app/TaskBanner"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { springs } from "@/design/motion"
 import { BottomSheet, Dialog, OverlayRootContext } from "@/design/overlays"
 import { Badge, Banner, Button, Centered, IconButton, TONE_ICON } from "@/design/ui"
 import { useInstance } from "@/store/instance"
 import { type TabId, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
-import { TaskBanner } from "./TaskBanner"
+import { MC_VERSION } from "@/types"
+import { lastUndoableEvent } from "@/vfs/event-log"
 
 // React.lazy によるルート分割（各タブ・重いUIは初回表示時に読み込む）
 const InstanceTab = lazy(() => import("@/features/instance/InstanceTab"))

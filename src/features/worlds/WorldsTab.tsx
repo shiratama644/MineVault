@@ -15,7 +15,6 @@ import {
   saveBackupInInstance,
   scanWorldDatapacks,
 } from "@/core/services"
-import type { WorldSummary } from "@/core/types"
 import { seedFromImage } from "@/design/color"
 import { Icon } from "@/design/Icon"
 import { SubScreen } from "@/design/overlays"
@@ -29,11 +28,12 @@ import {
   SectionTitle,
   Switch,
 } from "@/design/ui"
+import { ContentIcon, LocalImage, NeedInstance, pickFiles } from "@/features/common"
+import { displayTitle, removeWithCheck } from "@/features/content/ContentTab"
 import { useDryRun } from "@/store/dryrun"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { ContentIcon, LocalImage, NeedInstance, pickFiles } from "../common"
-import { displayTitle, removeWithCheck } from "../content/ContentTab"
+import type { WorldSummary } from "@/types"
 
 const ServersScreen = lazy(() => import("./ServersScreen"))
 

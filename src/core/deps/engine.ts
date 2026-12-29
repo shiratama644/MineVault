@@ -1,5 +1,5 @@
-import type { DepMap, Diagnostic, ParsedMod } from "../types"
-import { describePredicates, satisfiesAny } from "./fabricVersion"
+import { describePredicates, satisfiesAny } from "@/core/deps/fabricVersion"
+import type { DepMap, Diagnostic, ParsedMod } from "@/types"
 
 export interface EngineMod {
   path: string

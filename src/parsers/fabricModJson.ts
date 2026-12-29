@@ -1,6 +1,6 @@
 import JSON5 from "json5"
 import { z } from "zod"
-import type { DepMap, ParsedMod } from "@/core/types"
+import type { DepMap, ParsedMod } from "@/types"
 
 const depMap = z.record(z.string(), z.unknown()).optional()
 

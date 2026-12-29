@@ -7,12 +7,12 @@ import {
   type MigrationItem,
   type MigrationResult,
 } from "@/core/migration"
-import { CATEGORY_LABEL, MC_VERSION } from "@/core/types"
 import { Badge, Banner, Button, Card, Centered, SectionTitle, Select, type Tone } from "@/design/ui"
 import { WavyProgress } from "@/design/WavyProgress"
+import { ManualDownloadList } from "@/features/common"
 import { useInstance } from "@/store/instance"
 import { guard } from "@/store/ui"
-import { ManualDownloadList } from "../common"
+import { CATEGORY_LABEL, MC_VERSION } from "@/types"
 
 const GROUPS: {
   id: MigrationGroup

@@ -9,10 +9,10 @@ import {
   ZipReader,
   ZipWriter,
 } from "@zip.js/zip.js"
-import { MRPACK_SIDE_DIR, type OverrideScope } from "@/core/types"
-import { PathGuard } from "@/core/vfs/PathGuard"
+import { PathGuard } from "@/security/path-guard"
 import { type DirHandleLike, getDirDeep } from "@/storage/opfs"
-import { abortError, type HandlerMap } from "../protocol"
+import { MRPACK_SIDE_DIR, type OverrideScope } from "@/types"
+import { abortError, type HandlerMap } from "@/workers/protocol"
 
 try {
   // 既に Worker 内で動くため zip.js 自身の入れ子 Worker は使わない（CompressionStream ネイティブ実装を利用）

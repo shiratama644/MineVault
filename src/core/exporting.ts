@@ -1,7 +1,7 @@
 import { buildZip } from "@/adapters/zipExport"
-import type { InstanceSession } from "./session/InstanceSession"
-import { PathGuard } from "./vfs/PathGuard"
-import type { ProgressCb } from "./vfs/types"
+import type { InstanceSession } from "@/core/session/InstanceSession"
+import { PathGuard } from "@/security/path-guard"
+import type { ProgressCb } from "@/types/vfs"
 
 /** 選択したファイル群を ZIP Worker でまとめてダウンロード用 Blob にする */
 export async function buildDownloadZip(

@@ -1,5 +1,5 @@
-import type { DirtyState } from "../types"
-import { PathGuard } from "./PathGuard"
+import { PathGuard } from "@/security/path-guard"
+import type { DirtyState } from "@/types"
 import {
   collectFiles,
   type InstanceVfs,
@@ -8,7 +8,7 @@ import {
   type VfsEntry,
   VfsNotFoundError,
   type VfsStat,
-} from "./types"
+} from "@/types/vfs"
 
 export interface RemoteRef {
   downloads: string[]

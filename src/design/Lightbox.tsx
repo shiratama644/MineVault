@@ -1,9 +1,9 @@
 import { motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { springs } from "@/design/motion"
+import { useBackDismiss } from "@/design/overlays"
+import { IconButton, LoadingIndicator } from "@/design/ui"
 import { type LightboxImage, useUi } from "@/store/ui"
-import { springs } from "./motion"
-import { useBackDismiss } from "./overlays"
-import { IconButton, LoadingIndicator } from "./ui"
 
 function useImageSrc(img: LightboxImage | undefined): string | null {
   const [src, setSrc] = useState<string | null>(img?.src ?? null)

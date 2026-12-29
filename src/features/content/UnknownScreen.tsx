@@ -1,9 +1,9 @@
 import { formatBytes } from "@/core/format"
-import { CATEGORY_LABEL, type UnknownState } from "@/core/types"
 import { Badge, Banner, Button, Card, EmptyState } from "@/design/ui"
+import { ContentIcon } from "@/features/common"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { ContentIcon } from "../common"
+import { CATEGORY_LABEL, type UnknownState } from "@/types"
 
 /** Unknown（Modrinth 未登録ファイル）整理: 個別・一括で 保持(keep) / 削除(delete) を選択する */
 export default function UnknownScreen() {

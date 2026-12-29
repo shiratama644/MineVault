@@ -1,7 +1,7 @@
 import { OpfsVfs } from "@/adapters/HandleVfs"
+import { uid } from "@/core/format"
+import type { ManualDownload } from "@/types"
 import { runTask } from "@/workers/pool"
-import { uid } from "../format"
-import type { ManualDownload } from "../types"
 
 export class ManualDownloadError extends Error {
   constructor(readonly item: ManualDownload) {

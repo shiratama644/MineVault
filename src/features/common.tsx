@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useRef, useState } from "react"
-import type { ManualDownload, VfsNode } from "@/core/types"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { Button, EmptyState } from "@/design/ui"
 import { useInstance } from "@/store/instance"
 import { useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
+import type { ManualDownload, VfsNode } from "@/types"
 
 /** 画面内に入ったときだけ Blob を読み込み、ObjectURL はアンマウント時に必ず解放する */
 export function useLazyObjectUrl(load: (() => Promise<Blob | null>) | null, key: string) {

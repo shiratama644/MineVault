@@ -1,6 +1,6 @@
-import type { LoaderConstraint, LoaderMatrix, LoaderVersion } from "../types"
-import { applyOverrides, type EngineInput, LOADER_IDS } from "./engine"
-import { compareVersions, describePredicates, satisfiesAny } from "./fabricVersion"
+import { applyOverrides, type EngineInput, LOADER_IDS } from "@/core/deps/engine"
+import { compareVersions, describePredicates, satisfiesAny } from "@/core/deps/fabricVersion"
+import type { LoaderConstraint, LoaderMatrix, LoaderVersion } from "@/types"
 
 /**
  * Fabric Loader 互換マトリクス。

@@ -1,8 +1,8 @@
 import { type HTMLMotionProps, motion } from "motion/react"
 import { type ReactNode, useId } from "react"
-import { cn } from "@/utils/cn"
-import { Icon } from "./Icon"
-import { springs } from "./motion"
+import { cn } from "@/design/cn"
+import { Icon } from "@/design/Icon"
+import { springs } from "@/design/motion"
 
 /** M3 ステートレイヤー（hover / pressed）とフォーカスリング */
 export const stateLayer =

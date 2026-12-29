@@ -1,11 +1,5 @@
-import { PathGuard } from "@/core/vfs/PathGuard"
-import {
-  type InstanceVfs,
-  isNotFound,
-  type ProgressCb,
-  type VfsEntry,
-  type VfsStat,
-} from "@/core/vfs/types"
+import { exportZipFromVfs } from "@/adapters/zipExport"
+import { PathGuard } from "@/security/path-guard"
 import {
   appDir,
   appRoot,
@@ -13,7 +7,13 @@ import {
   type FileHandleLike,
   writeToHandle,
 } from "@/storage/opfs"
-import { exportZipFromVfs } from "./zipExport"
+import {
+  type InstanceVfs,
+  isNotFound,
+  type ProgressCb,
+  type VfsEntry,
+  type VfsStat,
+} from "@/types/vfs"
 
 const n = (p: string, root = false) => PathGuard.normalizeSafePath(p, { allowRoot: root })
 

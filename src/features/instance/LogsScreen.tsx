@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { formatBytes, formatDateTime } from "@/core/format"
 import { type LogFile, listLogs, readLog } from "@/core/services"
 import { copyText } from "@/core/system"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { Centered, Chip, EmptyState, IconButton, TextField } from "@/design/ui"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
 
 type Level = "all" | "warn" | "error"
 

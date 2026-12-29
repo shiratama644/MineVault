@@ -1,9 +1,9 @@
 import { AnimatePresence, motion, useDragControls } from "motion/react"
 import { createContext, type ReactNode, useContext, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
-import { cn } from "@/utils/cn"
-import { springs } from "./motion"
-import { IconButton } from "./ui"
+import { cn } from "@/design/cn"
+import { springs } from "@/design/motion"
+import { IconButton } from "@/design/ui"
 
 /** オーバーレイの描画先（アプリフレーム内に閉じ込める） */
 export const OverlayRootContext = createContext<HTMLElement | null>(null)

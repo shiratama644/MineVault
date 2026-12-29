@@ -1,7 +1,7 @@
+import { uid } from "@/core/format"
 import { storage } from "@/storage/db"
-import { uid } from "../format"
-import { collectFiles, type InstanceVfs } from "./types"
-import type { VfsCommandBus } from "./VfsCommandBus"
+import { collectFiles, type InstanceVfs } from "@/types/vfs"
+import type { VfsCommandBus } from "@/vfs/vfs-commands"
 
 export type SnapshotReason = "bulk-update" | "migration" | "sync" | "delete" | "manual"
 

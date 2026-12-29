@@ -1,9 +1,9 @@
 /** UI 層から参照するシステム情報の窓口（UI は storage / adapters を直接参照しない） */
 
+export { clearApiCache, fsaSupported } from "@/core/instance/manager"
 export { storage as __storage } from "@/storage/db"
 export { estimateStorage, requestPersistence } from "@/storage/opfs"
 export { POOL_SIZE } from "@/workers/pool"
-export { clearApiCache, fsaSupported } from "./instance/manager"
 
 export async function copyText(text: string): Promise<boolean> {
   try {

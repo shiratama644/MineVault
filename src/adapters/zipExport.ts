@@ -1,5 +1,5 @@
-import { PathGuard } from "@/core/vfs/PathGuard"
-import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/core/vfs/types"
+import { PathGuard } from "@/security/path-guard"
+import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
 import { runTask } from "@/workers/pool"
 
 export interface ZipBuildEntry {

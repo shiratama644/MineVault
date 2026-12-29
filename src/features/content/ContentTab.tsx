@@ -2,14 +2,7 @@ import { useVirtualizer } from "@tanstack/react-virtual"
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { formatBytes, formatDate } from "@/core/format"
 import { copyText } from "@/core/system"
-import {
-  CATEGORIES,
-  CATEGORY_LABEL,
-  CATEGORY_SHORT,
-  type ContentCategory,
-  MC_VERSION,
-  type VfsNode,
-} from "@/core/types"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { BottomSheet, SubScreen } from "@/design/overlays"
 import {
@@ -23,11 +16,18 @@ import {
   Switch,
   TextField,
 } from "@/design/ui"
+import { ContentIcon, NeedInstance, pickFiles } from "@/features/common"
 import { useDryRun } from "@/store/dryrun"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
-import { ContentIcon, NeedInstance, pickFiles } from "../common"
+import {
+  CATEGORIES,
+  CATEGORY_LABEL,
+  CATEGORY_SHORT,
+  type ContentCategory,
+  MC_VERSION,
+  type VfsNode,
+} from "@/types"
 
 const CompatScreen = lazy(() => import("./CompatScreen"))
 const UnknownScreen = lazy(() => import("./UnknownScreen"))

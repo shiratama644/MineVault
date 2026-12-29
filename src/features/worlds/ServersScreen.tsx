@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react"
 import { uid } from "@/core/format"
 import { readServers, saveServers } from "@/core/services"
-import type { ServerEntry } from "@/core/types"
 import { Icon } from "@/design/Icon"
 import { BottomSheet } from "@/design/overlays"
 import { Button, Card, Centered, EmptyState, IconButton, TextField } from "@/design/ui"
+import { pickFiles } from "@/features/common"
 import { useInstance } from "@/store/instance"
 import { guard } from "@/store/ui"
-import { pickFiles } from "../common"
+import type { ServerEntry } from "@/types"
 
 async function toIconBase64(file: File): Promise<string> {
   const bmp = await createImageBitmap(file)

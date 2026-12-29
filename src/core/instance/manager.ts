@@ -1,14 +1,14 @@
 import { FsaVfs, OpfsVfs } from "@/adapters/HandleVfs"
+import { formatBytes, uid } from "@/core/format"
+import { importMrpack } from "@/core/mrpack/mrpack"
+import type { InstanceMetaDoc } from "@/core/session/InstanceSession"
 import { storage } from "@/storage/db"
 import { type DirHandleLike, removeAppPath } from "@/storage/opfs"
+import { type InstanceRecord, MC_VERSION } from "@/types"
+import type { InstanceVfs, ProgressCb } from "@/types/vfs"
+import type { OverlayState } from "@/vfs/vfs-engine"
 import { runTask } from "@/workers/pool"
 import type { ExtractResult } from "@/workers/tasks/zip"
-import { formatBytes, uid } from "../format"
-import { importMrpack } from "../mrpack/mrpack"
-import type { InstanceMetaDoc } from "../session/InstanceSession"
-import { type InstanceRecord, MC_VERSION } from "../types"
-import type { OverlayState } from "../vfs/OverlayVfs"
-import type { InstanceVfs, ProgressCb } from "../vfs/types"
 
 export interface OpenResult {
   record: InstanceRecord

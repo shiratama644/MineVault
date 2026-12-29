@@ -1,6 +1,11 @@
+import {
+  abortError,
+  type HandlerMap,
+  type WorkerKind,
+  type WorkerResponse,
+} from "@/workers/protocol"
 import AnalysisWorker from "./analysis.worker.ts?worker&inline"
 import HashWorker from "./hash.worker.ts?worker&inline"
-import { abortError, type HandlerMap, type WorkerKind, type WorkerResponse } from "./protocol"
 import ZipWorker from "./zip.worker.ts?worker&inline"
 
 /** 専用 Web Worker プール。同時実行数は min(hardwareConcurrency || 2, 4) を上限とする */

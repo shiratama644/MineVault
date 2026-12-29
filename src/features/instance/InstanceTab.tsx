@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { downloadBlob, formatBytes, formatRelative } from "@/core/format"
 import { estimateStorage, fsaSupported, POOL_SIZE } from "@/core/system"
-import { type InstanceRecord, MC_VERSION } from "@/core/types"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { BottomSheet, SubScreen } from "@/design/overlays"
 import {
@@ -17,10 +17,10 @@ import {
   Segmented,
   TextField,
 } from "@/design/ui"
+import { pickFiles } from "@/features/common"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
-import { pickFiles } from "../common"
+import { type InstanceRecord, MC_VERSION } from "@/types"
 
 const LogsScreen = lazy(() => import("./LogsScreen"))
 const ScreenshotsScreen = lazy(() => import("./ScreenshotsScreen"))

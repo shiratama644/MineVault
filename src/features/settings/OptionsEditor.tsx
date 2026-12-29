@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { listResourcePackEntries, readTextFile, saveConfig } from "@/core/services"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import {
   Badge,
@@ -26,7 +27,6 @@ import {
 } from "@/parsers/optionsTxt"
 import { useInstance } from "@/store/instance"
 import { guard } from "@/store/ui"
-import { cn } from "@/utils/cn"
 
 const DiffPreview = lazy(() => import("./DiffPreview"))
 

@@ -1,9 +1,9 @@
+import { uid } from "@/core/format"
+import { PathGuard } from "@/security/path-guard"
 import { storage } from "@/storage/db"
-import { uid } from "../format"
-import type { ManualDownload } from "../types"
-import type { OverlayVfs, SyncOp } from "../vfs/OverlayVfs"
-import { PathGuard } from "../vfs/PathGuard"
-import { collectFiles, type InstanceVfs, isNotFound, type VfsStat } from "../vfs/types"
+import type { ManualDownload } from "@/types"
+import { collectFiles, type InstanceVfs, isNotFound, type VfsStat } from "@/types/vfs"
+import type { OverlayVfs, SyncOp } from "@/vfs/vfs-engine"
 
 export type PlannedOp = SyncOp & { id: number; include: boolean; unscanned: boolean }
 export interface SyncPlan {

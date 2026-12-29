@@ -1,26 +1,26 @@
 import { OpfsVfs } from "@/adapters/HandleVfs"
 import { buildZip, type ZipBuildEntry } from "@/adapters/zipExport"
-import { MrpackFormatError, type MrpackIndex, parseMrpackIndex } from "@/parsers/mrpackIndex"
-import { runTask } from "@/workers/pool"
-import type { ExtractResult } from "@/workers/tasks/zip"
-import { uid } from "../format"
-import { hashBlob } from "../modrinth/download"
+import { uid } from "@/core/format"
+import { hashBlob } from "@/core/modrinth/download"
 import {
   DEFAULT_EXCLUDES,
   emptyMeta,
   type InstanceMetaDoc,
   type InstanceSession,
-} from "../session/InstanceSession"
+} from "@/core/session/InstanceSession"
+import { MrpackFormatError, type MrpackIndex, parseMrpackIndex } from "@/parsers/mrpackIndex"
+import { PathGuard } from "@/security/path-guard"
 import {
   categoryOfPath,
   type InstanceRecord,
   MC_VERSION,
   MRPACK_SIDE_DIR,
   type OverrideScope,
-} from "../types"
-import { emptyOverlayState, type OverlayState } from "../vfs/OverlayVfs"
-import { PathGuard } from "../vfs/PathGuard"
-import { type InstanceVfs, type ProgressCb, walkFiles } from "../vfs/types"
+} from "@/types"
+import { type InstanceVfs, type ProgressCb, walkFiles } from "@/types/vfs"
+import { emptyOverlayState, type OverlayState } from "@/vfs/vfs-engine"
+import { runTask } from "@/workers/pool"
+import type { ExtractResult } from "@/workers/tasks/zip"
 
 export interface MrpackImportResult {
   record: InstanceRecord

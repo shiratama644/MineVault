@@ -3,9 +3,9 @@ import { Int8, Int32, read, write } from "nbtify"
 import { ZipArchiveVfs } from "@/adapters/ZipArchiveVfs"
 import { diagnose, type EngineInput } from "@/core/deps/engine"
 import { computeLoaderMatrix } from "@/core/deps/loaderMatrix"
-import type { LoaderVersion, PackMeta, ParsedMod, ServerEntry } from "@/core/types"
 import { parseFabricModJson } from "@/parsers/fabricModJson"
-import type { HandlerMap } from "../protocol"
+import type { LoaderVersion, PackMeta, ParsedMod, ServerEntry } from "@/types"
+import type { HandlerMap } from "@/workers/protocol"
 
 const ICON_LIMIT = 384 * 1024
 

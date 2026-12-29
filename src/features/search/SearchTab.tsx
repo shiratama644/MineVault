@@ -11,15 +11,7 @@ import {
   parseProjectRef,
   type SortIndex,
 } from "@/core/modrinth/api"
-import {
-  CATEGORIES,
-  CATEGORY_LABEL,
-  CATEGORY_SHORT,
-  type ContentCategory,
-  MC_VERSION,
-  PROJECT_TYPE,
-  type VersionType,
-} from "@/core/types"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { BottomSheet } from "@/design/overlays"
 import {
@@ -33,11 +25,19 @@ import {
   Skeleton,
   TextField,
 } from "@/design/ui"
+import { pickFiles, RemoteIcon } from "@/features/common"
 import { useDryRun } from "@/store/dryrun"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
-import { pickFiles, RemoteIcon } from "../common"
+import {
+  CATEGORIES,
+  CATEGORY_LABEL,
+  CATEGORY_SHORT,
+  type ContentCategory,
+  MC_VERSION,
+  PROJECT_TYPE,
+  type VersionType,
+} from "@/types"
 
 const PAGE = 20
 const SORTS: { value: SortIndex; label: string }[] = [

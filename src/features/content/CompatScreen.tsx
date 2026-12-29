@@ -1,10 +1,10 @@
 import { useEffect } from "react"
-import { MC_VERSION } from "@/core/types"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { Badge, Banner, Button, Card, SectionTitle } from "@/design/ui"
 import { useInstance } from "@/store/instance"
 import { guard } from "@/store/ui"
-import { cn } from "@/utils/cn"
+import { MC_VERSION } from "@/types"
 
 /** Fabric Loader 互換マトリクス ＋ 依存関係診断の一覧 */
 export default function CompatScreen() {

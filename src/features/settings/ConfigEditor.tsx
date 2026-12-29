@@ -2,6 +2,7 @@ import { useVirtualizer } from "@tanstack/react-virtual"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { formatBytes } from "@/core/format"
 import { type ConfigEntry, listConfigTree, readTextFile, saveConfig } from "@/core/services"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { SubScreen } from "@/design/overlays"
 import {
@@ -29,7 +30,6 @@ import {
 } from "@/parsers/configFormats"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
 
 const CodeEditor = lazy(() => import("./CodeEditor"))
 const DiffPreview = lazy(() => import("./DiffPreview"))

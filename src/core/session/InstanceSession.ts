@@ -1,18 +1,15 @@
 import { OpfsVfs } from "@/adapters/HandleVfs"
 import { buildZip, type ZipBuildEntry } from "@/adapters/zipExport"
-import { storage } from "@/storage/db"
-import { POOL_SIZE, runTask } from "@/workers/pool"
-import type { JarResult } from "@/workers/tasks/analysis"
-import { AnalysisQueue, type QueueProgress } from "../analysis/AnalysisQueue"
+import { AnalysisQueue, type QueueProgress } from "@/core/analysis/AnalysisQueue"
 import {
   countMcMismatch,
   type DependencyOverrides,
   type EngineInput,
   type EngineMod,
   reverseDependents,
-} from "../deps/engine"
-import { detectLoader, fetchLoaderVersions } from "../fabric/meta"
-import { errMsg } from "../format"
+} from "@/core/deps/engine"
+import { detectLoader, fetchLoaderVersions } from "@/core/fabric/meta"
+import { errMsg } from "@/core/format"
 import {
   bestVersion,
   type MrVersion,
@@ -20,8 +17,8 @@ import {
   type ProjectLite,
   toBinding,
   toUpdateInfo,
-} from "../modrinth/api"
-import { downloadVerified, hashBlob, ManualDownloadError } from "../modrinth/download"
+} from "@/core/modrinth/api"
+import { downloadVerified, hashBlob, ManualDownloadError } from "@/core/modrinth/download"
 import {
   type DryRunReport,
   type InstalledRef,
@@ -29,14 +26,16 @@ import {
   type PlanItem,
   type PlanRoot,
   resolvePlan,
-} from "../modrinth/resolver"
+} from "@/core/modrinth/resolver"
 import {
   rollbackJournal,
   type SyncCallbacks,
   type SyncPlan,
   type SyncReport,
   SyncTransactionManager,
-} from "../sync/SyncTransactionManager"
+} from "@/core/sync/SyncTransactionManager"
+import { PathGuard } from "@/security/path-guard"
+import { storage } from "@/storage/db"
 import {
   CATEGORIES,
   CATEGORY_LOADERS,
@@ -59,19 +58,20 @@ import {
   type UpdateInfo,
   type VersionType,
   type VfsNode,
-} from "../types"
-import { EventLog, type LogEvent } from "../vfs/EventLog"
-import { emptyOverlayState, type OverlayState, OverlayVfs } from "../vfs/OverlayVfs"
-import { PathGuard } from "../vfs/PathGuard"
-import { SnapshotManager, type SnapshotMeta, type SnapshotReason } from "../vfs/SnapshotManager"
+} from "@/types"
 import {
   type InstanceVfs,
   isNotFound,
   type ProgressCb,
   type VfsEntry,
   walkFiles,
-} from "../vfs/types"
-import { type ChangeSet, type VfsCommand, VfsCommandBus } from "../vfs/VfsCommandBus"
+} from "@/types/vfs"
+import { EventLog, type LogEvent } from "@/vfs/event-log"
+import { SnapshotManager, type SnapshotMeta, type SnapshotReason } from "@/vfs/snapshot-manager"
+import { type ChangeSet, type VfsCommand, VfsCommandBus } from "@/vfs/vfs-commands"
+import { emptyOverlayState, type OverlayState, OverlayVfs } from "@/vfs/vfs-engine"
+import { POOL_SIZE, runTask } from "@/workers/pool"
+import type { JarResult } from "@/workers/tasks/analysis"
 
 export interface InstanceMetaDoc {
   bindings: Record<string, ModrinthBinding>

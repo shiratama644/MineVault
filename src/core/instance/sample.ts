@@ -1,11 +1,11 @@
 import { gzipSync, strToU8, zipSync } from "fflate"
 import { OpfsVfs } from "@/adapters/HandleVfs"
+import { fetchLoaderVersions } from "@/core/fabric/meta"
+import { uid } from "@/core/format"
+import type { OpenResult } from "@/core/instance/manager"
 import { storage } from "@/storage/db"
+import { type InstanceRecord, MC_VERSION } from "@/types"
 import { runTask } from "@/workers/pool"
-import { fetchLoaderVersions } from "../fabric/meta"
-import { uid } from "../format"
-import { type InstanceRecord, MC_VERSION } from "../types"
-import type { OpenResult } from "./manager"
 
 const jar = (meta: Record<string, unknown>) =>
   zipSync({

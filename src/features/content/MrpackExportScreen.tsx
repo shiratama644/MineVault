@@ -7,7 +7,6 @@ import {
   planMrpackExport,
   type RoundTripResult,
 } from "@/core/mrpack/mrpack"
-import { MC_VERSION, OVERRIDE_SCOPES } from "@/core/types"
 import {
   Banner,
   Button,
@@ -20,6 +19,7 @@ import {
 } from "@/design/ui"
 import { useInstance } from "@/store/instance"
 import { guard } from "@/store/ui"
+import { MC_VERSION, OVERRIDE_SCOPES } from "@/types"
 
 /** .mrpack 厳格エクスポート（除外プリセット・.jar.disabled 選択・3 層 overrides・再インポート往復検証） */
 export default function MrpackExportScreen() {

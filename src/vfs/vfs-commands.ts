@@ -1,7 +1,7 @@
-import type { CommandType, EventLog, LogEvent, UndoRecord } from "./EventLog"
-import type { OverlayVfs } from "./OverlayVfs"
-import { PathGuard } from "./PathGuard"
-import { collectFiles, type InstanceVfs } from "./types"
+import { PathGuard } from "@/security/path-guard"
+import { collectFiles, type InstanceVfs } from "@/types/vfs"
+import type { CommandType, EventLog, LogEvent, UndoRecord } from "@/vfs/event-log"
+import type { OverlayVfs } from "@/vfs/vfs-engine"
 
 export type FileData = Blob | Uint8Array | string
 

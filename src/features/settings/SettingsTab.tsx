@@ -1,14 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { formatBytes } from "@/core/format"
 import { clearApiCache, estimateStorage, POOL_SIZE, requestPersistence } from "@/core/system"
-import { MC_VERSION, type VersionType } from "@/core/types"
+import { cn } from "@/design/cn"
 import { type SchemeVariant, SEED_PRESETS } from "@/design/color"
 import { enableIconFont, Icon, setIconMode } from "@/design/Icon"
 import { Button, Card, Centered, Chip, SectionTitle, Segmented, Select, Switch } from "@/design/ui"
+import { NeedInstance } from "@/features/common"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
-import { NeedInstance } from "../common"
+import { MC_VERSION, type VersionType } from "@/types"
 
 const OptionsEditor = lazy(() => import("./OptionsEditor"))
 const ConfigEditor = lazy(() => import("./ConfigEditor"))

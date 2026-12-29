@@ -11,11 +11,11 @@ import {
   reopenInstance,
 } from "@/core/instance/manager"
 import { InstanceSession, type SessionState } from "@/core/session/InstanceSession"
-import type { InstanceRecord } from "@/core/types"
-import type { LogEvent } from "@/core/vfs/EventLog"
-import type { ProgressInfo } from "@/core/vfs/types"
-import { IrreversibleError, type VfsCommand } from "@/core/vfs/VfsCommandBus"
-import { useUi } from "./ui"
+import { useUi } from "@/store/ui"
+import type { InstanceRecord } from "@/types"
+import type { ProgressInfo } from "@/types/vfs"
+import type { LogEvent } from "@/vfs/event-log"
+import { IrreversibleError, type VfsCommand } from "@/vfs/vfs-commands"
 
 type Data = Omit<SessionState, "record"> & { record: InstanceRecord | null }
 

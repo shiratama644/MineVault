@@ -8,7 +8,7 @@ import {
   PROJECT_TYPE,
   type UpdateInfo,
   type VersionType,
-} from "../types"
+} from "@/types"
 
 const API = "https://api.modrinth.com/v2"
 const MIN = 60_000

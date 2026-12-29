@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react"
 import { formatBytes, formatDateTime } from "@/core/format"
 import type { RollbackJournal } from "@/core/sync/SyncTransactionManager"
-import { type CommandType, lastUndoableEvent, undoBarrierSeq } from "@/core/vfs/EventLog"
-import type { SnapshotMeta } from "@/core/vfs/SnapshotManager"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { Badge, Banner, Button, Card, EmptyState, SectionTitle } from "@/design/ui"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
+import { type CommandType, lastUndoableEvent, undoBarrierSeq } from "@/vfs/event-log"
+import type { SnapshotMeta } from "@/vfs/snapshot-manager"
 
 const TYPE_ICON: Record<CommandType, string> = {
   ADD_MOD: "add_circle",

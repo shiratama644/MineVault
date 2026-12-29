@@ -1,7 +1,7 @@
 import { motion } from "motion/react"
 import { useEffect, useId, useRef, useState } from "react"
-import { cn } from "@/utils/cn"
-import { springs } from "./motion"
+import { cn } from "@/design/cn"
+import { springs } from "@/design/motion"
 
 const WAVELENGTH = 24
 const AMP = 3

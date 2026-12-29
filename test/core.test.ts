@@ -20,9 +20,9 @@ import {
   saveServers,
 } from "@/core/services"
 import { InstanceSession } from "@/core/session/InstanceSession"
-import { PathGuard } from "@/core/vfs/PathGuard"
 import { applyKvEdits, parseKvLines, validateConfig } from "@/parsers/configFormats"
 import { getOption, parseOptions, serializeOptions, setOption } from "@/parsers/optionsTxt"
+import { PathGuard } from "@/security/path-guard"
 import { MemDir } from "@/storage/opfs"
 import { handlers as zipHandlers } from "@/workers/tasks/zip"
 

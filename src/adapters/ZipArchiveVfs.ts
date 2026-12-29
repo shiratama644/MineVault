@@ -1,13 +1,13 @@
 import { BlobReader, type FileEntry, Uint8ArrayWriter, ZipReader } from "@zip.js/zip.js"
 import { unzipSync } from "fflate"
-import { PathGuard } from "@/core/vfs/PathGuard"
+import { PathGuard } from "@/security/path-guard"
 import {
   type InstanceVfs,
   type VfsEntry,
   VfsNotFoundError,
   VfsReadOnlyError,
   type VfsStat,
-} from "@/core/vfs/types"
+} from "@/types/vfs"
 
 const SMALL_LIMIT = 48 * 1024 * 1024
 

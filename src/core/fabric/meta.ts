@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { cacheGet, cacheSet } from "@/storage/db"
-import { type LoaderVersion, MC_VERSION } from "../types"
-import { type InstanceVfs, isNotFound } from "../vfs/types"
+import { type LoaderVersion, MC_VERSION } from "@/types"
+import { type InstanceVfs, isNotFound } from "@/types/vfs"
 
 const META_URL = `https://meta.fabricmc.net/v2/versions/loader/${MC_VERSION}`
 const schema = z.array(

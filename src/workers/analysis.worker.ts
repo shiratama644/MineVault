@@ -1,4 +1,4 @@
-import { serve } from "./protocol"
-import { handlers } from "./tasks/analysis"
+import { serve } from "@/workers/protocol"
+import { handlers } from "@/workers/tasks/analysis"
 
 serve(handlers)

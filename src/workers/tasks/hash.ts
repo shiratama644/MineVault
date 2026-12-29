@@ -1,5 +1,5 @@
 import { createSHA1, createSHA512 } from "hash-wasm"
-import { abortError, type HandlerMap } from "../protocol"
+import { abortError, type HandlerMap } from "@/workers/protocol"
 
 /** 2MB チャンクで読み進め、1 パスで SHA-1 / SHA-512 を同時にインクリメンタル計算する */
 export const HASH_CHUNK = 2 * 1024 * 1024

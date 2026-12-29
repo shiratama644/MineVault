@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
-import { cn } from "@/utils/cn"
-import { ICON_PATHS } from "./iconPaths"
+import { cn } from "@/design/cn"
+import { ICON_PATHS } from "@/design/iconPaths"
 
 /**
  * Material Symbols Rounded の <Icon> ラッパー。

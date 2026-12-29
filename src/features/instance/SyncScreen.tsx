@@ -7,14 +7,14 @@ import type {
   SyncPlan,
   SyncReport,
 } from "@/core/sync/SyncTransactionManager"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { Dialog, SubScreen } from "@/design/overlays"
 import { Badge, Banner, Button, Centered, EmptyState, type Tone } from "@/design/ui"
 import { WavyProgress } from "@/design/WavyProgress"
+import { ManualDownloadList } from "@/features/common"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
-import { ManualDownloadList } from "../common"
 
 const OP: Record<PlannedOp["kind"], { label: string; icon: string; tone: Tone }> = {
   create: { label: "作成", icon: "add_circle", tone: "success" },

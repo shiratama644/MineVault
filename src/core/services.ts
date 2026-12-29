@@ -1,10 +1,10 @@
 import { ZipArchiveVfs } from "@/adapters/ZipArchiveVfs"
+import type { InstanceSession } from "@/core/session/InstanceSession"
 import { type ConfigFormat, detectFormat } from "@/parsers/configFormats"
+import { PathGuard } from "@/security/path-guard"
+import type { ServerEntry, WorldSummary } from "@/types"
+import { isNotFound, type ProgressCb, type VfsEntry } from "@/types/vfs"
 import { runTask } from "@/workers/pool"
-import type { InstanceSession } from "./session/InstanceSession"
-import type { ServerEntry, WorldSummary } from "./types"
-import { PathGuard } from "./vfs/PathGuard"
-import { isNotFound, type ProgressCb, type VfsEntry } from "./vfs/types"
 
 async function safeList(s: InstanceSession, dir: string): Promise<VfsEntry[]> {
   try {

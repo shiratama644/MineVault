@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from "react"
 import { buildDownloadZip } from "@/core/exporting"
 import { downloadBlob, formatBytes } from "@/core/format"
 import { listScreenshots, readImage } from "@/core/services"
-import type { VfsEntry } from "@/core/vfs/types"
+import { cn } from "@/design/cn"
 import { Icon } from "@/design/Icon"
 import { Button, Centered, EmptyState } from "@/design/ui"
+import { LocalImage } from "@/features/common"
 import { useInstance } from "@/store/instance"
 import { guard, useUi } from "@/store/ui"
-import { cn } from "@/utils/cn"
-import { LocalImage } from "../common"
+import type { VfsEntry } from "@/types/vfs"
 
 /** スクリーンショットギャラリー（遅延サムネイル・一括削除／ダウンロード・共通ライトボックス） */
 export default function ScreenshotsScreen() {

@@ -1,6 +1,6 @@
 import { create } from "zustand"
-import type { ContentCategory } from "@/core/types"
 import { applyTheme, loadTheme, saveTheme, type ThemeSettings } from "@/design/color"
+import type { ContentCategory } from "@/types"
 
 export type TabId = "instance" | "worlds" | "content" | "settings" | "search"
 export type SnackTone = "info" | "success" | "error" | "warning"

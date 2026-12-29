@@ -1,4 +1,3 @@
-import { type ContentCategory, MC_VERSION, type ModrinthBinding, type VersionType } from "../types"
 import {
   bestVersion,
   categoryOfProjectType,
@@ -7,7 +6,8 @@ import {
   type MrVersion,
   modrinth,
   pickFile,
-} from "./api"
+} from "@/core/modrinth/api"
+import { type ContentCategory, MC_VERSION, type ModrinthBinding, type VersionType } from "@/types"
 
 export interface InstalledRef {
   path: string
