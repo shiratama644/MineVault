@@ -38,7 +38,7 @@
 - **AR-3** UI は `adapters/` を直接 import しない。（例外: `src/app/` のコンポジションルートのみがアダプタを生成・登録できる。機能コードからの import は禁止のまま）
 - **AR-4** すべての状態変更は `VfsCommandBus` 経由で行う（M1 から有効。§4.4）。
 - **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts` を `bun run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
-- AR-1〜AR-3 は `dependency-cruiser` を CI に組み込み、違反でビルドを失敗させる（MUST）。
+- AR-1〜AR-3 は `dependency-cruiser` を CI に組み込み、違反でビルドを失敗させる（MUST）。**現在は未導入**で、M1 で追加する。
 - **ID の取り扱い:** 本節の規則 ID は **AR-** を用いる。PathGuard 規則 ID（§5.3、**R1〜R12**）とは別体系であり、本文中の「（R?）」参照はすべて §5.3 を指す。脅威 ID は §5.1 の **T1〜T7**。
 
 <a id="section-3-2"></a>
@@ -66,10 +66,14 @@
 | パック作成（FR-28・FR-29、M7） | 既存の JSON 編集（`@uiw/react-codemirror`）＋ `zip.js` | `pack.mcmeta` の生成と検証、`assets/`・`data/` の編集、ZIP 書出は既存の経路（§12.4・§9.2）を流用する。新規依存は追加しない |
 | インスタンス登録（FR-33、M7） | FSA（`showDirectoryPicker`）＋ ZIP 読み込み | 既存の Mode A / Mode B 経路を流用。`mojo_instance.json` の読取は新規の小さなパーサで行う |
 
+**現状（2026-12-29）:** この表は製品（M1 以降）の確定スタックです。テンプレートには Vite・Vitest・Playwright・`vite-plugin-pwa`・`bunfig.toml`・`trustedDependencies` は未導入で、テストは `bun test` だけです。§3.3 の `src/` 構成も未作成です。
+
 - ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 
 <a id="section-3-3"></a>
 ### 3.3 ディレクトリ構成
+
+**未作成。** 以下は M1 で作る目標構成です。受領アプリ（`upload/claude-fable-5.2-max.zip`）の現行構成はこれと異なります（[矛盾一覧](../../audit/issues-contradiction.md) §4.4 P3）。
 
 ```text
 src/

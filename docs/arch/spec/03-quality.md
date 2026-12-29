@@ -107,7 +107,7 @@
 8. **文字セット:** 日本語・英語以外の文字（簡体字・ハングルを含む）が混入していないこと。JIS/Shift_JIS に符号化できない漢字を簡体字と判定し、引用符 `「…」` 内の原文引用は除外する。
 9. **ID の種別（kinds）:** 本文中の ID 先頭トークン（`FR-`・`NFR-`・`SEC-`・`UC-`・`FR-11a` 型の補助枝・`AR-`・`R` 型連番・`BM-`・`NFR-P` / `NFR-D` / `NFR-R` のファミリを含む）が、登録先（§1.1・§1.3・§3.1・§5.1・§5.3・§6.1・§6.2・付録 A）で定義された種別の集合から外れていないこと（未登録の種別を新設しない）。
 
-実装は `scripts/spec-lint.ts`（`bun run spec-lint`。このリポジトリの `scripts/` は TypeScript / Bun が正本）とし、対象は本仕様書の Markdown と要件一覧表。既定は現行版のみを検査し、`--history` で旧版も対象にできる。**パッチを重ねるたびに矛盾が増える構造のため、M1 から CI に組み込む（MUST）。**
+**未実装。** M1 で `scripts/spec-lint.ts` と `bun run spec-lint` を追加してから CI に組み込む。実装は `scripts/spec-lint.ts`（`bun run spec-lint`。このリポジトリの `scripts/` は TypeScript / Bun が正本）とし、対象は本仕様書の Markdown と要件一覧表。既定は現行版のみを検査し、`--history` で旧版も対象にできる。**パッチを重ねるたびに矛盾が増える構造のため、M1 から CI に組み込む（MUST）。**
 
 <a id="section-14-5"></a>
 ### 14.5 FSA seam と手動確認マトリクス

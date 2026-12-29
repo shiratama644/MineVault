@@ -39,4 +39,6 @@
 
 - 節番号（例: §8.6）と `FR-` / `NFR-` / `SEC-` 要件 ID は受領原本との対応を保つため変更していません。各ファイルの先頭にそのファイル内の見出し一覧があります。
 - 「Draft for M0a」は実装前の検証待ちを示します。仕様書を分割したことは、製品実装や M0a 検証の完了を意味しません。
+- **未作成の参照先:** 本文が参照する `docs/research/POSITIONING_RESEARCH.md`・`docs/research/MODRINTH_TERMS_RESEARCH.md`・`docs/arch/compat-matrix.md`・`docs/arch/licenses.md`・`pack-formats.json`・`game-version-dates.json`・`compat-rules.json`・`fixtures/attacks/`・`fixtures/real/` はまだありません（多くは M0 で作成します）。
+- **§17（ワールドマップ）と §18（統合IDE）は受領原本に無い追加節です。** 正本だけにあり、T-007 / T-008 で追加しました。原本に対応する章はありません。
 - 未受領の改訂履歴と対応表は [upload 索引](../upload/README.md) を確認してください。

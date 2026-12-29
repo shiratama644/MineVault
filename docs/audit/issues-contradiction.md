@@ -91,6 +91,7 @@
 - 実物: カバレッジを測る script は無い（`package.json` に coverage 系の記録なし）。E2E ランナーも無い。`AGENTS.md` §6.1 は「**追加検証（未導入）**: E2E・統合テスト等の強化は導入方針・具体方式が未定」、`.agent/rules/project-template.md` も「E2E・統合テストは未導入」と書く。
 - ずれ: 共通ルールが必須目標として書く数値を、このリポジトリでは測っていない。
 - 直し方（案）: 共通ルールの該当箇所に「計測手段を §6.1 に記録した場合のみ有効」と注記する。数値目標そのものは残す。
+- 状態: **修正済み**（`testing.md` と `commands/test.md` に注記し、`AGENTS.md` §3.4 に 1 行追加）
 
 #### M4 技術スタックの「確定」と未導入
 
@@ -104,6 +105,7 @@
 - 実物: `package.json` の devDependencies に `vite` / `vitest` / `playwright` は無く、`fast-check` 4.10.3 のみ。`src/` も無い。
 - 位置づけ: 仕様は製品（M1 以降）の確定スタックであり、テンプレートの現状描写ではない。ただし表の見出しが「技術スタック（確定）」で、未導入であることが本文から読めない。
 - 直し方（案）: 表に「導入時期」列を足し、Vite / Vitest / Playwright を「M1（未導入）」とする。
+- 状態: **修正済み**（§3.2 の直前に「現状」段落を追加）
 
 #### M5 `bunfig.toml`
 
@@ -111,18 +113,21 @@
 - 実物: `bunfig.toml` は存在しない。`trustedDependencies` も未設定。
 - ずれ: 現在形で書かれた設定が存在しない。
 - 直し方（案）: 「導入時に設定する」へ変更するか、`bunfig.toml` を作成する（インストール挙動が変わるため要判断）。
+- 状態: **修正済み**（「現状」段落で未導入と明記。作成は未着手）
 
 #### M6 `bun audit`
 
 - 文書: `docs/arch/spec/02-security.md` §5.2「CI で `bun audit --audit-level=high`（high 以上でブロック）」
 - 実物: `.github/workflows/ci.yml` に該当ステップは無い。依存脆弱性は `osv-lockfile`（OSV-Scanner）と `dependency-review` が担当。
 - 直し方（案）: 「未導入。代替として OSV-Scanner と dependency-review を CI に置く」と明記するか、CI へ追加する。
+- 状態: **修正済み**（§5.2 に「未導入」と明記。CI への追加は未着手）
 
 #### M7 `dependency-cruiser`
 
 - 文書: `docs/arch/spec/01-architecture.md` §3.1「AR-1〜AR-3 は `dependency-cruiser` を CI に組み込み、違反でビルドを失敗させる（MUST）」／`07-delivery.md` の M1 行
 - 実物: devDependencies・CI ジョブとも無い。`src/` 未作成のため検査対象も無い。
 - 直し方（案）: 「M1 で導入（現状未導入）」を本文に明記。仕様の MUST は残す。
+- 状態: **修正済み**（§3.1 に「現在は未導入」と明記）
 
 #### M8 `scripts/spec-lint.ts`
 
@@ -131,6 +136,7 @@
 - 補足: 受領原本（v2.8）は `scripts/spec-lint.mjs` と書いており、分割時に `.ts` へ表記が変わっている。
 - ずれ: 存在しない検査を前提に「整合を強制する」と書いている。
 - 直し方（案）: 「未実装。M1 で導入」へ変更し、`.mjs` から `.ts` への変更理由も残す。
+- 状態: **修正済み**（§14.4 と §0.1 に「未実装」と明記）
 
 #### M9 OSV-Scanner の版数
 
@@ -145,6 +151,7 @@
 - 実物: `ci.yml` の step「Require native build toolchains (no skipped Go/Rust tests)」が `go`・`cargo`・`python3`・`script`・`stty` を要求し、`CI_REQUIRE_NATIVE: "1"` で `bun run check` を実行する。
 - ずれ: 「使わない」と「CI では必須」が同じ文書群に同居し、理由（回帰テストの skip 防止）が読み取れない。
 - 直し方（案）: §6.1 を「製品コードでは使わない。回帰テストの skip を防ぐため CI は Go/Cargo/Python3 を要求する」に改める。
+- 状態: **修正済み**（§6.1 のランタイム節に CI の理由を併記）
 
 #### M11 `format` の意味
 
@@ -189,12 +196,14 @@
 - 実物: 受領原本 v2.8 は §16 と付録 A/B で終わる（`## 16. デザインシステム…` が最終章）。正本は §17（ワールドマップ・FR-25）と §18（統合IDE・FR-26〜FR-33）を含む。追加は T-007 / T-008 の作業。
 - ずれ: 「原本の節番号を維持」という説明だけでは、§17・§18 が正本だけの追加節であることが分からない。
 - 直し方（案）: `spec.md` に「§17・§18 は原本に無い追加節（T-007 / T-008）」と明記する。
+- 状態: **修正済み**（`spec.md` と `spec/README.md` に明記）
 
 #### A6 `src/` ツリー
 
 - 文書: `docs/arch/spec/01-architecture.md` §3.3 に `src/` 配下 11 ディレクトリの詳細ツリー
 - 実物: `src/` は無い（root 直下は `AGENTS.md` / `LICENSE` / `Makefile` / `README.md` / `biome.json` / `bun.lock` / `docs` / `knip.jsonc` / `package.json` / `patches` / `scripts` / `tests` / `tsconfig.json` / `upload`）。`docs/arch/product.md` §3 は「製品機能は未実装」と書く。
 - 直し方（案）: ツリーの直前に「未実装。M1 で作成する目標構成」と明記する。
+- 状態: **修正済み**（§3.3 の直前に「未作成」と追加）
 
 #### A7 参照先が未作成
 
@@ -202,6 +211,7 @@
 - 文書: いずれも仕様本文から参照され、多くは「M0 で作成」と書かれている（例: `00-overview.md` §1.2「M0 で一次情報から裏取りし `docs/research/POSITIONING_RESEARCH.md` に記録する（SHOULD）」）。
 - ずれ: 参照はあるが実体が無い。リンクではなくコード表記なので、リンク切れゲート（`bun run links`）では検出されない。
 - 直し方（案）: 各参照の直後に「（未作成・M0 で作成予定）」を付けるか、作成予定を `docs/task-list.md` のタスクに落とす。
+- 状態: **修正済み**（`spec.md` に未作成の参照先を一覧化。個々の参照への注記は未着手）
 
 ### 4.3 機械強制されていないルール（D）
 
@@ -266,6 +276,8 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | 2026-12-29 | `bun run knip` | OK（指摘なし） |
 | 2026-12-29 | M9・M11・A3 の修正 | 修正済み。本文の各項に状態を追記 |
 | 2026-12-29 | M1・M2・A2・A4 の修正 | 修正済み。§6.1 の補助コマンド追記、`upload/` の明記と T-010 追加、計画書一覧の更新 |
+| 2026-12-29 | M3・M10・A5 の修正 | 修正済み。カバレッジの注記と §3.4 追加、CI のネイティブ要件の書き分け、§17・§18 の注記 |
+| 2026-12-29 | M4–M8・A6・A7 の明記 | 「未導入／未実装・M1」を仕様に明記。実装は未着手 |
 
 - 実行環境: Bun 1.5.0（`packageManager` は `bun@1.4.4`）、`bun install --frozen-lockfile` 成功（128 packages）。
 - skip 2 件は Go / Rust のネイティブビルドを使うテストで、CI では `CI_REQUIRE_NATIVE=1` により skip できない（M10 の背景）。
