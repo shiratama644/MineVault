@@ -1,6 +1,6 @@
 # .agent/ — Agent設定ディレクトリ
 
-> 本ディレクトリは Claude Code の `.claude/` 構成に準拠する。リポジトリ直下の `.claude` は本ディレクトリへの **symlink**、`CLAUDE.md` は `AGENTS.md` への **symlink** で、Claude Code はどちらの名前でも同じ内容を読む。
+> 本ディレクトリは Claude Code の `.claude/` 構成に準拠する。ただし本リポジトリはツール別の別名ファイルや symlink を置かず、正本は `AGENTS.md` と `.agent/` のみとする。
 > 公式仕様: https://code.claude.com/docs/en/claude-directory.md
 >
 > **指示ファイルの正本 `AGENTS.md` はツール非依存の公開標準**（Linux Foundation の Agentic AI Foundation が管理。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが読む）。`.agent/` の構成は Claude Code 準拠だが、`AGENTS.md` 側は特定ツールの書式に寄せない。どちらが何を読むかは `AGENTS.md §8.2` とリポジトリ直下 `README.md` の「どのツールで読まれるか」を参照。
@@ -54,7 +54,7 @@
 | 公式 `.claude/` | 本テンプレート | 備考 |
 |---|---|---|
 | — | `hooks/` | 手順 `.md` ＋ 実行 `.sh`。登録は公式どおり `settings.json` の `hooks` 経由 |
-| `CLAUDE.md` | `CLAUDE.md` → `AGENTS.md`（symlink） | 正本は `AGENTS.md`。どちらの名前でも同じ内容が読まれる |
+| `CLAUDE.md` | （置かない） | 正本はリポジトリ直下の `AGENTS.md`。別名ファイルと symlink は作らない |
 
 `rules/`・`skills/`・`hooks/` の各ディレクトリ直下には **`index.md`**（入口）を置く。
 

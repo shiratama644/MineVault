@@ -3,7 +3,7 @@
 AI Agent が本プロジェクトを変更する時の**開発規約**。最優先は「速く大量に作ること」ではなく**「常に復旧可能で、壊れた状態を長時間維持しないこと」**。
 
 > 📌 **テンプレート**: 新規プロジェクトでは §6 だけ書き換える（手順: `.agent/skills/project-init/SKILL.md`）。他の節は汎用規約。
-> 🔗 **クロスツール**: `CLAUDE.md` は本ファイルへの symlink、`.claude/` は `.agent/` への symlink。AGENTS.md は 24+ ツールが読む公開標準（§8.2）。
+> 🔗 **クロスツール**: AGENTS.md は 24+ ツールが読む公開標準（§8.2）。正本は本ファイルと `.agent/` で、ツール別の別名ファイルや symlink は置かない。
 
 ## 1. 基本方針と作業単位
 
@@ -188,9 +188,9 @@ Agent の**知識・定型手順**を `.agent/` に永続化し、セッショ�
 ツリーと役割表の正本は `.agent/README.md`、読み込みの流れは `docs/arch/architecture.md`。各ディレクトリ直下の入口ファイル（`.agent/rules/index.md`・`.agent/skills/index.md`・`.agent/hooks/index.md` は必須）から該当ファイルだけを読む。
 
 ### 8.2 公式構成との対応（クロスツール標準）
-- `AGENTS.md` は OpenAI 起点で Linux Foundation の **Agentic AI Foundation** が管理する公開標準。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが原生対応し、Claude Code は v2.1.277 以降 `CLAUDE.md` が無い場合に本ファイルを読む。
+- `AGENTS.md` は OpenAI 起点で Linux Foundation の **Agentic AI Foundation** が管理する公開標準。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが原生対応し、Claude Code は v2.1.277 以降、本ファイルを直接読む。
 - Codex は git root から cwd まで各ディレクトリの `AGENTS.md` を root→下の順に連結し、近いものが勝つ（**1 ディレクトリ 1 ファイル**）。既定 **32,768 bytes** で打ち切られるため、超える場合は入れ子の `AGENTS.md` に分割する。
-- symlink を残す理由は Claude Code が `.claude/` と `CLAUDE.md` を第一に探すため。正本は常に `AGENTS.md` と `.agent/`。
+- 本リポジトリはツール別の別名ファイル（symlink を含む）を置かず、`AGENTS.md` と `.agent/` を唯一の正本とする。別名が必要なホストでは利用者が自前で用意する。
 
 ### 8.3 入口起点のピンポイント読込（核心ワークフロー）
 - **セッション開始時**: `SessionStart` フック（`.agent/hooks/session-start.sh`）が正本の所在・ブランチ・直近 commit・未コミット変更・未完了サマリーを注入する。

@@ -7,8 +7,6 @@
 ```
 MineVault/
 ├── AGENTS.md              # 作業規約（§1〜§5・§7・§8は汎用、§6は MineVault 固有）
-├── CLAUDE.md              # AGENTS.md への symlink
-├── .claude -> .agent      # .agent への symlink
 ├── README.md              # プロジェクトの概要
 ├── LICENSE
 ├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks / setup）
@@ -34,7 +32,7 @@ MineVault/
 │   └── install_hooks.ts   # Git フックの安全な導入
 ├── tests/                 # セットアップ・スキーマ・コミット・Git レポート・フック・knip・計画検証・索引の回帰テスト
 ├── .github/               # CI・リリース・依存関係レビュー・dependabot
-├── .agent/                # Agent の設定と知識（.claude はここへの symlink）
+├── .agent/                # Agent の設定と知識
 │   ├── README.md          # .agent/ の説明
 │   ├── THIRD_PARTY_NOTICES.md # 取り込んだ上流 OSS のライセンス表示
 │   ├── settings.json      # 共有設定（permissions・hooks・env）
