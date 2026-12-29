@@ -9,8 +9,7 @@
 | [`adr/`](./adr/README.md) | 新しい設計判断を番号順に記録 |
 | [`planning/`](./planning/README.md) | 計画書の作り方と [`_TEMPLATE.md`](./planning/_TEMPLATE.md)。初期化記録 [`INIT_PLAN.md`](./planning/INIT_PLAN.md) / [`INIT_STATE.md`](./planning/INIT_STATE.md) |
 | [`research/`](./research/README.md) | 調査結果と採否の記録 |
-| [`audit/`](./audit/index.md) | 新たに発見した問題・差分の記録 |
-| [`issues/`](./issues/contradiction.md) | 文書と実物の矛盾の一覧（修正の判断材料） |
+| [`audit/`](./audit/index.md) | 新たに発見した問題・差分の記録（文書と実物の矛盾一覧 [`issues-contradiction.md`](./audit/issues-contradiction.md) を含む） |
 | [`ops/`](./ops/index.md) | Bun の品質ゲートと運用手順 |
 | [`upload/`](./upload/README.md) | 受領ファイルの保管庫（完全仕様書の原本。編集しない） |
 

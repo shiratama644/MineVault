@@ -242,7 +242,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 
 ## 6. 未決事項
 
-1. **配置**: 本書は指定どおり `docs/issues/` に置いた。`.agent/rules/03_doc-style.md` §2 は監査記録を `docs/audit/` の `issues-{context}.md` と定めるため、`docs/audit/` へ移すか、規約に `docs/issues/` を追加するかを決める必要がある。
+1. **配置（決定）**: `.agent/rules/03_doc-style.md` §2 に合わせて `docs/audit/issues-contradiction.md` に置く。
 2. **優先順位**: どの段階から着手するか（§5 の 2〜6）。
 3. **S 群の扱い**: 仕様に「未導入」と書くか、実装して仕様に追いつくか（Vite 8・Vitest・dependency-cruiser・spec-lint・bun audit・bunfig.toml）。
 4. **P 群の扱い**: 受領アプリを仕様へ寄せるのか、仕様をアプリの実態へ寄せるのか。取り込み時期（M0a の後か、並行か）。
