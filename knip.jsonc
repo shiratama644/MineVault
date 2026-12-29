@@ -17,7 +17,6 @@
     "exports": "off",
     "types": "off"
   },
-  "ignoreUnresolved": ["test/core.test.ts"],
   "ignoreDependencies": [
     // scripts/check_agents.ts invokes the patched CLI via an explicit node_modules path.
     "agents-md-lint",

@@ -13,7 +13,11 @@ const commands: Array<[string, () => number]> = [
   ["入口索引", checkIndex],
   ["Biome", () => spawnSync("bun", ["x", "biome", "check", "."], { stdio: "inherit" }).status ?? 1],
   ["型検査", () => spawnSync("bun", ["run", "typecheck"], { stdio: "inherit" }).status ?? 1],
-  ["テスト", () => spawnSync("bun", ["test"], { stdio: "inherit" }).status ?? 1],
+  ["テスト", () => spawnSync("bun", ["test", "tests/"], { stdio: "inherit" }).status ?? 1],
+  [
+    "アプリテスト",
+    () => spawnSync("bun", ["x", "vitest", "run"], { stdio: "inherit" }).status ?? 1,
+  ],
 ]
 for (const [name, run] of commands) {
   console.log(`== ${name}`)
