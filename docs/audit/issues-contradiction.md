@@ -241,14 +241,14 @@
 
 ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**リポジトリには未展開**。
 
-| ID | 仕様 | 受領アプリ | 影響 |
-| :--- | :--- | :--- | :--- |
-| P1 | Vite 8（`01-architecture.md` §3.2） | `vite` 7.3.7 + `vite-plugin-singlefile` | **決定: 仕様（Vite 8）に合わせる**。移行時に更新する |
-| P2 | Vitest + fast-check + Playwright（§3.2・`03-quality.md` §14） | `test/core.test.ts` は「`npx esbuild` でバンドルして `node` で実行」する独自ランナー。`vitest` 依存も `test` script も無い | **決定: 仕様（Vitest）に合わせる**。テスト基盤を作り直す |
-| P3 | `src/{types,security,vfs,parsers,workers,storage,store,app,design,adapters,core,features}`（§3.3） | `src/{app,design,adapters,core,features,parsers,storage,store,utils,workers}` ＋ `App.tsx` / `main.tsx`。`vfs`・`security`・`types` は独立せず `core/vfs`・`core/types.ts` に同居 | ディレクトリ再編が必要 |
-| P4 | API 検証 `zod`、NBT `nbtify`、PWA `vite-plugin-pwa`（§3.2。2026-12-29 に `valibot` / `prismarine-nbt` から変更） | `zod`、`nbtify`、手書き `public/sw.js` + `manifest.webmanifest` | API 検証と NBT は一致。**決定: PWA は `vite-plugin-pwa` に寄せる**（手書き `sw.js` は取り込み時に置き換える） |
-| P5 | 「ブラウザ上で一元管理」、初段は 1.21.11 Fabric、Android の MojoLauncher で検証（`product.md`） | 同梱 `docs/ARCHITECTURE.md` は「Android 向け・クライアント完結型 **Craft IDE**」 | **決定: 名称は MineVault に統一**。取り込み時に直す |
-| P6 | リポジトリの構成文書は `docs/arch/architecture.md` | ZIP 内にも `docs/ARCHITECTURE.md` | 取り込み時に名前衝突する |
+| ID | 仕様 | 受領アプリ | 影響 | 状態（2026-12-29） |
+| :--- | :--- | :--- | :--- | :--- |
+| P1 | Vite 8（`01-architecture.md` §3.2） | `vite` 7.3.7 + `vite-plugin-singlefile` | **決定: 仕様（Vite 8）に合わせる**。移行時に更新する。**状態:** 解消（vite 8.4.2 へ移行） |
+| P2 | Vitest + fast-check + Playwright（§3.2・`03-quality.md` §14） | `test/core.test.ts` は「`npx esbuild` でバンドルして `node` で実行」する独自ランナー。`vitest` 依存も `test` script も無い | **決定: 仕様（Vitest）に合わせる**。テスト基盤を作り直す。**状態:** 解消（vitest 5.1.2 を導入し、`test/core.test.ts` を Vitest へ移行） |
+| P3 | `src/{types,security,vfs,parsers,workers,storage,store,app,design,adapters,core,features}`（§3.3） | `src/{app,design,adapters,core,features,parsers,storage,store,utils,workers}` ＋ `App.tsx` / `main.tsx`。`vfs`・`security`・`types` は独立せず `core/vfs`・`core/types.ts` に同居 | ディレクトリ再編が必要。**状態:** 解消（`types/`・`security/`・`vfs/` を分離し、import を `@/` に統一。`core/` の細分は M1） |
+| P4 | API 検証 `zod`、NBT `nbtify`、PWA `vite-plugin-pwa`（§3.2。2026-12-29 に `valibot` / `prismarine-nbt` から変更） | `zod`、`nbtify`、手書き `public/sw.js` + `manifest.webmanifest` | API 検証と NBT は一致。**決定: PWA は `vite-plugin-pwa` に寄せる**（手書き `sw.js` は取り込み時に置き換える）。**状態:** 一部解消（`zod`・`nbtify` は一致。PWA は T-012 で `vite-plugin-pwa` へ移行） |
+| P5 | 「ブラウザ上で一元管理」、初段は 1.21.11 Fabric、Android の MojoLauncher で検証（`product.md`） | 同梱 `docs/ARCHITECTURE.md` は「Android 向け・クライアント完結型 **Craft IDE**」 | **決定: 名称は MineVault に統一**。取り込み時に直す。**状態:** 解消（画面・manifest・Service Worker の表記を MineVault に統一） |
+| P6 | リポジトリの構成文書は `docs/arch/architecture.md` | ZIP 内にも `docs/ARCHITECTURE.md` | 取り込み時に名前衝突する。**状態:** 解消（`docs/arch/app-architecture.md` に改名） |
 
 補足（ZIP の実測値）: 128 ファイル、展開後 932,911 bytes、`package.json` の name は `react-vite-tailwind`、依存は React 19.2.6・zustand 5.1.1・`@zip.js/zip.js` 2.28.1・`fflate` 0.8.4・`hash-wasm` 4.13.0・`idb` 8.0.4 ほか。テストは `test/core.test.ts`（15,651 bytes）と `test/poolShim.ts`。
 

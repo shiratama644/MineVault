@@ -1,4 +1,4 @@
-# Craft IDE — アーキテクチャ設計
+# MineVault（受領アプリ）— アーキテクチャ設計
 
 Android 向け・クライアント完結型の **Minecraft Java Edition 1.21.11 / Fabric 専用** インスタンス統合管理 IDE。
 

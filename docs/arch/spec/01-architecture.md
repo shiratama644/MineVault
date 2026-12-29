@@ -68,14 +68,34 @@
 
 - この表は**固定リストではない**。開発中に必要になったライブラリは追加してよい。追加時はこの表・§10.5 のライセンス確認・§6.5 の依存方針を同じ変更で更新する。
 
-**現状（2026-12-29）:** この表は製品（M1 以降）の確定スタックです。テンプレートには Vite・Vitest・Playwright・`vite-plugin-pwa`・`trustedDependencies` は未導入で、テストは `bun test` だけです（`bunfig.toml` の `minimumReleaseAge` は導入済み）。§3.3 の `src/` 構成も未作成です。
+**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.2）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`bun run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。**未導入は Playwright・fast-check のアプリ側適用・`vite-plugin-pwa`・`trustedDependencies`** です。PWA は手書きの `public/sw.js` のままで、`vite-plugin-pwa` への移行は T-012（`docs/task-list.md`）で行います。`bunfig.toml` の `minimumReleaseAge` は導入済みです。
 
 - ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 
 <a id="section-3-3"></a>
 ### 3.3 ディレクトリ構成
 
-**未作成。** 以下は M1 で作る目標構成です。受領アプリ（`upload/claude-fable-5.2-max.zip`）の現行構成はこれと異なります（[矛盾一覧](../../audit/issues-contradiction.md) §4.4 P3）。
+**取り込み済み（2026-12-29）。** 受領アプリ（`upload/claude-fable-5.2-max.zip`）を展開し、`types/`・`security/`・`vfs/` を下の目標構成に合わせて分離しました（[矛盾一覧](../../audit/issues-contradiction.md) §4.4 P3 は解消）。まだ目標構成と差があるのは、`core/` の細分（`dependency-solver.ts`・`update-engine.ts` などは `core/` 配下の既存名で動作）と `scripts/`（検査はリポジトリ直下の `scripts/` に置いている）です。現状の `src/` は次のとおりです。
+
+```text
+src/
+├── App.tsx, main.tsx, index.css, vite-env.d.ts
+├── app/          # AppShell, TaskBanner, pwa（Service Worker 登録）
+├── design/       # Icon, Lightbox, WavyProgress, color, fonts, iconPaths, motion, overlays, ui, cn
+├── types/        # index.ts（ドメイン型）, vfs.ts（VFS の型）
+├── security/     # path-guard.ts
+├── vfs/          # vfs-engine.ts, vfs-commands.ts, event-log.ts, snapshot-manager.ts
+├── core/         # analysis/, deps/, fabric/, instance/, modrinth/, mrpack/, session/, sync/,
+│                 # exporting.ts, format.ts, migration.ts, services.ts, system.ts
+├── parsers/      # configFormats, fabricModJson, mrpackIndex, optionsTxt
+├── workers/      # analysis, hash, pool, protocol, zip と tasks/
+├── storage/      # db.ts, opfs.ts
+├── store/        # dryrun, instance, ui
+├── features/     # common, content/, instance/, search/, settings/, worlds/
+└── adapters/     # HandleVfs, ZipArchiveVfs, zipExport
+```
+
+以下は M1 以降で埋める目標構成です（未作成のファイルを含む）。
 
 ```text
 src/

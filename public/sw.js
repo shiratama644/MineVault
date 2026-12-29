@@ -1,4 +1,4 @@
-/* Craft IDE Service Worker — アプリシェル（単一HTML）とフォントをキャッシュしオフライン起動を可能にする */
+/* MineVault Service Worker — アプリシェル（単一HTML）とフォントをキャッシュしオフライン起動を可能にする */
 const VERSION = "mcide-shell-v1"
 const SHELL = [
   "./",

@@ -155,7 +155,7 @@ function Onboarding() {
     <div className="h-full overflow-y-auto px-4 pb-6">
       <div className="mb-4 rounded-xli bg-primary-container p-6 text-on-primary-container">
         <Icon name="deployed_code" size={40} filled />
-        <p className="mt-3 type-display emphasized">Craft IDE</p>
+        <p className="mt-3 type-display emphasized">MineVault</p>
         <p className="mt-1 type-body-lg">
           Minecraft Java {MC_VERSION} / Fabric
           専用のインスタンス統合管理。すべて端末内で完結します。

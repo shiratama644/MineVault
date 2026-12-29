@@ -1,6 +1,6 @@
 {
-  "name": "Craft IDE — Minecraft Java 1.21.11 インスタンス管理",
-  "short_name": "Craft IDE",
+  "name": "MineVault — Minecraft Java 1.21.11 インスタンス管理",
+  "short_name": "MineVault",
   "description": "Fabric 専用・クライアント完結型の Minecraft Java Edition 1.21.11 インスタンス統合管理IDE",
   "lang": "ja",
   "dir": "ltr",

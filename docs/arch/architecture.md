@@ -16,6 +16,12 @@ MineVault/
 ├── .githooks/             # Bun 検証と commit-msg フック
 ├── biome.json             # JSON / JS / TS / CSS の整形と lint
 ├── tsconfig.json          # 型検査の対象（scripts/ と tests/）
+├── tsconfig.app.json      # アプリ（src/・test/）の型検査設定（@/ のパス解決を含む）
+├── vite.config.ts         # Vite 8 のビルド設定と Vitest の設定（@/workers/pool を test/poolShim.ts に差し替え）
+├── index.html             # アプリの入口
+├── public/                # アイコン・manifest・手書きの Service Worker（PWA は T-012 で vite-plugin-pwa へ移行）
+├── src/                   # アプリ本体（§3.3。app / design / types / security / vfs / core / parsers / workers / storage / store / features / adapters）
+├── test/                  # アプリのコア結合テスト（Vitest。bun run test:app）
 ├── knip.jsonc             # 未使用コード・依存の独立ゲート設定
 ├── .editorconfig          # エディタ間の基本書式
 ├── .gitleaks.toml         # 秘密情報検出の許可リスト

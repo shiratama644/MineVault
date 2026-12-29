@@ -213,7 +213,7 @@ function AppSettings() {
           保存領域の永続化を要求
         </Button>
         <p className="mt-3 type-label text-on-surface-variant">
-          Craft IDE — Minecraft Java Edition {MC_VERSION} / Fabric
+          MineVault — Minecraft Java Edition {MC_VERSION} / Fabric
           専用。すべての処理は端末内で完結し、外部通信は Modrinth API・Fabric Meta API・フォント CDN
           のみです。本アプリは Mojang / Microsoft / Modrinth の公式製品ではありません。
         </p>
