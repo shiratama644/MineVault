@@ -1,0 +1,86 @@
+===== H. /search の全ヘッダ（Origin あり）
+HTTP/2 200 
+date: Tue, 29 Dec 2026 09:24:11 GMT
+content-type: application/json
+access-control-allow-origin: *
+x-frame-options: DENY
+vary: Accept-Encoding
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+vary: accept-encoding
+x-ratelimit-limit: 300
+x-ratelimit-remaining: 299
+x-ratelimit-reset: 0
+cf-cache-status: DYNAMIC
+strict-transport-security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+access-control-allow-headers: *
+access-control-max-age: 86400
+allow: *
+server: cloudflare
+cf-ray: a717c015ba9fd6bb-IAD
+alt-svc: h3=":443"; ma=86400
+
+===== I. /search の全ヘッダ（Origin なし）
+HTTP/2 200 
+date: Tue, 29 Dec 2026 09:24:11 GMT
+content-type: application/json
+x-frame-options: DENY
+vary: Accept-Encoding
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+vary: accept-encoding
+x-ratelimit-limit: 300
+x-ratelimit-remaining: 298
+x-ratelimit-reset: 0
+cf-cache-status: DYNAMIC
+strict-transport-security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+access-control-allow-headers: *
+access-control-allow-origin: *
+access-control-max-age: 86400
+allow: *
+server: cloudflare
+cf-ray: a717c015fbb3819a-IAD
+alt-svc: h3=":443"; ma=86400
+
+===== J. CORS preflight（User-Agent を要求ヘッダに含める）
+HTTP/2 200 
+date: Tue, 29 Dec 2026 09:24:11 GMT
+content-length: 0
+access-control-allow-headers: *
+access-control-allow-methods: PUT, DELETE, QUERY, PATCH, HEAD, POST, TRACE, OPTIONS, GET, CONNECT
+access-control-allow-origin: *
+access-control-max-age: 86400
+vary: Accept-Encoding
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+cf-cache-status: DYNAMIC
+strict-transport-security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+allow: *
+x-frame-options: DENY
+server: cloudflare
+cf-ray: a717c0161daa0621-IAD
+alt-svc: h3=":443"; ma=86400
+
+===== K. POST /version_files の全ヘッダ（Origin あり）
+HTTP/2 200 
+date: Tue, 29 Dec 2026 09:24:11 GMT
+content-type: application/json
+access-control-allow-origin: *
+x-frame-options: DENY
+vary: Accept-Encoding
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+vary: accept-encoding
+x-ratelimit-limit: 300
+x-ratelimit-remaining: 297
+x-ratelimit-reset: 0
+cf-cache-status: DYNAMIC
+strict-transport-security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+access-control-allow-headers: *
+access-control-max-age: 86400
+allow: *
+server: cloudflare
+cf-ray: a717c0164f17b1e2-IAD
+alt-svc: h3=":443"; ma=86400
+
+===== L. レート境界（500 req を間隔なしで連続）
