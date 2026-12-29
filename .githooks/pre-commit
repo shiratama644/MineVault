@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
-bun run check
+pnpm run check
 .githooks/chain-legacy pre-commit "$@"
