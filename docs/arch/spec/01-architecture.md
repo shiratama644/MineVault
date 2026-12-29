@@ -52,8 +52,8 @@
 | 状態 | Zustand | UI 状態のみ。ドメイン状態の正は VFS と EventLog |
 | ZIP | `@zip.js/zip.js` | ストリーム入力出力、カスタム Writer。読み込み・書き出しとも Worker 内で実行（§3.3） |
 | ハッシュ | `hash-wasm` | **SHA-512 を既定**。SHA-1 は要求時のみ（§7.3） |
-| パーサ | `smol-toml`、`json5`、`prismarine-nbt` |  |
-| API 検証 | `valibot` | 外部レスポンスは境界でスキーマ検証 |
+| パーサ | `smol-toml`、`json5`、`nbtify` | NBT の読み取りに使う |
+| API 検証 | `zod` | 外部レスポンスは境界でスキーマ検証（テンプレートと同じ） |
 | Markdown 表示 | `react-markdown` + `rehype-sanitize` | 生 HTML は無効（§5.2） |
 | エディタ | `@uiw/react-codemirror` | 遅延チャンク |
 | ストレージ | `idb` + OPFS |  |
@@ -65,6 +65,8 @@
 | ワールド制作 3D（FR-27、M7） | `deepslate` + `gl-matrix` + `minecraft-data` | FR-25 の 3D 描画基盤を流用する。編集はセーブのコピーに対して行い、書き込みは Worker 経由。ブラシ編集の実装は M7 で技術検証する |
 | パック作成（FR-28・FR-29、M7） | 既存の JSON 編集（`@uiw/react-codemirror`）＋ `zip.js` | `pack.mcmeta` の生成と検証、`assets/`・`data/` の編集、ZIP 書出は既存の経路（§12.4・§9.2）を流用する。新規依存は追加しない |
 | インスタンス登録（FR-33、M7） | FSA（`showDirectoryPicker`）＋ ZIP 読み込み | 既存の Mode A / Mode B 経路を流用。`mojo_instance.json` の読取は新規の小さなパーサで行う |
+
+- この表は**固定リストではない**。開発中に必要になったライブラリは追加してよい。追加時はこの表・§10.5 のライセンス確認・§6.5 の依存方針を同じ変更で更新する。
 
 **現状（2026-12-29）:** この表は製品（M1 以降）の確定スタックです。テンプレートには Vite・Vitest・Playwright・`vite-plugin-pwa`・`bunfig.toml`・`trustedDependencies` は未導入で、テストは `bun test` だけです。§3.3 の `src/` 構成も未作成です。
 

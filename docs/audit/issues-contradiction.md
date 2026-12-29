@@ -27,6 +27,10 @@
 | A1（`CLAUDE.md` / `.claude` symlink） | symlink は作らず、**文書から symlink 前提の記述を削除**する |
 | A2（`upload/` の ZIP） | ZIP は**維持**する。中身はインスタンス管理アプリのソースであり、今後リファクタリングして製品実装に使う |
 | 解消の進め方 | まず本書で全件を可視化し、修正は項目ごとに判断する |
+| P 群（受領アプリとの差） | 仕様を目標として残し、**アプリを仕様へ寄せる**（Vite 8・Vitest・`zod`・`nbtify`）。ただし依存は固定リストではなく、開発中に追加してよい |
+| アプリの取り込み順 | 先に ZIP を展開して動作を確認し、そのあとで差分を直す（T-010） |
+| アプリの名称 | 仕様に合わせて **MineVault** に統一する（Craft IDE は使わない） |
+| 未作成の参照先 | 他のブランチ（2 本）にも存在しないことを確認したため、参照先ごとに「（未作成）」を付ける |
 
 ## 3. 一覧（要約）
 
@@ -239,11 +243,11 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 
 | ID | 仕様 | 受領アプリ | 影響 |
 | :--- | :--- | :--- | :--- |
-| P1 | Vite 8（`01-architecture.md` §3.2） | `vite` 7.3.7 + `vite-plugin-singlefile` | 移行時に Vite 8 への更新が必要 |
-| P2 | Vitest + fast-check + Playwright（§3.2・`03-quality.md` §14） | `test/core.test.ts` は「`npx esbuild` でバンドルして `node` で実行」する独自ランナー。`vitest` 依存も `test` script も無い | テスト基盤の作り直し |
+| P1 | Vite 8（`01-architecture.md` §3.2） | `vite` 7.3.7 + `vite-plugin-singlefile` | **決定: 仕様（Vite 8）に合わせる**。移行時に更新する |
+| P2 | Vitest + fast-check + Playwright（§3.2・`03-quality.md` §14） | `test/core.test.ts` は「`npx esbuild` でバンドルして `node` で実行」する独自ランナー。`vitest` 依存も `test` script も無い | **決定: 仕様（Vitest）に合わせる**。テスト基盤を作り直す |
 | P3 | `src/{types,security,vfs,parsers,workers,storage,store,app,design,adapters,core,features}`（§3.3） | `src/{app,design,adapters,core,features,parsers,storage,store,utils,workers}` ＋ `App.tsx` / `main.tsx`。`vfs`・`security`・`types` は独立せず `core/vfs`・`core/types.ts` に同居 | ディレクトリ再編が必要 |
-| P4 | API 検証 `valibot`、NBT `prismarine-nbt`、PWA `vite-plugin-pwa`（§3.2） | `zod`、`nbtify`、手書き `public/sw.js` + `manifest.webmanifest` | 仕様か実装のどちらかを寄せる |
-| P5 | 「ブラウザ上で一元管理」、初段は 1.21.11 Fabric、Android の MojoLauncher で検証（`product.md`） | 同梱 `docs/ARCHITECTURE.md` は「Android 向け・クライアント完結型 **Craft IDE**」 | 名称・対象の表現を揃える |
+| P4 | API 検証 `zod`、NBT `nbtify`、PWA `vite-plugin-pwa`（§3.2。2026-12-29 に `valibot` / `prismarine-nbt` から変更） | `zod`、`nbtify`、手書き `public/sw.js` + `manifest.webmanifest` | API 検証と NBT は一致。PWA は `vite-plugin-pwa` へ寄せるか、手書きを仕様に追記する |
+| P5 | 「ブラウザ上で一元管理」、初段は 1.21.11 Fabric、Android の MojoLauncher で検証（`product.md`） | 同梱 `docs/ARCHITECTURE.md` は「Android 向け・クライアント完結型 **Craft IDE**」 | **決定: 名称は MineVault に統一**。取り込み時に直す |
 | P6 | リポジトリの構成文書は `docs/arch/architecture.md` | ZIP 内にも `docs/ARCHITECTURE.md` | 取り込み時に名前衝突する |
 
 補足（ZIP の実測値）: 128 ファイル、展開後 932,911 bytes、`package.json` の name は `react-vite-tailwind`、依存は React 19.2.6・zustand 5.1.1・`@zip.js/zip.js` 2.28.1・`fflate` 0.8.4・`hash-wasm` 4.13.0・`idb` 8.0.4 ほか。テストは `test/core.test.ts`（15,651 bytes）と `test/poolShim.ts`。
@@ -280,6 +284,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | 2026-12-29 | M1・M2・A2・A4 の修正 | 修正済み。§6.1 の補助コマンド追記、`upload/` の明記と T-010 追加、計画書一覧の更新 |
 | 2026-12-29 | M3・M10・A5 の修正 | 修正済み。カバレッジの注記と §3.4 追加、CI のネイティブ要件の書き分け、§17・§18 の注記 |
 | 2026-12-29 | M4–M8・A6・A7 の明記 | 「未導入／未実装・M1」を仕様に明記。実装は未着手 |
+| 2026-12-29 | P 群の決定と A7 の注記 | 仕様は Vite 8・Vitest・`zod`・`nbtify` に更新（`valibot` / `prismarine-nbt` を変更）。未作成の参照先に「（未作成）」を付与。名称は MineVault に統一 |
 | 2026-12-29 | E1・E7・E8 の検査を実装 | `check_doc_links.ts`（`arena/` 形式の検出）、`check_index.ts`（`docs/` 全体の到達性）、`check_language.ts`（日本語の文が無い文書の警告）。回帰テスト 5 件を追加し `bun run check` = OK（70 pass / 2 skip / 0 fail） |
 
 - 実行環境: Bun 1.5.0（`packageManager` は `bun@1.4.4`）、`bun install --frozen-lockfile` 成功（128 packages）。
