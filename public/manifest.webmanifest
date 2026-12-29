@@ -1,0 +1,19 @@
+{
+  "name": "Craft IDE — Minecraft Java 1.21.11 インスタンス管理",
+  "short_name": "Craft IDE",
+  "description": "Fabric 専用・クライアント完結型の Minecraft Java Edition 1.21.11 インスタンス統合管理IDE",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11140f",
+  "theme_color": "#11140f",
+  "categories": ["utilities", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

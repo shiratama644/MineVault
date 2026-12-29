@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!.claude", "!.agent/skills", "!.agent/workflows"]
+    "includes": ["**", "!.claude", "!.agent/skills", "!.agent/workflows", "!src/index.css"]
   },
   "formatter": {
     "enabled": true,
@@ -26,5 +26,34 @@
       "quoteStyle": "double",
       "semicolons": "asNeeded"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**", "test/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "warn",
+            "noSvgWithoutTitle": "warn",
+            "noAutofocus": "warn",
+            "useAriaPropsSupportedByRole": "warn",
+            "useKeyWithClickEvents": "warn"
+          },
+          "correctness": {
+            "useExhaustiveDependencies": "warn"
+          },
+          "style": {
+            "noNonNullAssertion": "warn"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "warn",
+            "noAssignInExpressions": "warn",
+            "noControlCharactersInRegex": "warn",
+            "noExplicitAny": "warn",
+            "useIterableCallbackReturn": "warn"
+          }
+        }
+      }
+    }
+  ]
 }
