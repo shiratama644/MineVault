@@ -55,6 +55,8 @@
 
 ## 4. 詳細
 
+修正が済んだ項目は、各項の末尾に「状態: 修正済み」と書く。
+
 ### 4.1 起動・ビルド・テスト手順（M）
 
 #### M1 「本番ビルド」という語と実体
@@ -72,6 +74,7 @@
 - 実物: `package.json` は `"build": "bun run typecheck"`。`tsconfig.json` の対象は `scripts` と `tests` のみで、バンドラ・成果物ディレクトリ・出力設定が無い。
 - ずれ: 「本番ビルド」を実行する手段が存在しない。
 - 直し方（案）: `verify-commit.md` の雛形を「§6.1 の `<ビルド>` に従う（本リポジトリは型検査）」へ変更し、`AGENTS.md §6.1` に「バンドル工程は無い。製品アプリ導入時に追加する」と明記する。
+- 状態: **修正済み**（`AGENTS.md` §6.1 と `verify-commit.md` を変更）
 
 #### M2 §6.1 に記録されていないコマンド
 
@@ -80,6 +83,7 @@
 - 参考: `docs/ops/index.md` には `git:report` と `commit:check` の使い方が書かれているが、`verify:generated` は「生成物の静的検査・明示ビルド」（`docs/arch/architecture.md`）としか説明が無く、どのゲートにも含まれない。
 - ずれ: 「正本は §6.1」と宣言しながら、§6.1 が全コマンドを網羅していない。
 - 直し方（案）: §6.1 に 3 コマンドを追記（用途・実行タイミング）。`verify:generated` はゲート外であることも書く。
+- 状態: **修正済み**（§6.1 に「補助コマンド（ゲート外）」として追記）
 
 #### M3 カバレッジ 80%・E2E
 
@@ -163,6 +167,7 @@
 - 文書: `docs/arch/architecture.md` §1 のツリーに root `upload/` の行が無い。`docs/README.md` の `upload/` 行は `docs/upload/` を指す。
 - 中身: ZIP は 128 ファイル・932,911 bytes（展開後）の React + TypeScript アプリ（§5 参照）。
 - 直し方（案）: `architecture.md` のツリーへ `upload/` を追加し、`docs/upload/README.md` に「root `upload/` は受領アプリのソース ZIP。編集せず、リファクタリング時に `src/` へ展開する」と追記。`docs/task-list.md` に「アプリの取り込み・リファクタリング」タスクを起こす。
+- 状態: **修正済み**（ツリーと `docs/upload/README.md` に追記し、`docs/task-list.md` に T-010 を追加）
 
 #### A3 `tests/` の列挙
 
@@ -176,6 +181,7 @@
 - 文書: 「プロジェクト固有の計画書はまだありません。……`INIT_STATE.md`（承認前の作業記憶）と `INIT_PLAN.md`（承認された計画）を作成します。これらはテンプレート本体には含めません。」
 - 実物: `docs/planning/INIT_PLAN.md` と `INIT_STATE.md` が存在し、`docs/README.md` と `AGENTS.md` §6 からリンクされている。
 - 直し方（案）: 「計画書一覧」に 2 ファイルを追加し、テンプレート由来の説明を初期化済みの記述へ改める。
+- 状態: **修正済み**（`docs/planning/README.md` の一覧に 2 件を追加）
 
 #### A5 §17・§18 の位置づけ
 
@@ -259,6 +265,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | 2026-12-29 | `bun run check`（A1 修正後 `d3f6ece`） | OK 8 ゲート（65 pass / 2 skip / 0 fail） |
 | 2026-12-29 | `bun run knip` | OK（指摘なし） |
 | 2026-12-29 | M9・M11・A3 の修正 | 修正済み。本文の各項に状態を追記 |
+| 2026-12-29 | M1・M2・A2・A4 の修正 | 修正済み。§6.1 の補助コマンド追記、`upload/` の明記と T-010 追加、計画書一覧の更新 |
 
 - 実行環境: Bun 1.5.0（`packageManager` は `bun@1.4.4`）、`bun install --frozen-lockfile` 成功（128 packages）。
 - skip 2 件は Go / Rust のネイティブビルドを使うテストで、CI では `CI_REQUIRE_NATIVE=1` により skip できない（M10 の背景）。

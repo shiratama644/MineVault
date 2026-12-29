@@ -43,6 +43,7 @@ MineVault/
 │   ├── commands/          # 単一ファイルのプロンプト
 │   ├── output-styles/     # 出力スタイル
 │   └── workflows/         # 複数エージェントをまとめる手順
+├── upload/                # 受領アプリのソース ZIP（claude-fable-5.2-max.zip。編集せず取り込み時に展開）
 └── docs/                  # ドキュメント（目次: docs/README.md）
     ├── task-list.md       # 進捗の正本（タスク・証拠）
     ├── arch/              # 仕様（spec.md は章別仕様の目次、spec/ に本文）
