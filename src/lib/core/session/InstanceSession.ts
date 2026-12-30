@@ -8,7 +8,6 @@ import {
   type EngineMod,
   reverseDependents,
 } from "@/lib/core/deps/engine"
-import { detectLoader, fetchLoaderVersions } from "@/lib/core/fabric/meta"
 import { errMsg } from "@/lib/core/format"
 import {
   bestVersion,
@@ -60,6 +59,7 @@ import {
 } from "@/types"
 import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
 import { applyMeta, boost, cacheKey, enqueue, loadOverrides, localIcon } from "./analysis"
+import { runSettle, settle, stage2, start } from "./pipeline"
 import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
 import {
   type ApplyResult,
@@ -216,20 +216,8 @@ export class InstanceSession {
     this.touch("record")
   }
 
-  // ── Stage 1: 即時・軽量なディレクトリ列挙
   async start(): Promise<void> {
-    void fetchLoaderVersions().then((l) => {
-      this.state.loaderVersions = l.versions
-      this.state.loaderSource = l.source
-      this.touch("loaderVersions", "loaderSource")
-      this.settle()
-    })
-    this.state.rootEntries = await this.vfs.list("")
-    for (const cat of CATEGORIES) await this.scanDir(cat, cat)
-    this.state.stage = 1
-    this.touch("rootEntries", "nodes", "stage")
-    this.flush()
-    void this.stage2()
+    return start(this)
   }
 
   makeNode(e: VfsEntry, category: ContentCategory, worldId?: string): VfsNode {
@@ -252,23 +240,8 @@ export class InstanceSession {
     return rescan(this)
   }
 
-  // ── Stage 2 / 3: バックグラウンド解析
   async stage2() {
-    try {
-      const det = await detectLoader(this.vfs)
-      const rec = this.state.record
-      const patch: Partial<InstanceRecord> = {
-        detectedLoader: det.loader ?? rec.detectedLoader,
-        detectedMc: det.mc ?? rec.detectedMc,
-      }
-      if (rec.loaderMode === "detected") patch.loaderVersion = patch.detectedLoader ?? null
-      await this.saveRecord(patch)
-    } catch {
-      /* 検出失敗は無視（ユーザー選択へフォールバック） */
-    }
-    await this.loadOverrides()
-    for (const n of Object.values(this.state.nodes)) this.enqueue(n)
-    this.settle()
+    return stage2(this)
   }
 
   async loadOverrides() {
@@ -295,38 +268,11 @@ export class InstanceSession {
     return localIcon(this, path)
   }
 
-  /** 解析キューの静止を待って診断・照合を進める（多重起動を抑止） */
   settle() {
-    if (this.settleTimer) clearTimeout(this.settleTimer)
-    this.settleTimer = setTimeout(() => void this.runSettle(), 250)
+    return settle(this)
   }
   async runSettle() {
-    if (this.disposed) return
-    if (this.settling) {
-      this.settleAgain = true
-      return
-    }
-    this.settling = true
-    try {
-      await this.queue.whenIdle("meta")
-      if (this.state.stage < 2) this.state.stage = 2
-      this.touch("stage")
-      await this.recomputeDiagnostics()
-      await this.queue.whenIdle("hash")
-      await this.identify()
-      await this.checkUpdates()
-      this.state.stage = 3
-      this.touch("stage")
-      await this.recomputeDiagnostics()
-    } catch {
-      /* 個別エラーは各処理内で状態へ反映済み */
-    } finally {
-      this.settling = false
-      if (this.settleAgain) {
-        this.settleAgain = false
-        this.settle()
-      }
-    }
+    return runSettle(this)
   }
 
   engineMods(): EngineMod[] {
