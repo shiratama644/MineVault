@@ -38,6 +38,7 @@ import {
   snapshot,
   undo,
 } from "@shared/core/session/history"
+import type { SessionHost } from "@shared/core/session/host"
 import { checkUpdates, identify } from "@shared/core/session/identify"
 import { runSettle, settle, stage2, start } from "@shared/core/session/pipeline"
 import { applyPlan, planInstall, planUpdates, simulatePlan } from "@shared/core/session/plan"
@@ -83,7 +84,7 @@ import type { InstanceVfs, ProgressCb, VfsEntry } from "@shared/types/vfs"
 export * from "@shared/core/session/types"
 
 /** 1 インスタンス分の実行時セッション（VFS・コマンドバス・解析パイプライン・Modrinth 連携を束ねる） */
-export class InstanceSession {
+export class InstanceSession implements SessionHost {
   readonly id: string
   vfs!: OverlayVfs
   bus!: VfsCommandBus

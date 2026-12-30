@@ -5,7 +5,7 @@ import {
   type PlanRoot,
   resolvePlan,
 } from "@shared/core/modrinth/resolver"
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import type { ApplyResult } from "@shared/core/session/types"
 import { PathGuard } from "@shared/infra/security/path-guard"
 import { runTask } from "@shared/infra/workers/pool"
@@ -16,14 +16,14 @@ import type { Diagnostic, LoaderMatrix } from "@shared/types"
 /** 導入・更新のドライランと一括適用 */
 /** 追加・一括更新前のドライラン（BFS 再帰解決） */
 export function planInstall(
-  session: InstanceSession,
+  session: SessionHost,
   roots: PlanRoot[],
   signal?: AbortSignal,
 ): Promise<DryRunReport> {
   return resolvePlan(roots, session.installedRefs(), session.allowedTypes, signal)
 }
 
-export function planUpdates(session: InstanceSession, paths?: string[]): PlanRoot[] {
+export function planUpdates(session: SessionHost, paths?: string[]): PlanRoot[] {
   return Object.entries(session.state.updates)
     .filter(([p]) => !paths || paths.includes(p))
     .map(([p, u]) => ({
@@ -40,7 +40,7 @@ export function planUpdates(session: InstanceSession, paths?: string[]): PlanRoo
  * 「適用後の状態」を仮想評価する（fabricloader 要求・breaks・conflicts・ローダー更新提案）。
  */
 export async function simulatePlan(
-  session: InstanceSession,
+  session: SessionHost,
   items: PlanItem[],
 ): Promise<{ newIssues: Diagnostic[]; loaderAdvice: string | null }> {
   const before = new Set(session.state.diagnostics.map((d) => d.id))
@@ -89,7 +89,7 @@ export async function simulatePlan(
 }
 
 export async function applyPlan(
-  session: InstanceSession,
+  session: SessionHost,
   items: PlanItem[],
   label: string,
   onProgress?: (done: number, total: number, title: string) => void,

@@ -1,5 +1,5 @@
 import { hashBlob } from "@shared/core/modrinth/download"
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import {
   rollbackJournal,
   type SyncCallbacks,
@@ -11,7 +11,7 @@ import { storage } from "@shared/infra/storage/db"
 
 /** 実フォルダへの 2 フェーズ同期とロールバック */
 // ── 2 フェーズ同期（FSA）
-export function syncManager(session: InstanceSession) {
+export function syncManager(session: SessionHost) {
   return new SyncTransactionManager(session.vfs, session.base, {
     instanceId: session.id,
     rollbackStore: session.rollbackStore,
@@ -26,12 +26,12 @@ export function syncManager(session: InstanceSession) {
   })
 }
 
-export function buildSyncPlan(session: InstanceSession): Promise<SyncPlan> {
+export function buildSyncPlan(session: SessionHost): Promise<SyncPlan> {
   return session.syncManager().plan()
 }
 
 export async function runSync(
-  session: InstanceSession,
+  session: SessionHost,
   plan: SyncPlan,
   cb: SyncCallbacks,
 ): Promise<SyncReport> {
@@ -52,18 +52,18 @@ export async function runSync(
   return report
 }
 
-export async function discardPending(session: InstanceSession): Promise<void> {
+export async function discardPending(session: SessionHost): Promise<void> {
   await session.vfs.reset()
   await session.rescan()
   session.touch("pendingCount")
 }
 
-export function lastJournal(session: InstanceSession) {
+export function lastJournal(session: SessionHost) {
   return SyncTransactionManager.loadJournal(session.id)
 }
 
 /** 直前の同期（または中断された同期）を RollbackJournal から巻き戻す */
-export async function revertLastSync(session: InstanceSession): Promise<string[]> {
+export async function revertLastSync(session: SessionHost): Promise<string[]> {
   const j = await session.lastJournal()
   if (!j || j.status === "rolled-back") return ["取り消せる同期がありません"]
   const wasCommitted = j.status === "committed"

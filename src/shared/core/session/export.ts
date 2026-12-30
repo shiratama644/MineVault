@@ -1,4 +1,4 @@
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import { DEFAULT_EXCLUDES } from "@shared/core/session/types"
 import { buildZip, type ZipBuildEntry } from "@shared/infra/adapters/zipExport"
 import { MRPACK_SIDE_DIR } from "@shared/types"
@@ -7,7 +7,7 @@ import { type ProgressCb, type VfsEntry, walkFiles } from "@shared/types/vfs"
 /** ZIP 書き出し（軽量パック・フルバックアップ） */
 /** 通常ZIPエクスポート（軽量パックモード = 除外プリセット適用 / フルバックアップ） */
 export async function exportZip(
-  session: InstanceSession,
+  session: SessionHost,
   mode: "light" | "full",
   onProgress?: ProgressCb,
 ): Promise<Blob> {

@@ -1,5 +1,5 @@
 import { hashBlob } from "@shared/core/modrinth/download"
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import type { MetaRecord } from "@shared/core/session/types"
 import { storage } from "@shared/infra/storage/db"
 import { runTask } from "@shared/infra/workers/pool"
@@ -9,7 +9,7 @@ import type { PackMeta, VfsNode } from "@shared/types"
 
 /** 解析キュー（メタ解析・ハッシュ）へのジョブ投入と解析結果の反映 */
 /** インクリメンタルキャッシュ (instanceId, path, size, lastModified) を参照し、未変更ファイルの再解析をスキップ */
-export function enqueue(session: InstanceSession, node: VfsNode, priority?: number) {
+export function enqueue(session: SessionHost, node: VfsNode, priority?: number) {
   if (session.vfs.isRemote(node.path)) return
   if (node.kind === "directory") {
     if (node.category !== "mods") {
@@ -81,11 +81,11 @@ export function enqueue(session: InstanceSession, node: VfsNode, priority?: numb
   }
 }
 
-export function cacheKey(session: InstanceSession, kind: "m" | "h", n: VfsNode) {
+export function cacheKey(session: SessionHost, kind: "m" | "h", n: VfsNode) {
   return `${session.id}|${kind}|${n.path}|${n.fingerprint.size}|${n.fingerprint.lastModified ?? 0}`
 }
 
-export function applyMeta(session: InstanceSession, path: string, rec: MetaRecord) {
+export function applyMeta(session: SessionHost, path: string, rec: MetaRecord) {
   if (rec.mod) session.state.modMeta[path] = rec.mod
   else delete session.state.modMeta[path]
   if (rec.pack) session.state.packMeta[path] = rec.pack
@@ -95,10 +95,7 @@ export function applyMeta(session: InstanceSession, path: string, rec: MetaRecor
 }
 
 /** Priority Boost: 指定グループ / パスのジョブを先頭へ昇格 */
-export function boost(
-  session: InstanceSession,
-  target: "meta" | "hash" | "all" | { path: string },
-) {
+export function boost(session: SessionHost, target: "meta" | "hash" | "all" | { path: string }) {
   session.queue.boost((j) =>
     typeof target === "string"
       ? target === "all" || j.group === target
@@ -106,7 +103,7 @@ export function boost(
   )
 }
 
-export async function localIcon(session: InstanceSession, path: string): Promise<Blob | null> {
+export async function localIcon(session: SessionHost, path: string): Promise<Blob | null> {
   const n = session.state.nodes[path]
   if (!n) return null
   if (n.kind === "directory") {
@@ -120,7 +117,7 @@ export async function localIcon(session: InstanceSession, path: string): Promise
   return rec?.icon ? new Blob([rec.icon as BlobPart]) : null
 }
 
-export async function loadOverrides(session: InstanceSession) {
+export async function loadOverrides(session: SessionHost) {
   try {
     session.depOverrides = JSON.parse(
       await session.vfs.readText("config/fabric_loader_dependencies.json"),

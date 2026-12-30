@@ -1,4 +1,4 @@
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import { PathGuard } from "@shared/infra/security/path-guard"
 import type { LogEvent } from "@shared/infra/vfs/event-log"
 import type { SnapshotMeta, SnapshotReason } from "@shared/infra/vfs/snapshot-manager"
@@ -20,7 +20,7 @@ function dropKeys<T>(rec: Record<string, T>, p: string) {
 }
 
 // ── コマンド実行と変更追従
-export async function onChange(session: InstanceSession, c: ChangeSet): Promise<void> {
+export async function onChange(session: SessionHost, c: ChangeSet): Promise<void> {
   const st = session.state
   for (const [f, t] of c.moved) {
     for (const rec of [
@@ -76,21 +76,21 @@ export async function onChange(session: InstanceSession, c: ChangeSet): Promise<
 }
 
 export function exec(
-  session: InstanceSession,
+  session: SessionHost,
   cmd: VfsCommand,
   opts?: { allowIrreversible?: boolean; group?: string },
 ): Promise<LogEvent> {
   return session.bus.execute(cmd, opts)
 }
 
-export async function undo(session: InstanceSession): Promise<LogEvent | null> {
+export async function undo(session: SessionHost): Promise<LogEvent | null> {
   const ev = await session.bus.undoLast()
   session.state.events = [...session.log.list()]
   session.touch("events")
   return ev
 }
 
-export async function restoreTo(session: InstanceSession, seq: number): Promise<number> {
+export async function restoreTo(session: SessionHost, seq: number): Promise<number> {
   const n = await session.bus.restoreTo(seq)
   session.state.events = [...session.log.list()]
   session.touch("events")
@@ -98,7 +98,7 @@ export async function restoreTo(session: InstanceSession, seq: number): Promise<
 }
 
 export async function snapshot(
-  session: InstanceSession,
+  session: SessionHost,
   label: string,
   reason: SnapshotReason,
   paths: string[],
@@ -117,7 +117,7 @@ export async function snapshot(
   return snap
 }
 
-export async function restoreSnapshot(session: InstanceSession, snap: SnapshotMeta) {
+export async function restoreSnapshot(session: SessionHost, snap: SnapshotMeta) {
   const r = await session.snapshots.restore(snap, session.bus)
   await session.rescan()
   return r

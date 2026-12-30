@@ -1,11 +1,11 @@
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import { PathGuard } from "@shared/infra/security/path-guard"
 import { type ContentCategory, categoryOfPath, isContentFile, type VfsNode } from "@shared/types"
 import { isNotFound, type VfsEntry } from "@shared/types/vfs"
 
 /** セッションのファイル列挙と FS ノード（VfsNode）の組み立て */
 export function makeNode(
-  session: InstanceSession,
+  session: SessionHost,
   e: VfsEntry,
   category: ContentCategory,
   worldId?: string,
@@ -55,7 +55,7 @@ export function makeNode(
   }
 }
 
-export function refreshNodeMeta(session: InstanceSession, path: string) {
+export function refreshNodeMeta(session: SessionHost, path: string) {
   const n = session.state.nodes[path]
   if (!n) return
   session.state.nodes[path] = {
@@ -71,7 +71,7 @@ export function refreshNodeMeta(session: InstanceSession, path: string) {
 }
 
 export async function scanDir(
-  session: InstanceSession,
+  session: SessionHost,
   dir: string,
   category: ContentCategory,
   worldId?: string,
@@ -100,11 +100,11 @@ export async function scanDir(
   return out
 }
 
-export function markScanned(session: InstanceSession, dir: string) {
+export function markScanned(session: SessionHost, dir: string) {
   session.scanned.add(dir)
 }
 
-export async function rescan(session: InstanceSession): Promise<void> {
+export async function rescan(session: SessionHost): Promise<void> {
   session.state.rootEntries = await session.vfs.list("")
   for (const dir of [...session.scanned]) {
     const c = categoryOfPath(`${dir}/x`)

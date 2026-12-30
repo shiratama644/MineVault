@@ -1,12 +1,12 @@
 import type { InstalledRef } from "@shared/core/modrinth/resolver"
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import { PathGuard } from "@shared/infra/security/path-guard"
 import { runTask } from "@shared/infra/workers/pool"
 import { countMcMismatch, type EngineInput, type EngineMod } from "@shared/lib/deps/engine"
 import { type Diagnostic, type LoaderMatrix, MC_VERSION } from "@shared/types"
 
 /** 依存エンジンへの入力組み立てと診断結果の再計算 */
-export function engineMods(session: InstanceSession): EngineMod[] {
+export function engineMods(session: SessionHost): EngineMod[] {
   return Object.values(session.state.nodes)
     .filter((n) => n.category === "mods" && session.state.modMeta[n.path])
     .map((n) => ({
@@ -17,7 +17,7 @@ export function engineMods(session: InstanceSession): EngineMod[] {
     }))
 }
 
-export function engineInput(session: InstanceSession, mods = session.engineMods()): EngineInput {
+export function engineInput(session: SessionHost, mods = session.engineMods()): EngineInput {
   const r = session.state.record
   return {
     mods,
@@ -28,13 +28,13 @@ export function engineInput(session: InstanceSession, mods = session.engineMods(
   }
 }
 
-export function installedRefs(session: InstanceSession): InstalledRef[] {
+export function installedRefs(session: SessionHost): InstalledRef[] {
   return Object.values(session.state.nodes)
     .filter((n) => n.modrinth)
     .map((n) => ({ path: n.path, enabled: !n.isDisabledMod, binding: n.modrinth! }))
 }
 
-export async function recomputeDiagnostics(session: InstanceSession): Promise<void> {
+export async function recomputeDiagnostics(session: SessionHost): Promise<void> {
   const mods = session.engineMods()
   let diagnostics: Diagnostic[] = []
   try {

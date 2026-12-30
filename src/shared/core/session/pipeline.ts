@@ -1,10 +1,10 @@
 import { detectLoader, fetchLoaderVersions } from "@shared/core/fabric/meta"
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import { CATEGORIES, type InstanceRecord } from "@shared/types"
 
 /** 起動から解析完了までの段階的パイプライン（Stage 1〜3） */
 // ── Stage 1: 即時・軽量なディレクトリ列挙
-export async function start(session: InstanceSession): Promise<void> {
+export async function start(session: SessionHost): Promise<void> {
   void fetchLoaderVersions().then((l) => {
     session.state.loaderVersions = l.versions
     session.state.loaderSource = l.source
@@ -20,7 +20,7 @@ export async function start(session: InstanceSession): Promise<void> {
 }
 
 // ── Stage 2 / 3: バックグラウンド解析
-export async function stage2(session: InstanceSession) {
+export async function stage2(session: SessionHost) {
   try {
     const det = await detectLoader(session.vfs)
     const rec = session.state.record
@@ -39,12 +39,12 @@ export async function stage2(session: InstanceSession) {
 }
 
 /** 解析キューの静止を待って診断・照合を進める（多重起動を抑止） */
-export function settle(session: InstanceSession) {
+export function settle(session: SessionHost) {
   if (session.settleTimer) clearTimeout(session.settleTimer)
   session.settleTimer = setTimeout(() => void session.runSettle(), 250)
 }
 
-export async function runSettle(session: InstanceSession) {
+export async function runSettle(session: SessionHost) {
   if (session.disposed) return
   if (session.settling) {
     session.settleAgain = true

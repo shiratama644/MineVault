@@ -1,14 +1,14 @@
 import { type MrVersion, modrinth, type ProjectLite, toBinding } from "@shared/core/modrinth/api"
 import { downloadVerified, hashBlob } from "@shared/core/modrinth/download"
 import { modrinthDependents, type PlanRoot } from "@shared/core/modrinth/resolver"
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import { PathGuard } from "@shared/infra/security/path-guard"
 import { reverseDependents } from "@shared/lib/deps/engine"
 import type { ContentCategory, InstanceRecord, UnknownState, VfsNode } from "@shared/types"
 
 /** 個別コンテンツの有効化・削除・導入・設定変更 */
 /** 有効 / 無効切替（.jar ⇄ .jar.disabled、フォルダ型データパックは datapacks.disabled/ へ退避） */
-export async function toggle(session: InstanceSession, path: string): Promise<void> {
+export async function toggle(session: SessionHost, path: string): Promise<void> {
   const n = session.state.nodes[path]
   if (!n) return
   if (n.kind === "directory" && n.category === "datapacks") {
@@ -32,7 +32,7 @@ export async function toggle(session: InstanceSession, path: string): Promise<vo
 
 /** 削除（事前に自動スナップショットを作成） */
 export async function removeContent(
-  session: InstanceSession,
+  session: SessionHost,
   paths: string[],
   label: string,
 ): Promise<void> {
@@ -44,7 +44,7 @@ export async function removeContent(
   for (const p of paths) await session.exec({ type: "DELETE_FILE", path: p })
 }
 
-export async function setPinned(session: InstanceSession, path: string, pinned: boolean) {
+export async function setPinned(session: SessionHost, path: string, pinned: boolean) {
   const b = session.meta.bindings[path]
   if (!b) return
   session.meta.bindings[path] = { ...b, pinned }
@@ -55,11 +55,7 @@ export async function setPinned(session: InstanceSession, path: string, pinned: 
   if (!pinned) void session.checkUpdates()
 }
 
-export async function setUnknownState(
-  session: InstanceSession,
-  paths: string[],
-  state: UnknownState,
-) {
+export async function setUnknownState(session: SessionHost, paths: string[], state: UnknownState) {
   for (const p of paths) {
     session.meta.unknown[p] = state
     session.refreshNodeMeta(p)
@@ -68,7 +64,7 @@ export async function setUnknownState(
 }
 
 export async function setLoader(
-  session: InstanceSession,
+  session: SessionHost,
   version: string | null,
   mode: InstanceRecord["loaderMode"],
 ) {
@@ -79,13 +75,13 @@ export async function setLoader(
   await session.recomputeDiagnostics()
 }
 
-export async function setJava(session: InstanceSession, javaVersion: number) {
+export async function setJava(session: SessionHost, javaVersion: number) {
   await session.saveRecord({ javaVersion })
   await session.recomputeDiagnostics()
 }
 
 export function findByProject(
-  session: InstanceSession,
+  session: SessionHost,
   projectId: string,
   category: ContentCategory,
   worldId?: string,
@@ -108,7 +104,7 @@ export function destDir(category: ContentCategory, worldId?: string): string {
 
 /** CDN から取得 → SHA-512/SHA-1 検証 → コマンドバス経由で配置 */
 export async function installVersion(
-  session: InstanceSession,
+  session: SessionHost,
   project: ProjectLite,
   version: MrVersion,
   file: { url: string; filename: string; hashes: { sha1: string; sha512: string } },
@@ -168,7 +164,7 @@ export async function installVersion(
 
 /** ローカルファイル取り込み（ハッシュ照合 → Modrinth 紐付け＋依存チェック） */
 export async function importLocalFiles(
-  session: InstanceSession,
+  session: SessionHost,
   files: File[],
   category: ContentCategory,
   worldId?: string,
@@ -227,7 +223,7 @@ export async function importLocalFiles(
 
 /** 無効化・削除時の逆依存による影響範囲（ローカル解析＋Modrinth メタの両面） */
 export function impactOf(
-  session: InstanceSession,
+  session: SessionHost,
   path: string,
 ): {
   local: { path: string; name: string; via: string }[]

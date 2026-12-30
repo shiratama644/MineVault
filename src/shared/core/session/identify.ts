@@ -5,12 +5,12 @@ import {
   toBinding,
   toUpdateInfo,
 } from "@shared/core/modrinth/api"
-import type { InstanceSession } from "@shared/core/session/InstanceSession"
+import type { SessionHost } from "@shared/core/session/host"
 import { CATEGORIES, CATEGORY_LOADERS, MC_VERSION, type UpdateInfo } from "@shared/types"
 
 /** Modrinth によるハッシュ照合と更新確認 */
 /** ハッシュ → Modrinth バージョンの一括照会。未登録は unknownState: 'pending' として整理対象にする */
-export async function identify(session: InstanceSession, force = false): Promise<void> {
+export async function identify(session: SessionHost, force = false): Promise<void> {
   const targets = Object.values(session.state.nodes).filter(
     (n) =>
       n.kind === "file" &&
@@ -58,7 +58,7 @@ export async function identify(session: InstanceSession, force = false): Promise
 }
 
 /** POST /version_files/update による更新確認（pinned は除外、.jar.disabled も対象） */
-export async function checkUpdates(session: InstanceSession): Promise<number> {
+export async function checkUpdates(session: SessionHost): Promise<number> {
   const nodes = Object.values(session.state.nodes).filter(
     (n) => n.modrinth && !n.modrinth.pinned && n.fingerprint.sha512,
   )
