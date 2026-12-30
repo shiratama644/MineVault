@@ -51,15 +51,9 @@ import {
   type InstanceRecord,
   isContentFile,
   type LoaderMatrix,
-  type LoaderVersion,
-  type ManualDownload,
   MC_VERSION,
-  type ModrinthBinding,
   MRPACK_SIDE_DIR,
-  type MrpackFileMeta,
-  type OverrideScope,
   type PackMeta,
-  type ParsedMod,
   type UnknownState,
   type UpdateInfo,
   type VersionType,
@@ -72,59 +66,16 @@ import {
   type VfsEntry,
   walkFiles,
 } from "@/types/vfs"
+import {
+  type ApplyResult,
+  DEFAULT_EXCLUDES,
+  emptyMeta,
+  type InstanceMetaDoc,
+  type MetaRecord,
+  type SessionState,
+} from "./types"
 
-export interface InstanceMetaDoc {
-  bindings: Record<string, ModrinthBinding>
-  unknown: Record<string, UnknownState>
-  mrpackFiles: Record<string, MrpackFileMeta>
-  scopes: Record<string, OverrideScope>
-}
-export const emptyMeta = (): InstanceMetaDoc => ({
-  bindings: {},
-  unknown: {},
-  mrpackFiles: {},
-  scopes: {},
-})
-
-export interface SessionState {
-  record: InstanceRecord
-  nodes: Record<string, VfsNode>
-  rootEntries: VfsEntry[]
-  modMeta: Record<string, ParsedMod>
-  packMeta: Record<string, PackMeta>
-  updates: Record<string, UpdateInfo>
-  diagnostics: Diagnostic[]
-  matrix: LoaderMatrix | null
-  loaderVersions: LoaderVersion[]
-  loaderSource: "network" | "cache" | "none"
-  pendingCount: number
-  stage: 0 | 1 | 2 | 3
-  identifyState: "idle" | "running" | "done" | "offline"
-  mcMismatch: number
-  events: LogEvent[]
-}
-
-interface MetaRecord {
-  mod?: ParsedMod | null
-  pack?: PackMeta
-  icon?: Uint8Array
-  loaderHint?: "forge" | "neoforge" | "quilt"
-}
-
-export interface ApplyResult {
-  ok: string[]
-  failed: { title: string; error: string }[]
-  manual: ManualDownload[]
-}
-
-export const DEFAULT_EXCLUDES = [
-  "saves",
-  "logs",
-  "crash-reports",
-  "screenshots",
-  ".fabric",
-  "cache",
-]
+export * from "./types"
 
 const under = (k: string, p: string) => k === p || k.startsWith(`${p}/`)
 function rekey<T>(rec: Record<string, T>, from: string, to: string) {
