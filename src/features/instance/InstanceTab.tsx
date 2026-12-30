@@ -185,6 +185,36 @@ function Onboarding() {
   )
 }
 
+const Row = ({
+  sel,
+  title,
+  sub,
+  onClick,
+  trailing,
+}: {
+  sel: boolean
+  title: string
+  sub?: string
+  onClick: () => void
+  trailing?: React.ReactNode
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={cn(
+      "cv-auto flex min-h-14 w-full items-center gap-3 rounded-lg px-3 text-left",
+      sel && "bg-secondary-container text-on-secondary-container",
+    )}
+  >
+    <Icon name={sel ? "check_circle" : "deployed_code"} filled={sel} />
+    <span className="min-w-0 flex-1">
+      <span className="block type-body-lg">{title}</span>
+      {sub && <span className="block type-label opacity-70">{sub}</span>}
+    </span>
+    {trailing}
+  </button>
+)
+
 function LoaderSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const record = useInstance((s) => s.record)
   const versions = useInstance((s) => s.loaderVersions)
@@ -198,35 +228,6 @@ function LoaderSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
     void guard(() => session.setLoader(v, mode), "Fabric Loader 設定を更新しました")
     onClose()
   }
-  const Row = ({
-    sel,
-    title,
-    sub,
-    onClick,
-    trailing,
-  }: {
-    sel: boolean
-    title: string
-    sub?: string
-    onClick: () => void
-    trailing?: React.ReactNode
-  }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "cv-auto flex min-h-14 w-full items-center gap-3 rounded-lg px-3 text-left",
-        sel && "bg-secondary-container text-on-secondary-container",
-      )}
-    >
-      <Icon name={sel ? "check_circle" : "deployed_code"} filled={sel} />
-      <span className="min-w-0 flex-1">
-        <span className="block type-body-lg">{title}</span>
-        {sub && <span className="block type-label opacity-70">{sub}</span>}
-      </span>
-      {trailing}
-    </button>
-  )
   return (
     <BottomSheet open={open} onClose={onClose} title="Fabric Loader バージョン">
       <p className="px-1 pb-2 type-label text-on-surface-variant">

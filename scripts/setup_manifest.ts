@@ -34,13 +34,7 @@ export type Template =
   | "rust-axum"
 export type Language = "typescript" | "javascript" | "python" | "go" | "rust"
 export type Preset =
-  | "minimal"
-  | "recommended"
-  | "full"
-  | "library"
-  | "vite-app"
-  | "next-app"
-  | "monorepo"
+  "minimal" | "recommended" | "full" | "library" | "vite-app" | "next-app" | "monorepo"
 export const presets: Record<
   Preset,
   { template: Template; features: Feature[]; description: string }

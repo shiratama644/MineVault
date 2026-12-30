@@ -16,7 +16,7 @@ paths:
 
 ## 1. 環境・ツールチェーン（§6.1相当）
 
-- 使用言語・ランタイム: Bun 1.4.4+（`packageManager: bun@1.4.4`、初期化時ローカル 1.4.5）/ TypeScript 6。Python / Go / Rust は使わない。
+- 使用言語・ランタイム: Bun 1.4.4+（`packageManager: bun@1.4.4`、初期化時ローカル 1.4.5）/ TypeScript 7。Python / Go / Rust は使わない。
 - 依存管理: Bun（`bun.lock` 固定。`bun install --frozen-lockfile`）
 - 検証コマンド: `bun run check`（正本・8 ゲート）/ `make check` / 個別 `bun run links` `mermaid` `agents` `lang` `index` `test` / 未使用コード `bun run knip`。`AGENTS.md §6.1` と一致させる。
 - E2E・統合テストは未導入。導入が決まったら §6.1 に追記してから使う。

@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { root } from "./walk.ts"
-// Bun のパッチで npm bin の no-op を修正済み。CLI は実体から起動し OS 別 bin shim に依存しない。
+// agents-md-lint 1.1.x は symlink 越しでも実体から起動する。CLI は実体のパスを直接指定し OS 別 bin shim に依存しない。
 export function checkAgents(): number {
   const result = Bun.spawnSync(
     [
@@ -12,6 +12,6 @@ export function checkAgents(): number {
     ],
     { cwd: root, stdout: "inherit", stderr: "inherit" },
   )
-  return result.exitCode
+  return result.exitCode ?? 1
 }
 if (import.meta.main) process.exit(checkAgents())

@@ -12,7 +12,6 @@ MineVault/
 ├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks / setup）
 ├── package.json / bun.lock # Bun の依存・検証・setup の入口
 ├── bunfig.toml            # 依存導入の方針（公開 7 日未満の版を入れない）
-├── patches/               # Bun install で適用する agents-md-lint の修正
 ├── .githooks/             # Bun 検証と commit-msg フック
 ├── biome.json             # JSON / JS / TS / CSS の整形と lint
 ├── tsconfig.json          # 型検査の対象（scripts/ と tests/）
