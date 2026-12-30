@@ -22,6 +22,25 @@
 - actionlint 1.7.12 と zizmor 1.31.1 は CI の `workflow-audit` で正常・負例を実行。zizmor は `--offline --min-severity medium`（通信なしの静的監査）。actionlint の配布バイナリは SHA-256 固定。ダウンロード/検査失敗はジョブ失敗。
 - OSV-Scanner v2.8.0 は `bun.lock` 全体を PR CI・毎週・手動でスキャンします。PR の dependency-review は差分を検査する別の役割。DB 通信不能・スキャン失敗を「脆弱性 0 件」と読まない。定期/手動 workflow はデフォルトブランチに反映された後に実行を確認すること。CI では Go/Cargo を必須として実ビルドのスキップを禁止します。ローカルでは両ツールがなければ 2 テストが skip になるため、CI 成功をローカルの実行済み証拠と混同しないでください。
 
+## Termux + proot-distro 環境での注意
+
+- Termux 本体ではなく proot-distro の Ubuntu（Android arm64、glibc）で開発する場合も、`bun install` のレイアウトは `bunfig.toml` の `linker = "hoisted"` で実ファイル配置に固定しています。isolated 形式（`node_modules/.bun` ストアへの symlink）は、proot のパス変換と組み合わさると Vite 8 がパッケージのエントリ（例: `node_modules/@vitejs/plugin-react/dist/index.js`）を解決できず、`bun run dev` が設定読み込み段階で次のエラーになって失敗します。
+
+  ```text
+  failed to load config from .../vite.config.ts
+  [plugin externalize-deps] Error: Failed to resolve entry for package "@vitejs/plugin-react"
+  ```
+
+- このエラーが出たら、まずエントリファイルの有無を確認します。通常の `bun install` は既存の `node_modules` を信頼して `Checked ... (no changes)` で終わるため、途中で欠落したファイルは修復されません（実測で再現済み）。欠落していたら強制再導入します。他のパッケージマネージャで作った `node_modules` が残っている場合も、先に消してから導入し直します。
+
+  ```shell
+  ls node_modules/@vitejs/plugin-react/dist/index.js
+  bun install --force   # または rm -rf node_modules && bun install
+  bun run dev
+  ```
+
+  キャッシュ側まで壊れている疑いがあるときは `~/.bun/install/cache` を消してから再導入します。
+
 ## コミットメッセージの形式ゲート
 
 `.githooks/commit-msg` は日本語/英語ゲートの後で `conventional-commits-parser` による形式検証を実行し、失敗時は commit を拒否します。見出しは `feat` / `fix` / `docs` / `test` / `refactor` / `perf` / `chore` / `build` / `ci` のいずれか、任意の英数字・`_`・`-` の scope、任意の `!`、`: ` と空でない件名。本文・Git コメント・scissors 以下は形式検証対象外です。
