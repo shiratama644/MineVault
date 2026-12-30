@@ -85,8 +85,8 @@ UI → store.run(cmd) → VfsCommandBus → OverlayVfs ─┬ direct（OPFS）: 
 ## 9. テスト
 
 ```
-npx esbuild test/core.test.ts --bundle --platform=node --format=esm \
-  --alias:@/workers/pool=./test/poolShim.ts --alias:@=./src --outfile=/tmp/core-test.mjs && node /tmp/core-test.mjs
+npx esbuild tests/app/core.test.ts --bundle --platform=node --format=esm \
+  --alias:@/workers/pool=./tests/app/poolShim.ts --alias:@=./src --outfile=/tmp/core-test.mjs && node /tmp/core-test.mjs
 ```
 
 PathGuard・バージョン述語・Zip Slip 隔離・解析パイプライン・コマンドバス / Undo・NBT・ログ解凍・ワールド復元・

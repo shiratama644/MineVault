@@ -12,7 +12,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { installHooks } from "../scripts/install_hooks.ts"
+import { installHooks } from "../../scripts/install_hooks.ts"
 
 const dirs: string[] = []
 afterEach(() => {
@@ -21,7 +21,7 @@ afterEach(() => {
 function fixture() {
   const d = mkdtempSync(join(tmpdir(), "hook-install-"))
   dirs.push(d)
-  const source = join(import.meta.dir, "..")
+  const source = join(import.meta.dir, "..", "..")
   const git = (...args: string[]) => spawnSync("git", args, { cwd: d, encoding: "utf8" })
   expect(git("init", "-q").status).toBe(0)
   mkdirSync(join(d, ".githooks"))

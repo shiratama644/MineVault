@@ -2,7 +2,6 @@
 
 AI Agent が本プロジェクトを変更する時の**開発規約**。最優先は「速く大量に作ること」ではなく**「常に復旧可能で、壊れた状態を長時間維持しないこと」**。
 
-> 📌 **テンプレート**: 新規プロジェクトでは §6 だけ書き換える（手順: `.agent/skills/project-init/SKILL.md`）。他の節は汎用規約。
 > 🔗 **クロスツール**: AGENTS.md は 24+ ツールが読む公開標準（§8.2）。正本は本ファイルと `.agent/` で、ツール別の別名ファイルや symlink は置かない。
 
 ## 1. 基本方針と作業単位
@@ -143,12 +142,11 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 > 初期化の正本: [`docs/planning/INIT_PLAN.md`](docs/planning/INIT_PLAN.md)（2026-12-13 承認）。
 
 ### 6.1 環境・ツールチェーン・検証コマンド（Commands / Setup）
-- **検証の正本**: `bun run check`（8 ゲート: 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口索引・Biome・型・テスト）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index`、未使用コードは独立ゲート `bun run knip`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。
+- **検証の正本**: `bun run check`（9 ゲート: 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口索引・Biome・型・テスト・アプリテスト）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index`、未使用コードは独立ゲート `bun run knip`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。
 - **Git フック**: `bun install` 後に `.githooks` を自動有効化。既存の commit-msg/pre-commit は上書きせず連鎖実行。他の実行可能フックや別の `core.hooksPath` があれば安全のため導入を停止する（詳細は `docs/ops/index.md`）。
-- **セットアップ**: Bun が前提。対話式・非対話式の `bun run setup [引数]`（対話式は計画後に `[y/N]` 承認、`--apply` は不要。非対話式は `--yes --apply` で適用、`--dry-run` は不変更）。OS パッケージは対話式でコマンドごとに承認を要し、文書削除は候補の案内のみ。
-- **ランタイムとバージョン**: Bun 1.4.4+（`package.json` の `packageManager: bun@1.4.4`・CI と一致。初期化時のローカルは 1.4.5）。TypeScript 7.1.2・Biome 2.6.12・Knip 6.57.0・Zod 4.6.7（対話 UI は Clack）。Node.js 26（Active LTS）は npm bin の回帰テスト専用。製品コードと検証スクリプトは Bun / TypeScript のみ（Python / Go / Rust は使わない）。ただし CI は回帰テストが黙って skip されるのを防ぐため、Go / Cargo / Python3 の存在を要求する（`CI_REQUIRE_NATIVE=1`。詳細は `docs/ops/index.md`）。
-- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`。整形に加えて安全な lint 修正も適用する）/ テスト `bun run test`（`bun test`）/ ビルド `bun run build`（型検査と同じ。バンドル工程は無く、製品アプリ導入時に追加する）。文書 4 検査と入口索引は `bun run check` に含む。
-- **補助コマンド**（ゲート外。§3.1 の記録）: Git/PR の読み取り専用レポート `bun run git:report [--json]`（`--branch` / `--repo` / `--pr` で照合）/ コミットメッセージ形式の手動検査 `bun run commit:check <メッセージファイル>` / 生成物の静的検査 `bun run verify:generated --dir <project> --template <id> [--build]`（`--build` は信頼できるプロジェクトのみ。いずれも `bun run check` には含まれない）。
+- **ランタイムとバージョン**: Bun 1.4.4+（`package.json` の `packageManager: bun@1.4.4`・CI と一致。初期化時のローカルは 1.4.5）。TypeScript 7.1.2・Biome 2.6.12・Knip 6.57.0・Zod 4.6.7。Node.js 26（Active LTS）は npm bin の回帰テスト専用。製品コードと検証スクリプトは Bun / TypeScript のみ（Python / Go / Rust は使わない）。ただし CI は回帰テストが黙って skip されるのを防ぐため、Go / Cargo / Python3 の存在を要求する（`CI_REQUIRE_NATIVE=1`。詳細は `docs/ops/index.md`）。
+- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`。整形に加えて安全な lint 修正も適用する）/ テスト `bun run test`（`bun test tests/gates`）・アプリ `bun run test:app`（Vitest）/ ビルド `bun run build`（型検査と同じ。バンドル工程は無く、製品アプリ導入時に追加する）。文書 4 検査と入口索引は `bun run check` に含む。
+- **補助コマンド**（ゲート外。§3.1 の記録）: Git/PR の読み取り専用レポート `bun run git:report [--json]`（`--branch` / `--repo` / `--pr` で照合）/ コミットメッセージ形式の手動検査 `bun run commit:check <メッセージファイル>`（いずれも `bun run check` には含まれない）。
 - **追加検証（未導入）**: E2E・統合テスト等の強化は導入方針・具体方式が未定（[`docs/arch/product.md`](docs/arch/product.md) §3）。導入が決まったら本節にコマンドを追記してから使う。未記録コマンドは実行しない（§3.1）。
 
 ### 6.2 サンドボックス制約（乗り越えず、迂回する）
@@ -163,7 +161,7 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - 小さく実装 → 検証 → 記録（§1.3）を守る。進行中タスクは `docs/task-list.md` で 1 件に絞る。
 
 ### 6.5 Lint・フォーマット特有ルール（Code Style）
-- `biome.json` / `tsconfig.json` の対象はテンプレートのまま（`.agent/skills` と `.agent/workflows` は Biome 対象外、型検査は `scripts/` と `tests/`）。抑制コメントは最小限にし、理由を隣接行へ書く。
+- `biome.json` / `tsconfig.json` の対象はリポジトリ標準のまま（`.agent/skills` と `.agent/workflows` は Biome 対象外、型検査は `scripts/` と `tests/gates/`。アプリは `tsconfig.app.json`）。抑制コメントは最小限にし、理由を隣接行へ書く。
 
 ### 6.6 成果物・表現ルール
 - 文書は日本語（`bun run lang` ゲート）。技術用語は英日併記可。実測値・比較・状態一覧は表で示す（§7.1）。

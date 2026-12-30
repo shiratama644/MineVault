@@ -14,7 +14,7 @@ test("Knip finds an unused source file in an isolated project", () => {
     writeFileSync(join(dir, "index.ts"), 'console.log("ok")\n')
     writeFileSync(join(dir, "unused.ts"), "export const unused = 1\n")
     const r = spawnSync(
-      join(import.meta.dir, "../node_modules/.bin/knip"),
+      join(import.meta.dir, "../../node_modules/.bin/knip"),
       ["--directory", dir, "--reporter", "compact"],
       {
         encoding: "utf8",

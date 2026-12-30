@@ -36,11 +36,9 @@ Thumbs.db
 .agent/agent-memory/
 .claude/projects/
 
-# Bun / setup
+# Bun
 node_modules/
 .bun/
-.setup-backup/
-.setup-pkg-*.tmp
 
 # Generated language runtimes and build outputs
 .venv/

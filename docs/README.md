@@ -15,6 +15,6 @@
 
 ## 利用時の手順
 
-1. [`project-init`](../.agent/skills/project-init/SKILL.md) は初期設定済み（[`INIT_PLAN.md`](./planning/INIT_PLAN.md)）。通常作業は [`task-list.md`](./task-list.md) にタスクを登録し、進行中を 1 件に絞ります。
+1. 通常作業は [`task-list.md`](./task-list.md) にタスクを登録し、進行中を 1 件に絞ります。
 2. 計画が必要なら [`planning/_TEMPLATE.md`](./planning/_TEMPLATE.md) を使います。
 3. 文書を追加・削除・移動したら、この索引を同じ変更で更新します。未確認の検証は PASS とせず、task-list の証拠に理由を残します。

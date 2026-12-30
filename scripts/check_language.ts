@@ -42,7 +42,7 @@ const scripts = [
   "Ogham",
 ] as const
 const otherScripts = scripts.map((name) => ({ name, test: new RegExp(`\\p{Script=${name}}`, "u") }))
-const ignored = /(^|\/)(\.git|node_modules|dist|build|coverage|__pycache__|\.setup-backup)(\/|$)/
+const ignored = /(^|\/)(\.git|node_modules|dist|build|coverage|__pycache__)(\/|$)/
 const permitted = (cp: number): boolean =>
   [
     [0x1f000, 0x1faff],

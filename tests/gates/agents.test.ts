@@ -11,8 +11,8 @@ test(`agents-md-lint ${process.platform === "win32" ? "CLI" : "npm bin"} handles
   const bin = join(
     import.meta.dir,
     process.platform === "win32"
-      ? "../node_modules/agents-md-lint/dist/cli.js"
-      : "../node_modules/.bin/agents-md-lint",
+      ? "../../node_modules/agents-md-lint/dist/cli.js"
+      : "../../node_modules/.bin/agents-md-lint",
   )
   const file = join(dir, "AGENTS.md")
   const lint = () => spawnSync("node", [bin, "--root", dir, file], { cwd: dir, encoding: "utf8" })

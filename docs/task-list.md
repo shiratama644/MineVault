@@ -1,7 +1,7 @@
 # タスクリスト（MineVault）
 
 > 本ファイルは進捗の唯一の正本です。チャットや AI の完了報告と矛盾したら本ファイルを確認します。
-> 初期設定は [`project-init`](../.agent/skills/project-init/SKILL.md) に従い、承認済み計画 [`INIT_PLAN.md`](./planning/INIT_PLAN.md) のタスクを登録しました。
+> 初期設定（`project-init` スキルは削除済み）は承認済み計画 [`INIT_PLAN.md`](./planning/INIT_PLAN.md) のタスクを登録しました。
 
 ## 運用ルール
 

@@ -1,5 +1,5 @@
 /* コア層の結合テスト。Vitest で実行する（`bun run test:app`）。
-   Worker 依存は `test/poolShim.ts` に差し替える（vite.config.ts の alias）。 */
+   Worker 依存は `tests/app/poolShim.ts` に差し替える（vite.config.ts の alias）。 */
 
 import { strToU8, zipSync } from "fflate"
 import { afterAll, describe, expect, it } from "vitest"

@@ -8,16 +8,7 @@ export function* files(base = root): Generator<string> {
       a.name.localeCompare(b.name),
     )) {
       if (
-        [
-          ".git",
-          ".tmp",
-          "node_modules",
-          ".setup-backup",
-          ".cache",
-          "dist",
-          "build",
-          "coverage",
-        ].includes(entry.name)
+        [".git", ".tmp", "node_modules", ".cache", "dist", "build", "coverage"].includes(entry.name)
       )
         continue
       const path = join(dir, entry.name)

@@ -2,8 +2,8 @@
   "$schema": "https://unpkg.com/knip@6.43.0/schema.json",
   "entry": [
     "scripts/*.ts",
-    "tests/*.test.ts",
-    "test/**/*.ts",
+    "tests/gates/*.test.ts",
+    "tests/app/**/*.ts",
     "scripts/gen-icons.mjs",
     ".agent/workflows/*.js"
   ],
@@ -21,9 +21,5 @@
     "agents-md-lint",
     // src/design/iconPaths.ts を生成するためのデータ源（実行時には import しない）。
     "@material-symbols/svg-400"
-  ],
-  "ignoreBinaries": [
-    // tests/setup.test.ts optionally probes util-linux script(1), not an npm binary.
-    "script"
   ]
 }

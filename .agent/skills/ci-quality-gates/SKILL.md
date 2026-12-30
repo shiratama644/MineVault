@@ -58,6 +58,5 @@ description: Bun の検証を手元・Git フック・CI の同じ入口に揃�
 ## 関連
 
 - [`bug-audit-loop`](../bug-audit-loop/SKILL.md): 負例から開始する有界監査。
-- [`project-init`](../project-init/SKILL.md): 対話式 CLI または Agent の計画承認。
 - [`verification-before-completion`](../verification-before-completion/SKILL.md): 完了前の検証。
 - [`sandbox-constraints`](../sandbox-constraints/SKILL.md): 実行不能な検証の扱い。

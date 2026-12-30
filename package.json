@@ -5,8 +5,6 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "setup": "bun scripts/setup.ts",
-    "verify:generated": "bun scripts/verify_generated.ts",
     "check": "bun scripts/check.ts",
     "check:install": "bun scripts/check_install.ts",
     "links": "bun scripts/check_doc_links.ts",
@@ -15,7 +13,7 @@
     "agents": "bun scripts/check_agents.ts",
     "index": "bun scripts/check_index.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.app.json",
-    "test": "bun test tests/",
+    "test": "bun test tests/gates",
     "dev": "vite",
     "build:app": "vite build",
     "preview": "vite preview",
@@ -31,7 +29,6 @@
     "test:app:watch": "vitest"
   },
   "dependencies": {
-    "@clack/prompts": "1.9.0",
     "@codemirror/lang-json": "6.0.2",
     "@codemirror/language": "6.13.1",
     "@codemirror/legacy-modes": "6.5.5",
@@ -76,7 +73,6 @@
     "@vitejs/plugin-react": "6.4.0",
     "agents-md-lint": "1.1.1",
     "conventional-commits-parser": "7.1.6",
-    "fast-check": "5.0.1",
     "knip": "6.57.0",
     "simple-git": "4.3.0",
     "tailwindcss": "4.3.5",

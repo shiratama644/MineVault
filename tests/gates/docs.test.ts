@@ -2,9 +2,15 @@ import { expect, test } from "bun:test"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { branchRefs } from "../scripts/check_doc_links.ts"
-import { docsReachabilityIssues } from "../scripts/check_index.ts"
-import { hasJapaneseProse } from "../scripts/check_language.ts"
+import { branchRefs, brokenLinks } from "../../scripts/check_doc_links.ts"
+import { docsReachabilityIssues } from "../../scripts/check_index.ts"
+import {
+  classify,
+  findIssues,
+  hasJapaneseProse,
+  stripCommit,
+} from "../../scripts/check_language.ts"
+import { blocks, checkBlock, checkMermaid } from "../../scripts/check_mermaid.ts"
 
 function fixture(files: Record<string, string>): string {
   const base = mkdtempSync(join(tmpdir(), "check-docs-"))
@@ -66,4 +72,39 @@ test("URL の中の似た文字列はブランチ名として扱わない", () =
 test("日本語の文があるかを判定する", () => {
   expect(hasJapaneseProse("# 見出し\n本文です。English is allowed.")).toBe(true)
   expect(hasJapaneseProse("# Heading\nEnglish only.")).toBe(false)
+})
+
+test("language gate detects disallowed character; scissors and warnings work", () => {
+  expect(classify(String.fromCodePoint(0x52a8))?.level).toBe("error")
+  expect(classify(String.fromCodePoint(0x20b9f))?.level).toBe("warn")
+  expect(classify("﨑")).toBeNull()
+  expect(findIssues(stripCommit(`fix: OK\n# ${String.fromCodePoint(0x52a8)}\n`))).toHaveLength(0)
+})
+
+test("doc links and Mermaid negative fixtures", () => {
+  const d = mkdtempSync(join(tmpdir(), "check-docs-")),
+    p = join(d, "doc.md")
+  writeFileSync(p, "[broken](missing.md)\n")
+  expect(brokenLinks(p)).toHaveLength(1)
+  expect(checkBlock(["flowchart TD", "flowchart TD"])).toHaveLength(1)
+  expect(blocks("```mermaid\nflowchart TD\n```\n")).toHaveLength(1)
+})
+
+test("link checker handles encoded paths, query strings and root-relative links", () => {
+  const d = mkdtempSync(join(tmpdir(), "check-docs-"))
+  mkdirSync(join(d, "docs"))
+  writeFileSync(join(d, "file name.md"), "# file\n")
+  writeFileSync(
+    join(d, "docs/page.md"),
+    "[one](../file%20name.md) [two](../file%20name.md?raw=1#file) [three](/file%20name.md)\n",
+  )
+  expect(brokenLinks(join(d, "docs/page.md"), d)).toEqual([])
+  writeFileSync(join(d, "docs/page.md"), "[bad](missing%20name.md)\n")
+  expect(brokenLinks(join(d, "docs/page.md"), d)).toHaveLength(1)
+})
+
+test("Mermaid checker reports an unclosed fenced diagram", () => {
+  const d = mkdtempSync(join(tmpdir(), "check-docs-"))
+  writeFileSync(join(d, "broken.md"), "```mermaid\nflowchart TD\n  A --> B\n")
+  expect(checkMermaid(d)).toBe(1)
 })

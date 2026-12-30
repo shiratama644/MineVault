@@ -33,7 +33,6 @@ description: Use when starting work that might match an existing skill. Read the
 
 - 「X を作って」→ `brainstorming`（質問は `ask_user`）
 - 「直して」→ `systematic-debugging`
-- 「初期設定して」→ `project-init`
 
 ## 使わないもの
 

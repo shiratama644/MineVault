@@ -23,7 +23,7 @@ description: MineVault の全体像（目的・構成・ドキュメント・進
 | `.agent/` | Agent 設定（rules / skills / hooks など。正本は `AGENTS.md` と `.agent/`） |
 | `docs/` | ドキュメント一式。`task-list.md`（進捗の正本）・`arch/`（product / architecture）・`planning/`（計画・初期化記録）・`research/`・`audit/`・`ops/` |
 | `README.md` | プロジェクトの概要 |
-| `scripts/` `tests/` | Bun の検証 CLI と回帰テスト（テンプレート由来） |
+| `scripts/` `tests/` | Bun の検証 CLI と回帰テスト |
 | `package.json` / `bun.lock` | Bun の依存とコマンド |
 
 依存と検証には Bun を使う（`bun install --frozen-lockfile` → `bun run check`）。
@@ -55,9 +55,8 @@ docs/
 
 ## 関連
 
-- 初期設定スキル: [`project-init`](../project-init/SKILL.md)
 - 開発規約: `AGENTS.md`（§6 は MineVault 固有）
-- ルール: `.agent/rules/`（トピック別。プロジェクト固有は [`project-template.md`](../../rules/project-template.md)）
+- ルール: `.agent/rules/`（トピック別）
 - スキル: `.agent/skills/`（ノウハウ・手順。入口 [`index.md`](../index.md)）
 - フック: `.agent/hooks/`（トリガー別の定型手順）
 - 記録: `docs/task-list.md`（進捗・証拠）と `docs/adr/`（判断）
