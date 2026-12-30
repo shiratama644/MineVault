@@ -5,18 +5,18 @@ import type { InstanceSession } from "./InstanceSession"
 
 /** セッションのファイル列挙と FS ノード（VfsNode）の組み立て */
 export function makeNode(
-  s: InstanceSession,
+  session: InstanceSession,
   e: VfsEntry,
   category: ContentCategory,
   worldId?: string,
 ): VfsNode {
-  const prev = s.state.nodes[e.path]
+  const prev = session.state.nodes[e.path]
   const same =
     prev && prev.fingerprint.size === e.size && prev.fingerprint.lastModified === e.lastModified
-  const ref = s.vfs.remoteRef(e.path)
-  const known = s.knownHashes.get(e.path)
-  const dirty = s.vfs.dirtyStateOf(e.path)
-  const rec = s.state.record
+  const ref = session.vfs.remoteRef(e.path)
+  const known = session.knownHashes.get(e.path)
+  const dirty = session.vfs.dirtyStateOf(e.path)
+  const rec = session.state.record
   const inDisabledDir = /\/datapacks\.disabled\//.test(e.path)
   return {
     id: e.path,
@@ -25,11 +25,11 @@ export function makeNode(
     kind: e.kind,
     childrenLoaded: false,
     dirtyState: dirty,
-    originalPath: s.vfs.originalPathOf(e.path),
+    originalPath: session.vfs.originalPathOf(e.path),
     isDisabledMod: e.name.endsWith(".disabled") || inDisabledDir,
     sourceType: ref
       ? "remote"
-      : dirty !== "clean" && s.vfs.staged
+      : dirty !== "clean" && session.vfs.staged
         ? "opfs"
         : rec.backend === "fsa"
           ? "fsa"
@@ -46,70 +46,70 @@ export function makeNode(
       sha1: ref?.sha1 ?? known?.sha1 ?? (same ? prev.fingerprint.sha1 : undefined),
       sha512: ref?.sha512 ?? known?.sha512 ?? (same ? prev.fingerprint.sha512 : undefined),
     },
-    modrinth: s.meta.bindings[e.path],
-    mrpackMeta: s.meta.mrpackFiles[e.path],
-    unknownState: s.meta.unknown[e.path],
-    overrideScope: s.meta.scopes[e.path],
+    modrinth: session.meta.bindings[e.path],
+    mrpackMeta: session.meta.mrpackFiles[e.path],
+    unknownState: session.meta.unknown[e.path],
+    overrideScope: session.meta.scopes[e.path],
     category,
     worldId,
   }
 }
 
-export function refreshNodeMeta(s: InstanceSession, path: string) {
-  const n = s.state.nodes[path]
+export function refreshNodeMeta(session: InstanceSession, path: string) {
+  const n = session.state.nodes[path]
   if (!n) return
-  s.state.nodes[path] = {
+  session.state.nodes[path] = {
     ...n,
-    modrinth: s.meta.bindings[path],
-    mrpackMeta: s.meta.mrpackFiles[path],
-    unknownState: s.meta.unknown[path],
-    overrideScope: s.meta.scopes[path],
-    dirtyState: s.vfs.dirtyStateOf(path),
-    originalPath: s.vfs.originalPathOf(path),
+    modrinth: session.meta.bindings[path],
+    mrpackMeta: session.meta.mrpackFiles[path],
+    unknownState: session.meta.unknown[path],
+    overrideScope: session.meta.scopes[path],
+    dirtyState: session.vfs.dirtyStateOf(path),
+    originalPath: session.vfs.originalPathOf(path),
   }
-  s.touch("nodes")
+  session.touch("nodes")
 }
 
 export async function scanDir(
-  s: InstanceSession,
+  session: InstanceSession,
   dir: string,
   category: ContentCategory,
   worldId?: string,
 ): Promise<VfsNode[]> {
   let entries: VfsEntry[] = []
   try {
-    entries = await s.vfs.list(dir)
+    entries = await session.vfs.list(dir)
   } catch (e) {
     if (!isNotFound(e)) throw e
   }
-  s.scanned.add(dir)
+  session.scanned.add(dir)
   const keep = new Set<string>()
   const out: VfsNode[] = []
   for (const e of entries) {
     if (!isContentFile(category, e.name, e.kind)) continue
     keep.add(e.path)
-    const node = s.makeNode(e, category, worldId)
-    s.state.nodes[e.path] = node
+    const node = session.makeNode(e, category, worldId)
+    session.state.nodes[e.path] = node
     out.push(node)
-    if (!e.remote && e.kind === "file" && s.vfs.dirtyStateOf(e.path) === "clean")
-      s.baseline.set(e.path, { size: e.size, lastModified: e.lastModified })
+    if (!e.remote && e.kind === "file" && session.vfs.dirtyStateOf(e.path) === "clean")
+      session.baseline.set(e.path, { size: e.size, lastModified: e.lastModified })
   }
-  for (const p of Object.keys(s.state.nodes))
-    if (PathGuard.dirname(p) === dir && !keep.has(p)) delete s.state.nodes[p]
-  s.touch("nodes")
+  for (const p of Object.keys(session.state.nodes))
+    if (PathGuard.dirname(p) === dir && !keep.has(p)) delete session.state.nodes[p]
+  session.touch("nodes")
   return out
 }
 
-export function markScanned(s: InstanceSession, dir: string) {
-  s.scanned.add(dir)
+export function markScanned(session: InstanceSession, dir: string) {
+  session.scanned.add(dir)
 }
 
-export async function rescan(s: InstanceSession): Promise<void> {
-  s.state.rootEntries = await s.vfs.list("")
-  for (const dir of [...s.scanned]) {
+export async function rescan(session: InstanceSession): Promise<void> {
+  session.state.rootEntries = await session.vfs.list("")
+  for (const dir of [...session.scanned]) {
     const c = categoryOfPath(`${dir}/x`)
-    if (c) for (const n of await s.scanDir(dir, c.category, c.worldId)) s.enqueue(n)
+    if (c) for (const n of await session.scanDir(dir, c.category, c.worldId)) session.enqueue(n)
   }
-  s.touch("rootEntries")
-  s.settle()
+  session.touch("rootEntries")
+  session.settle()
 }

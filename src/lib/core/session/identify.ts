@@ -10,20 +10,20 @@ import type { InstanceSession } from "./InstanceSession"
 
 /** Modrinth によるハッシュ照合と更新確認 */
 /** ハッシュ → Modrinth バージョンの一括照会。未登録は unknownState: 'pending' として整理対象にする */
-export async function identify(s: InstanceSession, force = false): Promise<void> {
-  const targets = Object.values(s.state.nodes).filter(
+export async function identify(session: InstanceSession, force = false): Promise<void> {
+  const targets = Object.values(session.state.nodes).filter(
     (n) =>
       n.kind === "file" &&
       n.fingerprint.sha512 &&
       (force || (!n.modrinth && n.unknownState === undefined)),
   )
   if (!targets.length) {
-    if (s.state.identifyState === "idle") s.state.identifyState = "done"
-    s.touch("identifyState")
+    if (session.state.identifyState === "idle") session.state.identifyState = "done"
+    session.touch("identifyState")
     return
   }
-  s.state.identifyState = "running"
-  s.touch("identifyState")
+  session.state.identifyState = "running"
+  session.touch("identifyState")
   try {
     const hits = await modrinth.versionFiles(
       targets.map((n) => n.fingerprint.sha512!),
@@ -36,30 +36,30 @@ export async function identify(s: InstanceSession, force = false): Promise<void>
       const v = hits[n.fingerprint.sha512!]
       const p = v && projects[v.project_id]
       if (v && p) {
-        s.meta.bindings[n.path] = toBinding(
+        session.meta.bindings[n.path] = toBinding(
           p,
           v,
           n.category!,
-          s.meta.bindings[n.path]?.pinned ?? false,
+          session.meta.bindings[n.path]?.pinned ?? false,
         )
-        delete s.meta.unknown[n.path]
+        delete session.meta.unknown[n.path]
       } else if (!v) {
-        delete s.meta.bindings[n.path]
-        s.meta.unknown[n.path] ??= "pending"
+        delete session.meta.bindings[n.path]
+        session.meta.unknown[n.path] ??= "pending"
       }
-      s.refreshNodeMeta(n.path)
+      session.refreshNodeMeta(n.path)
     }
-    await s.saveMeta()
-    s.state.identifyState = "done"
+    await session.saveMeta()
+    session.state.identifyState = "done"
   } catch {
-    s.state.identifyState = "offline"
+    session.state.identifyState = "offline"
   }
-  s.touch("identifyState")
+  session.touch("identifyState")
 }
 
 /** POST /version_files/update による更新確認（pinned は除外、.jar.disabled も対象） */
-export async function checkUpdates(s: InstanceSession): Promise<number> {
-  const nodes = Object.values(s.state.nodes).filter(
+export async function checkUpdates(session: InstanceSession): Promise<number> {
+  const nodes = Object.values(session.state.nodes).filter(
     (n) => n.modrinth && !n.modrinth.pinned && n.fingerprint.sha512,
   )
   const updates: Record<string, UpdateInfo> = {}
@@ -77,13 +77,13 @@ export async function checkUpdates(s: InstanceSession): Promise<number> {
         let v: MrVersion | undefined = res[n.fingerprint.sha512!]
         const cur = n.modrinth!
         if (!v || v.id === cur.versionId) continue
-        if (!s.allowedTypes.includes(v.version_type)) {
+        if (!session.allowedTypes.includes(v.version_type)) {
           try {
             v = bestVersion(
               (await modrinth.getProjectVersions(cur.projectId, cat)).filter((x) =>
-                s.allowedTypes.includes(x.version_type),
+                session.allowedTypes.includes(x.version_type),
               ),
-              s.allowedTypes,
+              session.allowedTypes,
             )
           } catch {
             v = undefined
@@ -100,10 +100,10 @@ export async function checkUpdates(s: InstanceSession): Promise<number> {
         if (info) updates[n.path] = info
       }
     }
-    s.state.updates = updates
-    s.touch("updates")
+    session.state.updates = updates
+    session.touch("updates")
   } catch {
     /* オフライン時は前回結果を維持 */
   }
-  return Object.keys(s.state.updates).length
+  return Object.keys(session.state.updates).length
 }

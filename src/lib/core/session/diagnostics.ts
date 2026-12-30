@@ -6,51 +6,51 @@ import { type Diagnostic, type LoaderMatrix, MC_VERSION } from "@/types"
 import type { InstanceSession } from "./InstanceSession"
 
 /** 依存エンジンへの入力組み立てと診断結果の再計算 */
-export function engineMods(s: InstanceSession): EngineMod[] {
-  return Object.values(s.state.nodes)
-    .filter((n) => n.category === "mods" && s.state.modMeta[n.path])
+export function engineMods(session: InstanceSession): EngineMod[] {
+  return Object.values(session.state.nodes)
+    .filter((n) => n.category === "mods" && session.state.modMeta[n.path])
     .map((n) => ({
       path: n.path,
       fileName: n.name,
       enabled: !n.isDisabledMod,
-      mod: s.state.modMeta[n.path],
+      mod: session.state.modMeta[n.path],
     }))
 }
 
-export function engineInput(s: InstanceSession, mods = s.engineMods()): EngineInput {
-  const r = s.state.record
+export function engineInput(session: InstanceSession, mods = session.engineMods()): EngineInput {
+  const r = session.state.record
   return {
     mods,
     loaderVersion: r.loaderVersion,
     javaVersion: r.javaVersion,
     mcVersion: MC_VERSION,
-    overrides: s.depOverrides,
+    overrides: session.depOverrides,
   }
 }
 
-export function installedRefs(s: InstanceSession): InstalledRef[] {
-  return Object.values(s.state.nodes)
+export function installedRefs(session: InstanceSession): InstalledRef[] {
+  return Object.values(session.state.nodes)
     .filter((n) => n.modrinth)
     .map((n) => ({ path: n.path, enabled: !n.isDisabledMod, binding: n.modrinth! }))
 }
 
-export async function recomputeDiagnostics(s: InstanceSession): Promise<void> {
-  const mods = s.engineMods()
+export async function recomputeDiagnostics(session: InstanceSession): Promise<void> {
+  const mods = session.engineMods()
   let diagnostics: Diagnostic[] = []
   try {
     const res = await runTask<{ diagnostics: Diagnostic[]; matrix: LoaderMatrix }>(
       "analysis",
       "deps:diagnose",
-      { input: s.engineInput(mods), loaders: s.state.loaderVersions },
+      { input: session.engineInput(mods), loaders: session.state.loaderVersions },
       { urgent: true },
     )
     diagnostics = res.diagnostics
-    s.state.matrix = res.matrix
+    session.state.matrix = res.matrix
   } catch {
     /* noop */
   }
   // Modrinth メタデータ側の常時診断（重複 projectId / 欠落 required / 有効な incompatible ペア）
-  const refs = s.installedRefs().filter((r) => r.enabled && r.binding.category === "mods")
+  const refs = session.installedRefs().filter((r) => r.enabled && r.binding.category === "mods")
   const byProject = new Map<string, InstalledRef[]>()
   for (const r of refs)
     byProject.set(r.binding.projectId, [...(byProject.get(r.binding.projectId) ?? []), r])
@@ -84,9 +84,9 @@ export async function recomputeDiagnostics(s: InstanceSession): Promise<void> {
       }
       if (
         dep.dependency_type === "required" &&
-        !s.installedRefs().some((x) => x.binding.projectId === dep.project_id) &&
+        !session.installedRefs().some((x) => x.binding.projectId === dep.project_id) &&
         !localMissing &&
-        s.state.identifyState === "done"
+        session.state.identifyState === "done"
       ) {
         diagnostics.push({
           id: `mr-missing|${r.binding.projectId}|${dep.project_id}`,
@@ -100,8 +100,8 @@ export async function recomputeDiagnostics(s: InstanceSession): Promise<void> {
       }
     }
   }
-  for (const [path, hint] of Object.entries(s.loaderHints)) {
-    const n = s.state.nodes[path]
+  for (const [path, hint] of Object.entries(session.loaderHints)) {
+    const n = session.state.nodes[path]
     if (n && !n.isDisabledMod)
       diagnostics.push({
         id: `nonfabric|${path}`,
@@ -112,7 +112,7 @@ export async function recomputeDiagnostics(s: InstanceSession): Promise<void> {
         message: `「${n.name}」は ${hint} 向けMODです。本アプリ・本インスタンスは Fabric 専用のため非対応です`,
       })
   }
-  s.state.diagnostics = diagnostics
-  s.state.mcMismatch = countMcMismatch(mods, MC_VERSION)
-  s.touch("diagnostics", "matrix", "mcMismatch")
+  session.state.diagnostics = diagnostics
+  session.state.mcMismatch = countMcMismatch(mods, MC_VERSION)
+  session.touch("diagnostics", "matrix", "mcMismatch")
 }
