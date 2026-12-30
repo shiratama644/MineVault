@@ -8,14 +8,7 @@ import {
   reverseDependents,
 } from "@/lib/core/deps/engine"
 import { errMsg } from "@/lib/core/format"
-import {
-  bestVersion,
-  type MrVersion,
-  modrinth,
-  type ProjectLite,
-  toBinding,
-  toUpdateInfo,
-} from "@/lib/core/modrinth/api"
+import { type MrVersion, modrinth, type ProjectLite, toBinding } from "@/lib/core/modrinth/api"
 import { downloadVerified, hashBlob, ManualDownloadError } from "@/lib/core/modrinth/download"
 import {
   type DryRunReport,
@@ -41,24 +34,21 @@ import { emptyOverlayState, type OverlayState, OverlayVfs } from "@/lib/vfs/vfs-
 import { POOL_SIZE, runTask } from "@/lib/workers/pool"
 import type { JarResult } from "@/lib/workers/tasks/analysis"
 import {
-  CATEGORIES,
-  CATEGORY_LOADERS,
   type ContentCategory,
   categoryOfPath,
   type Diagnostic,
   type InstanceRecord,
   isContentFile,
   type LoaderMatrix,
-  MC_VERSION,
   MRPACK_SIDE_DIR,
   type UnknownState,
-  type UpdateInfo,
   type VersionType,
   type VfsNode,
 } from "@/types"
 import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
 import { applyMeta, boost, cacheKey, enqueue, loadOverrides, localIcon } from "./analysis"
 import { engineInput, engineMods, installedRefs, recomputeDiagnostics } from "./diagnostics"
+import { checkUpdates, identify } from "./identify"
 import { runSettle, settle, stage2, start } from "./pipeline"
 import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
 import {
@@ -289,103 +279,12 @@ export class InstanceSession {
     return recomputeDiagnostics(this)
   }
 
-  /** ハッシュ → Modrinth バージョンの一括照会。未登録は unknownState: 'pending' として整理対象にする */
   async identify(force = false): Promise<void> {
-    const targets = Object.values(this.state.nodes).filter(
-      (n) =>
-        n.kind === "file" &&
-        n.fingerprint.sha512 &&
-        (force || (!n.modrinth && n.unknownState === undefined)),
-    )
-    if (!targets.length) {
-      if (this.state.identifyState === "idle") this.state.identifyState = "done"
-      this.touch("identifyState")
-      return
-    }
-    this.state.identifyState = "running"
-    this.touch("identifyState")
-    try {
-      const hits = await modrinth.versionFiles(
-        targets.map((n) => n.fingerprint.sha512!),
-        "sha512",
-      )
-      const projects = await modrinth.getProjects([
-        ...new Set(Object.values(hits).map((v) => v.project_id)),
-      ])
-      for (const n of targets) {
-        const v = hits[n.fingerprint.sha512!]
-        const p = v && projects[v.project_id]
-        if (v && p) {
-          this.meta.bindings[n.path] = toBinding(
-            p,
-            v,
-            n.category!,
-            this.meta.bindings[n.path]?.pinned ?? false,
-          )
-          delete this.meta.unknown[n.path]
-        } else if (!v) {
-          delete this.meta.bindings[n.path]
-          this.meta.unknown[n.path] ??= "pending"
-        }
-        this.refreshNodeMeta(n.path)
-      }
-      await this.saveMeta()
-      this.state.identifyState = "done"
-    } catch {
-      this.state.identifyState = "offline"
-    }
-    this.touch("identifyState")
+    return identify(this, force)
   }
 
-  /** POST /version_files/update による更新確認（pinned は除外、.jar.disabled も対象） */
   async checkUpdates(): Promise<number> {
-    const nodes = Object.values(this.state.nodes).filter(
-      (n) => n.modrinth && !n.modrinth.pinned && n.fingerprint.sha512,
-    )
-    const updates: Record<string, UpdateInfo> = {}
-    try {
-      for (const cat of CATEGORIES) {
-        const list = nodes.filter((n) => n.category === cat)
-        if (!list.length) continue
-        const res = await modrinth.versionFilesUpdate(
-          list.map((n) => n.fingerprint.sha512!),
-          "sha512",
-          CATEGORY_LOADERS[cat],
-          [MC_VERSION],
-        )
-        for (const n of list) {
-          let v: MrVersion | undefined = res[n.fingerprint.sha512!]
-          const cur = n.modrinth!
-          if (!v || v.id === cur.versionId) continue
-          if (!this.allowedTypes.includes(v.version_type)) {
-            try {
-              v = bestVersion(
-                (await modrinth.getProjectVersions(cur.projectId, cat)).filter((x) =>
-                  this.allowedTypes.includes(x.version_type),
-                ),
-                this.allowedTypes,
-              )
-            } catch {
-              v = undefined
-            }
-            if (!v || v.id === cur.versionId) continue
-          }
-          if (
-            cur.gameVersions.includes(MC_VERSION) &&
-            cur.datePublished &&
-            v.date_published <= cur.datePublished
-          )
-            continue
-          const info = toUpdateInfo(v)
-          if (info) updates[n.path] = info
-        }
-      }
-      this.state.updates = updates
-      this.touch("updates")
-    } catch {
-      /* オフライン時は前回結果を維持 */
-    }
-    return Object.keys(this.state.updates).length
+    return checkUpdates(this)
   }
 
   // ── コマンド実行と変更追従
