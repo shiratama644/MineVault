@@ -68,7 +68,7 @@
 
 - この表は**固定リストではない**。開発中に必要になったライブラリは追加してよい。追加時はこの表・§10.5 のライセンス確認・§6.5 の依存方針を同じ変更で更新する。
 
-**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.2）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`bun run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。**未導入は Playwright・fast-check のアプリ側適用・`vite-plugin-pwa`・`trustedDependencies`** です。PWA は手書きの `public/sw.js` のままで、`vite-plugin-pwa` への移行は T-012（`docs/task-list.md`）で行います。`bunfig.toml` の `minimumReleaseAge` は導入済みです。
+**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.2）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`bun run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。**未導入は Playwright・fast-check のアプリ側適用・`vite-plugin-pwa`・`trustedDependencies`** です。PWA は `vite-plugin-pwa`（2.0.0）に移行済みです（T-012）。Service Worker はビルド時に生成し、同一オリジンのビルド成果物だけをプリキャッシュします。外部フォントの自前配信（T-014）と更新案内ダイアログ（T-015）は未着手です。`bunfig.toml` の `minimumReleaseAge` は導入済みです。
 
 - ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 

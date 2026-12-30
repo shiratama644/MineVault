@@ -2,13 +2,37 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
+import { VitePWA } from "vite-plugin-pwa"
 import { viteSingleFile } from "vite-plugin-singlefile"
 import { defineConfig } from "vitest/config"
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    viteSingleFile(),
+    VitePWA({
+      // 登録は src/main.tsx の virtual:pwa-register で行う（injectRegister は使わない）。
+      injectRegister: false,
+      // マニフェストは public/manifest.webmanifest をそのまま使い、index.html から参照する。
+      manifest: false,
+      // 新版は待たずに有効化し、次回の読み込みから反映する（更新案内ダイアログは T-015）。
+      registerType: "autoUpdate",
+      workbox: {
+        // 同一オリジンのビルド成果物だけをプリキャッシュする（仕様 §5.2・§12.6）。
+        globPatterns: ["**/*.{html,webmanifest,png}"],
+        // アプリ本体は単一 HTML（約 2.8 MB、フォントを内包）。既定の 2 MB を超えるとオフライン起動できないため上限を明示する。
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        navigateFallback: "index.html",
+        // 実行時キャッシュは設けない。Modrinth API・CDN・外部フォントは SW を素通りさせる。
+        runtimeCaching: [],
+        skipWaiting: true,
+        clientsClaim: true,
+      },
+    }),
+  ],
   server: {
     // サンドボックスのプレビュー（https://<port>-<id>.e2b.app）から開けるよう、
     // すべてのインターフェースで待ち受け、ホスト名の検査を通す。

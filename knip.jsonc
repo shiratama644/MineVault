@@ -5,7 +5,6 @@
     "tests/*.test.ts",
     "test/**/*.ts",
     "scripts/gen-icons.mjs",
-    "public/sw.js",
     ".agent/workflows/*.js"
   ],
   "ignore": [
