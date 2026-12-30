@@ -5,21 +5,19 @@ import { checkIndex } from "./check_index.ts"
 import { checkLanguage } from "./check_language.ts"
 import { checkMermaid } from "./check_mermaid.ts"
 
-/** pnpm 経由で外部コマンドを実行する（Windows の .cmd も解決する）。 */
-const pnpm = (args: string[]): number =>
-  spawnSync(process.platform === "win32" ? "pnpm.cmd" : "pnpm", args, { stdio: "inherit" })
-    .status ?? 1
-
 const commands: Array<[string, () => number]> = [
   ["内部リンク", checkLinks],
   ["Mermaid 宣言", checkMermaid],
   ["日本語・英語ゲート", () => checkLanguage()],
   ["AGENTS.md", checkAgents],
   ["入口索引", checkIndex],
-  ["Biome", () => pnpm(["exec", "biome", "check", "."])],
-  ["型検査", () => pnpm(["run", "typecheck"])],
-  ["テスト", () => pnpm(["exec", "vitest", "run", "tests/"])],
-  ["アプリテスト", () => pnpm(["exec", "vitest", "run", "test/"])],
+  ["Biome", () => spawnSync("bun", ["x", "biome", "check", "."], { stdio: "inherit" }).status ?? 1],
+  ["型検査", () => spawnSync("bun", ["run", "typecheck"], { stdio: "inherit" }).status ?? 1],
+  ["テスト", () => spawnSync("bun", ["test", "tests/"], { stdio: "inherit" }).status ?? 1],
+  [
+    "アプリテスト",
+    () => spawnSync("bun", ["x", "vitest", "run"], { stdio: "inherit" }).status ?? 1,
+  ],
 ]
 for (const [name, run] of commands) {
   console.log(`== ${name}`)

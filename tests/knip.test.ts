@@ -1,9 +1,8 @@
+import { expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { expect, test } from "vitest"
-import { moduleDir } from "../scripts/runtime.ts"
 
 test("Knip finds an unused source file in an isolated project", () => {
   const dir = mkdtempSync(join(tmpdir(), "knip-negative-"))
@@ -15,7 +14,7 @@ test("Knip finds an unused source file in an isolated project", () => {
     writeFileSync(join(dir, "index.ts"), 'console.log("ok")\n')
     writeFileSync(join(dir, "unused.ts"), "export const unused = 1\n")
     const r = spawnSync(
-      join(moduleDir(import.meta.url), "../node_modules/.bin/knip"),
+      join(import.meta.dir, "../node_modules/.bin/knip"),
       ["--directory", dir, "--reporter", "compact"],
       {
         encoding: "utf8",

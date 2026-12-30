@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { isMain } from "./runtime.ts"
 import { display, files, root } from "./walk.ts"
 
 export function brokenLinks(path: string, projectRoot = root): Array<[number, string]> {
@@ -65,5 +64,4 @@ export function checkLinks(base = root): number {
   else console.log(`OK: 文書 ${count} 件を検査、切れたリンクと過去のブランチ名はありません`)
   return errors || stale ? 1 : 0
 }
-if (isMain(import.meta.url))
-  process.exit(checkLinks(process.argv[2] ? resolve(process.argv[2]) : root))
+if (import.meta.main) process.exit(checkLinks(process.argv[2] ? resolve(process.argv[2]) : root))

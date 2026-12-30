@@ -91,7 +91,7 @@
 | F11 | WebKit ITP は first-party インタラクションなし **7 日**で script-writable storage（IDB・LocalStorage・Media keys・Session Storage・SW 登録＋キャッシュ）を全削除（**OPFS は発表の列挙に明記なし**）。クォータはディスク総容量の約 60% 系。`createWritable` は一時ファイル（Chromium の `.crswap`）に書いて `close()` で置換 | **一次資料（M0 で取得・記録済み）:** https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/ ／ https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria ／ https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle/createWritable |
 | F12 | Modrinth がデータパックを `project_type: "mod"` で返す実例 | https://github.com/juraj-hrivnak/Pakku/issues/194 ／ https://github.com/PrismLauncher/PrismLauncher/pull/6058 |
 | F13 | M3 Expressive は 2025-05 公表（M3 の延長）。公式 `@material/web` はメンテモードで Web 版 M3E 未対応（v2.5.0 は labs のみ） | https://m3.material.io/blog/building-with-m3-expressive ／ https://m3.material.io/develop/web |
-| F14 | pnpm: `pnpm-lock.yaml`（テキスト）、`pnpm install --frozen-lockfile`、`pnpm audit`、`onlyBuiltDependencies` によるインストールスクリプト制御、`minimumReleaseAge`（**分**単位） | https://pnpm.io/motivation ／ https://pnpm.io/settings |
+| F14 | Bun: `bun.lock`（テキスト、1.2+）、`bun ci`、`bun audit`（1.2.15+、npm audit 互換）、`trustedDependencies` によるインストールスクリプト制御、`minimumReleaseAge` | https://bun.com/docs/pm/lockfile ／ https://bun.com/docs/pm/cli/audit |
 | F15 | Biome: `security/noGlobalEval`（`eval` 専用）、`lint/nursery/noImpliedEval`（`new Function` を検出）、`security/noDangerouslySetInnerHtml`、`style/noRestrictedImports`（動的 import に対応） | https://biomejs.dev/linter/rules/no-global-eval/ ／ https://biomejs.dev/linter/rules/no-implied-eval/ ／ https://biomejs.dev/linter/rules/no-restricted-imports/ ／ https://biomejs.dev/linter/rules/no-dangerously-set-html/ |
 | F16 | `React.lazy` は動的 import による標準的な code splitting | https://react.dev/reference/lazy |
 | F17 | Vite 8 は 2026-03-12 公開（Rolldown へ統一した単一バンドル、Rollup プラグイン API 互換、ビルド 10〜30 倍高速）。Vite 8.1 は 2026-06-23 | https://vite.dev/blog/announcing-vite8 ／ https://vite.dev/blog/announcing-vite8-1 |
@@ -110,6 +110,6 @@
 | F30 | ワールドマップ依存候補の機能・版情報（mca-json 2.0.0 の MCA/NBT API、旧版を含む対応例、LZ4 対応と `.mcc` 制約。deepslate 0.27.3 の描画・NBT API。gl-matrix 3.4.4。minecraft-data 3.120.0 が Java データを1.7 / 1.21.11の各ディレクトリに同梱） | https://www.npmjs.com/package/mca-json ／ https://www.npmjs.com/package/deepslate ／ https://www.npmjs.com/package/gl-matrix ／ https://www.npmjs.com/package/minecraft-data ／ https://github.com/fidian/mca-json#supported-versions |
 | F31 | MojoLauncher は Android 向けの Java Edition ランチャー（PojavLauncher 系）。インスタンスごとにゲームフォルダを持ち、`mojo_instance.json` にローダー・ランタイム・レンダラのメタを保持する。FR-33 の検証対象（LGPL-3.0） | https://github.com/MojoLauncher/MojoLauncher |
 
-- 取得日以降に変更があり得る事項（レート上限、UA 方針、`@material/web` のモード、pnpm / Biome / Vite の機能とプラグイン互換性）は §13.1 M0 と v1.0 前の再確認の対象とする。
+- 取得日以降に変更があり得る事項（レート上限、UA 方針、`@material/web` のモード、Bun / Biome / Vite の機能とプラグイン互換性）は §13.1 M0 と v1.0 前の再確認の対象とする。
 
 （完）

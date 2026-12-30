@@ -1,14 +1,19 @@
+import { expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { expect, test } from "vitest"
-import { moduleDir } from "../scripts/runtime.ts"
 
-// pnpm の node_modules/.bin はシェルスクリプトのラッパーなので、CLI の実体を node で直接動かす。
-test("agents-md-lint CLI handles clean and oversized AGENTS.md", () => {
+// POSIX tests the npm bin symlink; Windows has a .cmd shim, so test the CLI entry directly.
+test(`agents-md-lint ${process.platform === "win32" ? "CLI" : "npm bin"} handles clean and oversized AGENTS.md`, () => {
   const dir = mkdtempSync(join(tmpdir(), "agents-bin-"))
-  const bin = join(moduleDir(import.meta.url), "../node_modules/agents-md-lint/dist/cli.js")
+  // Windows npm uses .cmd shims rather than a POSIX symlink; exercise the CLI directly there.
+  const bin = join(
+    import.meta.dir,
+    process.platform === "win32"
+      ? "../node_modules/agents-md-lint/dist/cli.js"
+      : "../node_modules/.bin/agents-md-lint",
+  )
   const file = join(dir, "AGENTS.md")
   const lint = () => spawnSync("node", [bin, "--root", dir, file], { cwd: dir, encoding: "utf8" })
   try {

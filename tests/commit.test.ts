@@ -1,3 +1,4 @@
+import { afterEach, expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import {
   chmodSync,
@@ -10,10 +11,8 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterEach, expect, test } from "vitest"
 import { checkCommitFile } from "../scripts/check_commit.ts"
 import { classifyCommit, validateCommitMessage } from "../scripts/conventional_commit.ts"
-import { moduleDir } from "../scripts/runtime.ts"
 
 const dirs: string[] = []
 afterEach(() => {
@@ -61,7 +60,7 @@ test("missing or malformed commit message file fails closed", () => {
 const posix = process.platform === "win32" ? test.skip : test
 posix("actual git commit-msg hook rejects bad headers and accepts valid messages", () => {
   const d = dir()
-  const root = join(moduleDir(import.meta.url), "..")
+  const root = join(import.meta.dir, "..")
   symlinkSync(join(root, "scripts"), join(d, "scripts"), "dir")
   mkdirSync(join(d, ".githooks"))
   for (const name of ["commit-msg", "chain-legacy"]) {

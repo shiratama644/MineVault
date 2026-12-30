@@ -1,8 +1,6 @@
 # 整合性の矛盾一覧（文書 vs 実物）
 
 > 調査日: 2026-12-29 / 対象コミット: `f7c748b` / 方法: 最初は読み取りのみで調査し、その後 `bun run check` と `bun run knip` を実測（§7）。
-> 追記（2026-12-29）: 本文は Bun 時代（〜`9b7eee9`）の調査記録です。同日 pnpm + Node.js へ移行したため、`bun` を含む記述は当時の状態を指します。移行の内容は T-013（[`docs/task-list.md`](../task-list.md)）を参照してください。
-
 > 目的: 文書・規約・設定・受領アプリの間で「どこが、どう」ずれているかを 1 か所に集約し、修正の判断材料にする。
 
 ## 1. この文書の使い方
@@ -293,20 +291,3 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 - 実行環境: Bun 1.5.0（`packageManager` は `bun@1.4.4`）、`bun install --frozen-lockfile` 成功（128 packages）。
 - skip 2 件は Go / Rust のネイティブビルドを使うテストで、CI では `CI_REQUIRE_NATIVE=1` により skip できない（M10 の背景）。
 - A1 の修正は `fix(agents): 存在しない symlink の記述を削除`（`d3f6ece`）。本書の追加はその次のコミット。
-
-## 8. 追記: pnpm + Node.js 移行（2026-12-29・T-013）
-
-§1〜§7 は移行前の状態に対する調査記録です。移行で次の点が変わりました。
-
-| 項目 | 移行前 | 移行後 |
-| :-- | :-- | :-- |
-| パッケージ管理 | `bun install` / `bun.lock` / `bunfig.toml` | `pnpm install` / `pnpm-lock.yaml` / `pnpm-workspace.yaml` |
-| 実行環境 | Bun 1.4.4+ | Node.js 22.18+（`engines`）と pnpm 12.31.0（`packageManager`） |
-| スクリプト | `bun scripts/*.ts`（`import.meta.dir` / `import.meta.main` / `Bun.which`） | `node scripts/*.ts`（`scripts/runtime.ts` の `moduleDir` / `isMain` / `which` / `runSync`） |
-| テスト | `bun test tests/`（`bun:test`） | Vitest（`pnpm run test` / `pnpm run test:app`） |
-| パッチ | `package.json` の `patchedDependencies` | `pnpm-workspace.yaml` の `patchedDependencies` |
-| CI | `oven-sh/setup-bun` | `actions/setup-node` + `npm install -g pnpm@12.31.0` |
-| 脆弱性スキャン | `--lockfile=bun.lock` | `--lockfile=pnpm-lock.yaml` |
-| 雛形生成 CLI | `scripts/setup*.ts`・`verify_generated.ts`・計画検証テスト | ユーザー決定により削除（M7・M9 の「補助コマンド」記述も削除） |
-
-検証: `pnpm install --frozen-lockfile`（新規ツリーでも成功）、`pnpm run check` 9 ゲート、`pnpm run knip`、`pnpm run build`。

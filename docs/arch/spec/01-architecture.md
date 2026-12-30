@@ -37,7 +37,7 @@
 - **AR-2** 層 3 は `FileSystem*Handle`、hash-wasm を import しない。**zip.js は parsers のアーカイブ読み取り（`ArchiveReader`、§4.2）のために層 2 から import を許可する — アーカイブを安全な値へ変換する責務のため。書き出し（`ZipWriter`）は `zip-write.worker`（層 4）に限る。** 内容の実体解決は、層 4 が登録する `SourceRegistry`（`sourceId` → `ContentSource`）へ委譲する。**書込側も同じ抽象に含める:** 層 3 は `ContentSource`（読）と `ContentSink`（書: `write` / `rename` / `delete` の**ポート**）のみを知り、実装（FSA・OPFS・zip writer）は層 4 が `SourceRegistry` へ登録する。層 2 の `SyncTransaction` はこのポート経由で書き、AR-2・AR-3 を破らない。
 - **AR-3** UI は `adapters/` を直接 import しない。（例外: `src/app/` のコンポジションルートのみがアダプタを生成・登録できる。機能コードからの import は禁止のまま）
 - **AR-4** すべての状態変更は `VfsCommandBus` 経由で行う（M1 から有効。§4.4）。
-- **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts` を `pnpm run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
+- **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts` を `bun run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
 - AR-1〜AR-3 は `dependency-cruiser` を CI に組み込み、違反でビルドを失敗させる（MUST）。**現在は未導入**で、M1 で追加する。
 - **ID の取り扱い:** 本節の規則 ID は **AR-** を用いる。PathGuard 規則 ID（§5.3、**R1〜R12**）とは別体系であり、本文中の「（R?）」参照はすべて §5.3 を指す。脅威 ID は §5.1 の **T1〜T7**。
 
@@ -47,8 +47,8 @@
 | 領域 | 採用 | 備考 |
 | :-- | :-- | :-- |
 | UI | React + TypeScript（strict）+ Tailwind CSS + Material Design 3 Expressive（§16。デザイントークンとコンポーネントは自前実装） | §16 |
-| ビルド / 開発サーバー | **Vite 8**（Rolldown 統一バンドル、Node.js 22 と併用） | コード分割・PWA・遅延チャンクの実績を維持（NFR-P7）。`vite-plugin-pwa` を含む主要プラグインは Vite 8 で動作するが、互換性は M0 で確認する（付録 B-F17） |
-| ツールチェーン | **Node.js 22（≥ 22.18）＋ pnpm**（パッケージ管理 `pnpm install`／`pnpm-lock.yaml`、スクリプト実行 `pnpm run`）＋ **Biome**（lint・format・import 整理。AR-5 の検査を含む） | npm / ESLint / Prettier / Bun は使用しない |
+| ビルド / 開発サーバー | **Vite 8**（Rolldown 統一バンドル、Bun と併用） | コード分割・PWA・遅延チャンクの実績を維持（NFR-P7）。`vite-plugin-pwa` を含む主要プラグインは Vite 8 で動作するが、互換性は M0 で確認する（付録 B-F17） |
+| ツールチェーン | **Bun**（パッケージ管理 `bun install`／`bun.lock`、スクリプト実行）＋ **Biome**（lint・format・import 整理。AR-5 の検査を含む） | npm / ESLint / Prettier は使用しない |
 | 状態 | Zustand | UI 状態のみ。ドメイン状態の正は VFS と EventLog |
 | ZIP | `@zip.js/zip.js` | ストリーム入力出力、カスタム Writer。読み込み・書き出しとも Worker 内で実行（§3.3） |
 | ハッシュ | `hash-wasm` | **SHA-512 を既定**。SHA-1 は要求時のみ（§7.3） |
@@ -68,9 +68,9 @@
 
 - この表は**固定リストではない**。開発中に必要になったライブラリは追加してよい。追加時はこの表・§10.5 のライセンス確認・§6.5 の依存方針を同じ変更で更新する。
 
-**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.2）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`pnpm run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。パッケージ管理は pnpm 12.31.0 です。**未導入は Playwright・fast-check のアプリ側適用・`vite-plugin-pwa`** です。PWA は手書きの `public/sw.js` のままで、`vite-plugin-pwa` への移行は T-012（`docs/task-list.md`）で行います。`pnpm-workspace.yaml` の `minimumReleaseAge`（14 日）は導入済みです。
+**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.2）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`bun run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。**未導入は Playwright・fast-check のアプリ側適用・`vite-plugin-pwa`・`trustedDependencies`** です。PWA は手書きの `public/sw.js` のままで、`vite-plugin-pwa` への移行は T-012（`docs/task-list.md`）で行います。`bunfig.toml` の `minimumReleaseAge` は導入済みです。
 
-- ロックファイル（`pnpm-lock.yaml`）をコミットし、CI では **`pnpm install --frozen-lockfile`** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを許可リスト（pnpm の `onlyBuiltDependencies`）で明示する（§5.2）。新しすぎる依存は `pnpm-workspace.yaml` の `minimumReleaseAge: 20160`（**分**単位で 14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。proot などハードリンクが使えない環境のために `packageImportMethod: copy` を指定する。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
+- ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 
 <a id="section-3-3"></a>
 ### 3.3 ディレクトリ構成
@@ -126,7 +126,7 @@ src/
 ├── features/     # importer, content-manager, dependency-modal, migration-wizard,
 │                 # explorer, sync-backup, editors, viewers (M6: schematic3d/, world-map/),
 │                 # (M7: saves/, world-builder/, pack-builder/, instance-register/)
-└── scripts/      # CI 用チェック（check-literal-imports.ts。`pnpm run` で実行）
+└── scripts/      # CI 用チェック（check-literal-imports.ts。`bun run` で実行）
 ```
 
 - **ZIP の読み込み（中央ディレクトリ解析・エントリ走査・メタデータ展開・ハッシュ計算）は `zip-read.worker.ts` 内で実行する**（NFR-P2: メインスレッドで 50 ms 超の Long Task を発生させない）。メインスレッドは進捗表示と結果の受け渡しだけを行う。`ReadableStream` の Worker 転送が使えない環境では、`arrayBuffer` 経由のフォールバック（メモリバジェット §6.3 の制約つき）に切り替える。

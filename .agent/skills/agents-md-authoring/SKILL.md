@@ -21,7 +21,7 @@ description: AGENTS.md や CLAUDE.md などの指示ファイルを書いたり�
 ```bash
 make agents                       # ゲート（agents-md-lint）。error は失敗、warn は表示のみ
 wc -c -l AGENTS.md                # bytes と行数
-node -e 'const t=require("node:fs").readFileSync("AGENTS.md","utf8"); console.log([...t].length)' # 字数
+bun -e 'const t=await Bun.file("AGENTS.md").text(); console.log([...t].length)' # 字数
 ```
 
 | 指標 | 上限 | 超えると何が起きるか | 根拠 |
@@ -96,13 +96,13 @@ node -e 'const t=require("node:fs").readFileSync("AGENTS.md","utf8"); console.lo
 ## 7. ゲートの運用と既知の落とし穴
 
 ```bash
-pnpm run agents                               # pnpm 管理の版を使用
+bun run agents                               # Bun 管理の版を使用
 make check                                    # 全ゲート（CI と同じ入口）
 ```
 
 - 既定では **error のみで失敗**する（warn では失敗しない）。`--strict` は付けない。理由は日本語文書に対する英語キーワード照合の限界と、Windsurf 固有の字数上限を常に満たせるとは限らないため
 - 参照パスは**リポジトリ根からのフルパス**で書く。裸のファイル名（`index.md`、`SKILL.md`）は AMC-PATH が「実在しない」と error にする
-- **上流 `agents-md-lint@1.0.1` の bin は symlink 経由だと no-op になる**。`cli.js` のエントリポイント判定が `pathToFileURL(process.argv[1]).href === import.meta.url` で、Node は `import.meta.url` を realpath に解決する一方 `argv[1]` は symlink のままなので一致せず、本体が一度も実行されない。npm bin は必ず symlink なので `npx` 経由でも同じ（**無出力・exit 0 で黙って成功する**）。本リポジトリは pnpm の `patchedDependencies`（`pnpm-workspace.yaml`）で npm bin のエントリポイントを realpath 比較へ修正した。`scripts/check_agents.ts` は OS 別 bin shim を避けるため実体を起動する。`tests/agents.test.ts` は Node で npm bin symlink を起動し、正常系の有出力と超過系の XP-007・exit 1 を確認する。パッチはリポジトリ内で `pnpm install` した依存にのみ効き、上流 npm 配布物そのものは未修正
+- **上流 `agents-md-lint@1.0.1` の bin は symlink 経由だと no-op になる**。`cli.js` のエントリポイント判定が `pathToFileURL(process.argv[1]).href === import.meta.url` で、Node は `import.meta.url` を realpath に解決する一方 `argv[1]` は symlink のままなので一致せず、本体が一度も実行されない。npm bin は必ず symlink なので `npx` 経由でも同じ（**無出力・exit 0 で黙って成功する**）。本リポジトリは Bun の `patchedDependencies` で npm bin のエントリポイントを realpath 比較へ修正した。`scripts/check_agents.ts` は OS 別 bin shim を避けるため実体を起動する。`tests/agents.test.ts` は Node で npm bin symlink を起動し、正常系の有出力と超過系の XP-007・exit 1 を確認する。パッチはリポジトリ内で Bun install した依存にのみ効き、上流 npm 配布物そのものは未修正
 - **ゲートを入れたら必ず負のテストをする**。上限を超えたフィクスチャで実際に失敗することを確認しないと、「緑に見えるのに何も守らない」状態に気づけない
 
 ## 8. レビューのチェックリスト

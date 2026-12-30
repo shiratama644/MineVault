@@ -3,7 +3,6 @@
 import { Octokit } from "@octokit/rest"
 import { simpleGit } from "simple-git"
 import { classifyCommit } from "./conventional_commit.ts"
-import { isMain } from "./runtime.ts"
 
 export { classifyCommit } from "./conventional_commit.ts"
 
@@ -185,7 +184,7 @@ export async function buildReport(
   }
 }
 
-if (isMain(import.meta.url)) {
+if (import.meta.main) {
   const args = process.argv.slice(2)
   const value = (key: string) => {
     const i = args.indexOf(key)

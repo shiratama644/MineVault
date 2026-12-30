@@ -9,7 +9,7 @@ description: テンプレートから作った新規リポジトリの初回、A
 > 流れは **事実確認 → 要件確定 → 計画承認 → 実行 → 検証**。混ぜない。
 > 製品機能は実装しない。
 
-**入口**: 初期設定は Agent と進め、以下の計画承認ワークフローを使う（対話式 CLI は 2026-12-29 の pnpm 移行で廃止した）。文書は削除せず整理候補を案内する。
+**Bun CLI 入口**: 人間が初期設定するなら `bun run setup --help`、対話式 `bun run setup`、自動化は `bun run setup --yes --apply ...`。CLI は OS 導入を毎回確認し、文書は削除せず整理候補を案内する。Agent と進める場合は以下の計画承認ワークフローを使う。
 
 ## いつ使うか
 
@@ -43,7 +43,7 @@ description: テンプレートから作った新規リポジトリの初回、A
 | 他人が持つ情報 | [`to-questionnaire`](../to-questionnaire/SKILL.md) | 本人が答えられないスロットだけ |
 | 計画の穴 | [`grilling`](../grilling/SKILL.md) | ユーザー希望時、または未決の分岐が残るとき |
 | 技術・検証の記録 | [`tech-stack`](../tech-stack/SKILL.md) | §6.1 の書式 |
-| 品質ゲート | [`ci-quality-gates`](../ci-quality-gates/SKILL.md) | 検証を調整するとき |
+| 品質ゲート | [`ci-quality-gates`](../ci-quality-gates/SKILL.md) | Bun の検証を調整するとき |
 | 文書の整合 | [`docs-maintenance`](../docs-maintenance/SKILL.md) | 実行後。内部リンクは `bash`、外部 URL は `fetch_page` |
 | 書き換え対象 | [`project-overview`](../project-overview/SKILL.md) | **読む対象ではなく、書き換える対象** |
 

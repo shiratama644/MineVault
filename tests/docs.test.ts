@@ -1,7 +1,7 @@
+import { expect, test } from "bun:test"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { expect, test } from "vitest"
 import { branchRefs } from "../scripts/check_doc_links.ts"
 import { docsReachabilityIssues } from "../scripts/check_index.ts"
 import { hasJapaneseProse } from "../scripts/check_language.ts"

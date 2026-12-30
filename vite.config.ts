@@ -20,7 +20,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["test/**/*.test.ts", "tests/**/*.test.ts"],
+    include: ["test/**/*.test.ts"],
     // テストのときだけ Worker プールを Node 用のシムに差し替える（test/poolShim.ts）。
     // ビルドでは本物の src/workers/pool.ts を使う。
     alias: { "@/workers/pool": path.resolve(root, "test/poolShim.ts") },

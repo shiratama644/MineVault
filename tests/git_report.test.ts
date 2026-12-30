@@ -1,8 +1,8 @@
+import { afterEach, expect, test } from "bun:test"
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterEach, expect, test } from "vitest"
 import { assessPR, buildReport, classifyCommit, localReport } from "../scripts/git_report.ts"
 
 const dirs: string[] = []

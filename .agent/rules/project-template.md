@@ -16,9 +16,9 @@ paths:
 
 ## 1. 環境・ツールチェーン（§6.1相当）
 
-- 使用言語・ランタイム: Node.js 22.18+（`engines`）と pnpm 12.31.0（`packageManager: pnpm@12.31.0`）/ TypeScript 6。Bun / Python / Go / Rust は使わない。
-- 依存管理: pnpm（`pnpm-lock.yaml` 固定。`pnpm install --frozen-lockfile`。`pnpm-workspace.yaml` で `minimumReleaseAge` と `packageImportMethod: copy`）
-- 検証コマンド: `pnpm run check`（正本・9 ゲート）/ `make check` / 個別 `pnpm run links` `mermaid` `agents` `lang` `index` `test` / 未使用コード `pnpm run knip`。`AGENTS.md §6.1` と一致させる。
+- 使用言語・ランタイム: Bun 1.4.4+（`packageManager: bun@1.4.4`、初期化時ローカル 1.4.5）/ TypeScript 6。Python / Go / Rust は使わない。
+- 依存管理: Bun（`bun.lock` 固定。`bun install --frozen-lockfile`）
+- 検証コマンド: `bun run check`（正本・8 ゲート）/ `make check` / 個別 `bun run links` `mermaid` `agents` `lang` `index` `test` / 未使用コード `bun run knip`。`AGENTS.md §6.1` と一致させる。
 - E2E・統合テストは未導入。導入が決まったら §6.1 に追記してから使う。
 
 ## 2. サンドボックス制約（§6.2相当）
@@ -43,7 +43,7 @@ paths:
 
 ## 6. 成果物・表現ルール（§6.6相当）
 
-- 文書は日本語（`pnpm run lang`）。実測値・比較・状態一覧は表で示す。図の正本は Mermaid ソース。
+- 文書は日本語（`bun run lang`）。実測値・比較・状態一覧は表で示す。図の正本は Mermaid ソース。
 
 ## 7. ドキュメント運用（§6.7相当）
 

@@ -1,24 +1,26 @@
-# pnpm が唯一の依存・検証入口。互換用 make ターゲットは pnpm run を呼ぶ。
+# Bun が唯一の依存・検証入口。互換用 make ターゲットは bun run を呼ぶ。
 .DEFAULT_GOAL := help
-.PHONY: help hooks check links mermaid agents lang index knip test
-PNPM ?= pnpm
+.PHONY: help setup hooks check links mermaid agents lang index knip test
+BUN ?= bun
 help: ## 利用可能なターゲットを表示
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-8s %s\n", $$1, $$2}'
+setup: ## プロジェクトの初期設定（bun run setup。対話式）
+	$(BUN) run setup
 hooks: ## Git フックを安全に登録（既存フックがある場合は停止）
-	$(PNPM) run hooks:install
-check: ## 全検証（CI と同じ入口）
-	$(PNPM) run check
+	$(BUN) run hooks:install
+check: ## Bun の全検証（CI と同じ入口）
+	$(BUN) run check
 links: ## Markdown 内部リンク
-	$(PNPM) run links
+	$(BUN) run links
 mermaid: ## Mermaid 宣言
-	$(PNPM) run mermaid
+	$(BUN) run mermaid
 agents: ## AGENTS.md の品質
-	$(PNPM) run agents
+	$(BUN) run agents
 lang: ## ファイル・コミットの言語
-	$(PNPM) run lang
+	$(BUN) run lang
 index: ## 入口索引と frontmatter
-	$(PNPM) run index
+	$(BUN) run index
 knip: ## 未使用コード・依存（独立ゲート）
-	$(PNPM) run knip
+	$(BUN) run knip
 test: ## CLI・検査スクリプトのテスト
-	$(PNPM) test
+	$(BUN) test

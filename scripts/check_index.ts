@@ -1,6 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { isMain } from "./runtime.ts"
 import { display, root } from "./walk.ts"
 
 export type Issue = { file: string; message: string }
@@ -149,4 +148,4 @@ export function checkIndex(base = root): number {
   return 0
 }
 
-if (isMain(import.meta.url)) process.exit(checkIndex())
+if (import.meta.main) process.exit(checkIndex())

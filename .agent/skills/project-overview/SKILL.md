@@ -23,10 +23,10 @@ description: MineVault の全体像（目的・構成・ドキュメント・進
 | `.agent/` | Agent 設定（rules / skills / hooks など。正本は `AGENTS.md` と `.agent/`） |
 | `docs/` | ドキュメント一式。`task-list.md`（進捗の正本）・`arch/`（product / architecture）・`planning/`（計画・初期化記録）・`research/`・`audit/`・`ops/` |
 | `README.md` | プロジェクトの概要 |
-| `scripts/` `tests/` | Node.js の検証 CLI と回帰テスト（Vitest） |
-| `package.json` / `pnpm-lock.yaml` | 依存とコマンド（pnpm） |
+| `scripts/` `tests/` | Bun の検証 CLI と回帰テスト（テンプレート由来） |
+| `package.json` / `bun.lock` | Bun の依存とコマンド |
 
-依存と検証には Node.js と pnpm を使う（`pnpm install --frozen-lockfile` → `pnpm run check`）。
+依存と検証には Bun を使う（`bun install --frozen-lockfile` → `bun run check`）。
 
 ## ドキュメント構成
 

@@ -28,7 +28,7 @@
 
 - 自前で配布するコードのライセンスは M0 で決定し、`LICENSE` に記載する（拡張点: AGPL との兼ね合いは §10.4）。
 - npm 依存は `license-checker` を使って**ライセンス台帳（§10.5）**を CI で生成する。**コピーレフトかつ配布義務が重いライセンス（AGPL-3.0、SSPL、BUSL）**を検出した場合は、そのままではマージしない。**§10.4 の分離構成を「例外として自動的に許可する」規定は採用しない:** 分離構成があっても導入は法的確認の後のみで、確認前は導入しない。
-- `pnpm install --frozen-lockfile` と `onlyBuiltDependencies` 許可制で導入し、`pnpm audit --audit-level=high` でブロックする（§3.2・§5.2）。
+- `bun ci`（frozen-lockfile）と `trustedDependencies` 許可制で導入し、`bun audit --audit-level=high` でブロックする（§3.2・§5.2）。
 
 <a id="section-10-2"></a>
 ### 10.2 ユーザーファイルの取り扱い

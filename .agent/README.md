@@ -5,7 +5,7 @@
 >
 > **指示ファイルの正本 `AGENTS.md` はツール非依存の公開標準**（Linux Foundation の Agentic AI Foundation が管理。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが読む）。`.agent/` の構成は Claude Code 準拠だが、`AGENTS.md` 側は特定ツールの書式に寄せない。どちらが何を読むかは `AGENTS.md §8.2` とリポジトリ直下 `README.md` の「どのツールで読まれるか」を参照。
 >
-> `.agent/hooks/` の Claude Code フックは `sh` と標準的な Unix コマンドで動く。検証と Git フックは Node.js 22（22.18 以上）と pnpm を前提とする（`pnpm run check`）。
+> `.agent/hooks/` の Claude Code フックは `sh` と標準的な Unix コマンドで動く。検証・セットアップ・Git フックは Bun を前提とする（`bun run check` / `bun run setup`）。
 
 ## ディレクトリ構成
 
@@ -84,7 +84,7 @@ sh .agent/hooks/session-start.sh | head -c 200                                  
 - **workflows/** の `implement-task.js` は探索・計画・テスト観点・検証計画まで。**実装や検証の成功を保証しない**（戻り値 `ready_for_implementation`）。
 - 作業用ログはテンプレートに同梱しない。進捗・検証証拠は `docs/task-list.md` に記録する。
 - 上流から取り込んだ skill / agent / command / hook は出典を `skills/index.md` と `THIRD_PARTY_NOTICES.md` に記録する。
-- 入口索引（rules / skills / hooks）・`docs/README.md`・skills/agents の frontmatter は `pnpm run index`（`pnpm run check` に含む）が検査する。
+- 入口索引（rules / skills / hooks）・`docs/README.md`・skills/agents の frontmatter は `bun run index`（`bun run check` に含む）が検査する。
 
 ## 新規プロジェクトへの適用手順
 
