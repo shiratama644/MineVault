@@ -53,13 +53,13 @@ import {
   type LoaderMatrix,
   MC_VERSION,
   MRPACK_SIDE_DIR,
-  type PackMeta,
   type UnknownState,
   type UpdateInfo,
   type VersionType,
   type VfsNode,
 } from "@/types"
 import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
+import { applyMeta, boost, cacheKey, enqueue, loadOverrides, localIcon } from "./analysis"
 import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
 import {
   type ApplyResult,
@@ -272,122 +272,27 @@ export class InstanceSession {
   }
 
   async loadOverrides() {
-    try {
-      this.depOverrides = JSON.parse(
-        await this.vfs.readText("config/fabric_loader_dependencies.json"),
-      ) as DependencyOverrides
-    } catch {
-      this.depOverrides = null
-    }
+    return loadOverrides(this)
   }
 
   cacheKey(kind: "m" | "h", n: VfsNode) {
-    return `${this.id}|${kind}|${n.path}|${n.fingerprint.size}|${n.fingerprint.lastModified ?? 0}`
+    return cacheKey(this, kind, n)
   }
 
   applyMeta(path: string, rec: MetaRecord) {
-    if (rec.mod) this.state.modMeta[path] = rec.mod
-    else delete this.state.modMeta[path]
-    if (rec.pack) this.state.packMeta[path] = rec.pack
-    if (rec.loaderHint) this.loaderHints[path] = rec.loaderHint
-    else delete this.loaderHints[path]
-    this.touch("modMeta", "packMeta")
+    return applyMeta(this, path, rec)
   }
 
-  /** インクリメンタルキャッシュ (instanceId, path, size, lastModified) を参照し、未変更ファイルの再解析をスキップ */
   enqueue(node: VfsNode, priority?: number) {
-    if (this.vfs.isRemote(node.path)) return
-    if (node.kind === "directory") {
-      if (node.category !== "mods") {
-        void this.vfs
-          .readText(`${node.path}/pack.mcmeta`)
-          .then(async (t) => {
-            const { parsePackMcmeta } = await import("@/lib/workers/tasks/analysis")
-            this.state.packMeta[node.path] = {
-              ...parsePackMcmeta(t),
-              hasIcon: await this.vfs.exists(`${node.path}/pack.png`),
-            }
-            this.touch("packMeta")
-          })
-          .catch(() => undefined)
-      }
-      return
-    }
-    const path = node.path
-    if (!this.state.modMeta[path] && !this.state.packMeta[path]) {
-      this.queue.add({
-        key: `meta:${path}`,
-        group: "meta",
-        priority: priority ?? 1,
-        bytes: 0,
-        run: async (signal) => {
-          const key = this.cacheKey("m", node)
-          let rec = await storage.get<MetaRecord>("analysis", key)
-          if (!rec) {
-            const blob = await this.vfs.readBlob(path)
-            if (node.category === "mods") {
-              const r = await runTask<JarResult>("analysis", "jar:parse", { blob }, { signal })
-              rec = { mod: r.mod, icon: r.icon, loaderHint: r.loaderHint }
-            } else {
-              const r = await runTask<{ pack: PackMeta; icon?: Uint8Array }>(
-                "analysis",
-                "pack:parse",
-                { blob },
-                { signal },
-              )
-              rec = { pack: r.pack, icon: r.icon }
-            }
-            await storage.set("analysis", key, rec)
-          }
-          if (this.state.nodes[path]) this.applyMeta(path, rec)
-        },
-      })
-    }
-    if (!node.fingerprint.sha512) {
-      this.queue.add({
-        key: `hash:${path}`,
-        group: "hash",
-        priority: priority ?? 2,
-        bytes: node.fingerprint.size,
-        run: async (signal) => {
-          const key = this.cacheKey("h", node)
-          let h = await storage.get<{ sha1: string; sha512: string }>("analysis", key)
-          if (!h) {
-            const r = await hashBlob(await this.vfs.readBlob(path), { signal })
-            h = { sha1: r.sha1, sha512: r.sha512 }
-            await storage.set("analysis", key, h)
-          }
-          const cur = this.state.nodes[path]
-          if (cur) {
-            this.state.nodes[path] = { ...cur, fingerprint: { ...cur.fingerprint, ...h } }
-            this.touch("nodes")
-          }
-        },
-      })
-    }
+    return enqueue(this, node, priority)
   }
 
-  /** Priority Boost: 指定グループ / パスのジョブを先頭へ昇格 */
   boost(target: "meta" | "hash" | "all" | { path: string }) {
-    this.queue.boost((j) =>
-      typeof target === "string"
-        ? target === "all" || j.group === target
-        : j.key.endsWith(`:${target.path}`),
-    )
+    return boost(this, target)
   }
 
   async localIcon(path: string): Promise<Blob | null> {
-    const n = this.state.nodes[path]
-    if (!n) return null
-    if (n.kind === "directory") {
-      try {
-        return await this.vfs.readBlob(`${path}/pack.png`)
-      } catch {
-        return null
-      }
-    }
-    const rec = await storage.get<MetaRecord>("analysis", this.cacheKey("m", n))
-    return rec?.icon ? new Blob([rec.icon as BlobPart]) : null
+    return localIcon(this, path)
   }
 
   /** 解析キューの静止を待って診断・照合を進める（多重起動を抑止） */
