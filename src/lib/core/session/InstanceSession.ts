@@ -35,10 +35,8 @@ import { POOL_SIZE, runTask } from "@/lib/workers/pool"
 import type { JarResult } from "@/lib/workers/tasks/analysis"
 import {
   type ContentCategory,
-  categoryOfPath,
   type Diagnostic,
   type InstanceRecord,
-  isContentFile,
   type LoaderMatrix,
   MRPACK_SIDE_DIR,
   type UnknownState,
@@ -48,6 +46,7 @@ import {
 import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
 import { applyMeta, boost, cacheKey, enqueue, loadOverrides, localIcon } from "./analysis"
 import { engineInput, engineMods, installedRefs, recomputeDiagnostics } from "./diagnostics"
+import { exec, onChange, restoreSnapshot, restoreTo, snapshot, undo } from "./history"
 import { checkUpdates, identify } from "./identify"
 import { runSettle, settle, stage2, start } from "./pipeline"
 import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
@@ -61,19 +60,6 @@ import {
 } from "./types"
 
 export * from "./types"
-
-const under = (k: string, p: string) => k === p || k.startsWith(`${p}/`)
-function rekey<T>(rec: Record<string, T>, from: string, to: string) {
-  for (const k of Object.keys(rec)) {
-    if (under(k, from)) {
-      rec[to + k.slice(from.length)] = rec[k]
-      delete rec[k]
-    }
-  }
-}
-function dropKeys<T>(rec: Record<string, T>, p: string) {
-  for (const k of Object.keys(rec)) if (under(k, p)) delete rec[k]
-}
 
 /** 1 インスタンス分の実行時セッション（VFS・コマンドバス・解析パイプライン・Modrinth 連携を束ねる） */
 export class InstanceSession {
@@ -287,78 +273,20 @@ export class InstanceSession {
     return checkUpdates(this)
   }
 
-  // ── コマンド実行と変更追従
   async onChange(c: ChangeSet): Promise<void> {
-    const st = this.state
-    for (const [f, t] of c.moved) {
-      for (const rec of [
-        this.meta.bindings,
-        this.meta.unknown,
-        this.meta.mrpackFiles,
-        this.meta.scopes,
-      ] as Record<string, unknown>[])
-        rekey(rec, f, t)
-      rekey(st.modMeta, f, t)
-      rekey(st.packMeta, f, t)
-      rekey(st.updates, f, t)
-      rekey(this.loaderHints, f, t)
-      const old = st.nodes[f]
-      if (old?.fingerprint.sha512)
-        this.knownHashes.set(t, { sha1: old.fingerprint.sha1!, sha512: old.fingerprint.sha512 })
-      dropKeys(st.nodes, f)
-    }
-    for (const p of c.removed) {
-      dropKeys(st.nodes, p)
-      dropKeys(st.modMeta, p)
-      dropKeys(st.packMeta, p)
-      dropKeys(st.updates, p)
-      dropKeys(this.loaderHints, p)
-    }
-    for (const p of [...c.written, ...c.moved.map((m) => m[1])]) {
-      if (p === "config/fabric_loader_dependencies.json") await this.loadOverrides()
-      const cat = categoryOfPath(p)
-      if (!cat) continue
-      try {
-        const s = await this.vfs.stat(p)
-        const name = PathGuard.basename(p)
-        if (!isContentFile(cat.category, name, s.kind)) continue
-        if (!c.moved.some((m) => m[1] === p)) {
-          delete st.modMeta[p]
-          delete st.packMeta[p]
-        }
-        const node = this.makeNode(
-          { ...s, name, path: p, remote: this.vfs.isRemote(p) },
-          cat.category,
-          cat.worldId,
-        )
-        st.nodes[p] = node
-        this.enqueue(node, 0)
-      } catch {
-        delete st.nodes[p]
-      }
-    }
-    await this.saveMeta()
-    st.events = [...this.log.list()]
-    this.touch("nodes", "modMeta", "packMeta", "updates", "events", "pendingCount")
-    this.settle()
+    return onChange(this, c)
   }
 
   exec(cmd: VfsCommand, opts?: { allowIrreversible?: boolean; group?: string }): Promise<LogEvent> {
-    return this.bus.execute(cmd, opts)
+    return exec(this, cmd, opts)
   }
 
   async undo(): Promise<LogEvent | null> {
-    const ev = await this.bus.undoLast()
-    this.state.events = [...this.log.list()]
-    this.touch("events")
-    return ev
+    return undo(this)
   }
 
   async restoreTo(seq: number): Promise<number> {
-    const n = await this.bus.restoreTo(seq)
-    this.state.events = [...this.log.list()]
-    this.touch("events")
-    return n
+    return restoreTo(this, seq)
   }
 
   async snapshot(
@@ -367,23 +295,11 @@ export class InstanceSession {
     paths: string[],
     scopeDirs: string[],
   ): Promise<SnapshotMeta> {
-    const snap = await this.snapshots.create(
-      label,
-      reason,
-      paths.filter((p) => !this.vfs.isRemote(p)),
-      scopeDirs,
-      this.log.nextSeq() - 1,
-    )
-    await this.bus.mark("SNAPSHOT", `自動スナップショット: ${label}`, snap.id)
-    this.state.events = [...this.log.list()]
-    this.touch("events")
-    return snap
+    return snapshot(this, label, reason, paths, scopeDirs)
   }
 
   async restoreSnapshot(snap: SnapshotMeta) {
-    const r = await this.snapshots.restore(snap, this.bus)
-    await this.rescan()
-    return r
+    return restoreSnapshot(this, snap)
   }
 
   /** 有効 / 無効切替（.jar ⇄ .jar.disabled、フォルダ型データパックは datapacks.disabled/ へ退避） */
