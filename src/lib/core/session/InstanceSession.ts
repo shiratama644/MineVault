@@ -3,15 +3,9 @@ import { buildZip, type ZipBuildEntry } from "@/lib/adapters/zipExport"
 import { AnalysisQueue, type QueueProgress } from "@/lib/core/analysis/AnalysisQueue"
 import type { DependencyOverrides, EngineInput, EngineMod } from "@/lib/core/deps/engine"
 import type { MrVersion, ProjectLite } from "@/lib/core/modrinth/api"
-import { downloadVerified, hashBlob } from "@/lib/core/modrinth/download"
+import { downloadVerified } from "@/lib/core/modrinth/download"
 import type { DryRunReport, InstalledRef, PlanItem, PlanRoot } from "@/lib/core/modrinth/resolver"
-import {
-  rollbackJournal,
-  type SyncCallbacks,
-  type SyncPlan,
-  type SyncReport,
-  SyncTransactionManager,
-} from "@/lib/core/sync/SyncTransactionManager"
+import type { SyncCallbacks, SyncPlan, SyncReport } from "@/lib/core/sync/SyncTransactionManager"
 import { storage } from "@/lib/storage/db"
 import { EventLog, type LogEvent } from "@/lib/vfs/event-log"
 import { SnapshotManager, type SnapshotMeta, type SnapshotReason } from "@/lib/vfs/snapshot-manager"
@@ -48,6 +42,14 @@ import { checkUpdates, identify } from "./identify"
 import { runSettle, settle, stage2, start } from "./pipeline"
 import { applyPlan, planInstall, planUpdates, simulatePlan } from "./plan"
 import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
+import {
+  buildSyncPlan,
+  discardPending,
+  lastJournal,
+  revertLastSync,
+  runSync,
+  syncManager,
+} from "./sync"
 import {
   type ApplyResult,
   DEFAULT_EXCLUDES,
@@ -383,75 +385,23 @@ export class InstanceSession {
     return impactOf(this, path)
   }
 
-  // ── 2 フェーズ同期（FSA）
   syncManager() {
-    return new SyncTransactionManager(this.vfs, this.base, {
-      instanceId: this.id,
-      rollbackStore: this.rollbackStore,
-      hash: (blob) => hashBlob(blob, { urgent: true }),
-      expectedHashes: (path) => {
-        const n = this.state.nodes[path]
-        const k = this.knownHashes.get(path)
-        return n?.modrinth && k ? k : this.vfs.remoteRef(path)
-      },
-      baseline: (path) => this.baseline.get(path),
-      isScanned: (dir) => this.scanned.has(dir),
-    })
+    return syncManager(this)
   }
   buildSyncPlan(): Promise<SyncPlan> {
-    return this.syncManager().plan()
+    return buildSyncPlan(this)
   }
   async runSync(plan: SyncPlan, cb: SyncCallbacks): Promise<SyncReport> {
-    const report = await this.syncManager().run(plan, cb)
-    if (report.ok) {
-      await this.vfs.reset()
-      this.baseline.clear()
-      await this.bus.mark("SYNC", `実フォルダへ同期（${report.committed} 件）`, undefined, false)
-      this.state.events = [...this.log.list()]
-      await this.rescan()
-    }
-    if (report.rolledBack) {
-      // ロールバックで書き戻したファイルは更新日時が変わるため、基準の指紋を取り直す
-      await this.vfs.refreshBaseFingerprints()
-      this.baseline.clear()
-    }
-    this.touch("pendingCount", "events", "nodes")
-    return report
+    return runSync(this, plan, cb)
   }
   async discardPending(): Promise<void> {
-    await this.vfs.reset()
-    await this.rescan()
-    this.touch("pendingCount")
+    return discardPending(this)
   }
   lastJournal() {
-    return SyncTransactionManager.loadJournal(this.id)
+    return lastJournal(this)
   }
-  /** 直前の同期（または中断された同期）を RollbackJournal から巻き戻す */
   async revertLastSync(): Promise<string[]> {
-    const j = await this.lastJournal()
-    if (!j || j.status === "rolled-back") return ["取り消せる同期がありません"]
-    const wasCommitted = j.status === "committed"
-    const errors = await rollbackJournal(j, this.base, this.rollbackStore)
-    await storage.set("kv", `journal:${this.id}`, j)
-    if (wasCommitted && !errors.length) {
-      // 同期ごと巻き戻したので、その同期に含まれていた操作を「取り消し済み」として履歴と実状態を一致させる
-      const evs = this.log.list()
-      let i = evs.length - 1
-      while (i >= 0 && !(evs[i].type === "SYNC" && !evs[i].undone)) i--
-      for (let k = i; k >= 0; k--) {
-        const e = evs[k]
-        if (k !== i && e.type === "SYNC" && !e.undone) break
-        if (!e.undone) {
-          e.undone = true
-          await this.log.update(e)
-        }
-      }
-      this.state.events = [...evs]
-      this.touch("events")
-    }
-    this.baseline.clear()
-    await this.rescan()
-    return errors
+    return revertLastSync(this)
   }
 
   /** 通常ZIPエクスポート（軽量パックモード = 除外プリセット適用 / フルバックアップ） */
