@@ -88,7 +88,7 @@
 <a id="section-14-3"></a>
 ### 14.3 カバレッジ目標（M0 で実測し、§0.1 に従って調整する）
 
-- `src/lib/core/`・`src/lib/vfs/`・`src/lib/security/`・`src/lib/parsers/`: 行カバレッジ 90% 以上
+- `src/shared/core/`・`src/shared/infra/vfs/`・`src/shared/infra/security/`・`src/shared/lib/parsers/`: 行カバレッジ 90% 以上
 - `src/` 全体: 70% 以上
 - E2E: 主要ユースケース UC-1〜UC-4 の到達率 100%
 
@@ -112,7 +112,7 @@
 <a id="section-14-5"></a>
 ### 14.5 FSA seam と手動確認マトリクス
 
-**`fsa-adapter` seam:** 実 `FileSystemDirectoryHandle` / `FileSystemFileHandle` の I/O は `src/lib/adapters/` の `FsaAdapter` ポート（`read` / `write` / `rename` / `delete` / `list` / `stat` / 権限要求）に閉じ、**テストと E2E はこのポートをインメモリ実装に差し替えて駆動する**（AR-3 のコンポジションルート経由で登録。他の層は実 FSA を知らない）。**実 FSA が絡む挙動は CI で自動化できないため、次の手動確認に分離する。**
+**`fsa-adapter` seam:** 実 `FileSystemDirectoryHandle` / `FileSystemFileHandle` の I/O は `src/shared/infra/adapters/` の `FsaAdapter` ポート（`read` / `write` / `rename` / `delete` / `list` / `stat` / 権限要求）に閉じ、**テストと E2E はこのポートをインメモリ実装に差し替えて駆動する**（AR-3 のコンポジションルート経由で登録。他の層は実 FSA を知らない）。**実 FSA が絡む挙動は CI で自動化できないため、次の手動確認に分離する。**
 
 **手動／自動のマトリクス（閉じた集合）:**
 

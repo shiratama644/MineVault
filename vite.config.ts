@@ -14,7 +14,7 @@ export default defineConfig({
     tailwindcss(),
     viteSingleFile(),
     VitePWA({
-      // 登録は src/main.tsx の virtual:pwa-register で行う（injectRegister は使わない）。
+      // 登録は src/app/main.tsx の virtual:pwa-register で行う（injectRegister は使わない）。
       injectRegister: false,
       // マニフェストは public/manifest.webmanifest をそのまま使い、index.html から参照する。
       manifest: false,
@@ -51,7 +51,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/app/**/*.test.ts"],
     // テストのときだけ Worker プールを Node 用のシムに差し替える（tests/app/poolShim.ts）。
-    // ビルドでは本物の src/lib/workers/pool.ts を使う。
+    // ビルドでは本物の src/shared/infra/workers/pool.ts を使う。
     alias: { "@shared/infra/workers/pool": path.resolve(root, "tests/app/poolShim.ts") },
     // サンプル生成・解析・同期の待ち合わせを含むため、既定の 5 秒では足りない。
     testTimeout: 120000,
