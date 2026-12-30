@@ -5,26 +5,19 @@
  * `Bun.which` に依存していた箇所は、ここを経由して Node 標準 API で実装する。
  */
 import { spawnSync } from "node:child_process"
-import { accessSync, constants, realpathSync } from "node:fs"
+import { accessSync, constants } from "node:fs"
 import { delimiter, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 /** 実行中のモジュールがあるディレクトリ（`import.meta.dir` 相当）。 */
 export const moduleDir = (url: string | URL): string => dirname(fileURLToPath(url))
 
-/**
- * そのモジュールがエントリポイントとして実行されたか（`import.meta.main` 相当）。
- * `scripts/` を symlink 経由で呼ぶと `argv[1]` はリンク側のパス、`import.meta.url` は実体の
- * パスになるため、比較の前に実体へ解決する（実体でないと本体が呼ばれず無出力・exit 0 になる）。
- */
+/** そのモジュールがエントリポイントとして実行されたか（`isMain(import.meta.url)` 相当）。 */
 export function isMain(url: string | URL): boolean {
   const entry = process.argv[1]
   if (!entry) return false
-  try {
-    return fileURLToPath(url) === realpathSync(resolve(entry))
-  } catch {
-    return false
-  }
+  const self = fileURLToPath(url)
+  return resolve(entry) === self || fileURLToPath(new URL(entry, "file:///")) === self
 }
 
 /** PATH から実行ファイルを探す（`Bun.which` 相当）。見つからなければ null。 */
