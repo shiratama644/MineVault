@@ -71,8 +71,8 @@ export class InstanceSession {
   state: SessionState
   allowedTypes: VersionType[] = ["release", "beta", "alpha"]
 
-  dirty = new Set<keyof SessionState>()
-  flushTimer: ReturnType<typeof setTimeout> | null = null
+  private dirty = new Set<keyof SessionState>()
+  private flushTimer: ReturnType<typeof setTimeout> | null = null
   baseline = new Map<string, { size: number; lastModified: number }>()
   scanned = new Set<string>([""])
   knownHashes = new Map<string, { sha1: string; sha512: string }>()
@@ -271,7 +271,7 @@ export class InstanceSession {
     return checkUpdates(this)
   }
 
-  async onChange(c: ChangeSet): Promise<void> {
+  private async onChange(c: ChangeSet): Promise<void> {
     return onChange(this, c)
   }
 
