@@ -20,6 +20,9 @@
     // scripts/check_agents.ts invokes the CLI via an explicit node_modules path.
     "agents-md-lint",
     // src/shared/ui/iconPaths.ts を生成するためのデータ源（実行時には import しない）。
-    "@material-symbols/svg-400"
+    "@material-symbols/svg-400",
+    // DOM 環境（jsdom 等）の導入判断待ちのため、まだテストから import していない。
+    // DOM テストを書いた時点で、この行を削除する（docs/ops/testing-guide.md）。
+    "@testing-library/user-event"
   ]
 }

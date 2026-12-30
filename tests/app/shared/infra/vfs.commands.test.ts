@@ -8,7 +8,9 @@ import {
   IrreversibleError,
   VfsCommandBus,
 } from "@shared/infra/vfs/vfs-commands"
+import * as fc from "fast-check"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { type MockProxy, mock } from "vitest-mock-extended"
 
 // 実ファイル操作は MemDir（OPFS/FSA 互換のメモリ上ディレクトリ）で行う。
 // 永続化は storage が IndexedDB 不在時にメモリへ退避するため、副作用は外へ出ない。
@@ -16,26 +18,28 @@ let vfs: FsaVfs
 let undoStore: FsaVfs
 let log: EventLog
 let meta: { value: unknown }
-let changes: { change: ChangeSet; isUndo: boolean }[]
+let hooks: MockProxy<BusHooks>
 let bus: VfsCommandBus
 
-const hooks = (): BusHooks => ({
-  getMeta: () => meta.value,
-  setMeta: async (m) => {
-    meta.value = m
-  },
-  onChange: (change, _ev, isUndo) => {
-    changes.push({ change, isUndo })
-  },
-})
+/** 直近の変更通知（onChange の引数）を読む。通知が無いのはテストの前提違反なので失敗させる */
+const lastChange = (): { change: ChangeSet; isUndo: boolean } => {
+  const call = hooks.onChange.mock.lastCall
+  if (!call) throw new Error("onChange が呼ばれていません")
+  const [change, , isUndo] = call
+  return { change, isUndo }
+}
 
 beforeEach(() => {
   vfs = new FsaVfs(`vfs-${Math.random()}`, new MemDir("root"))
   undoStore = new FsaVfs(`undo-${Math.random()}`, new MemDir("undo"))
   log = new EventLog(`inst-${Math.random()}`)
   meta = { value: { name: "initial" } }
-  changes = []
-  bus = new VfsCommandBus(vfs, log, undoStore, hooks())
+  hooks = mock<BusHooks>()
+  hooks.getMeta.mockImplementation(() => meta.value)
+  hooks.setMeta.mockImplementation(async (m) => {
+    meta.value = m
+  })
+  bus = new VfsCommandBus(vfs, log, undoStore, hooks)
   vi.spyOn(console, "error").mockImplementation(() => {})
 })
 
@@ -51,10 +55,15 @@ describe("ファイル追加・上書きと Undo", () => {
       undone: false,
     })
     expect(ev.undo).toEqual([{ op: "remove", path: "mods/a.jar" }])
-    expect(changes[0]).toEqual({
+    expect(lastChange()).toEqual({
       change: { written: ["mods/a.jar"], removed: [], moved: [], meta: false },
       isUndo: false,
     })
+    expect(hooks.onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ written: ["mods/a.jar"] }),
+      expect.objectContaining({ type: "ADD_MOD", seq: 1 }),
+      false,
+    )
   })
 
   it("Blob・バイト列・文字列のいずれのデータも書き込める", async () => {
@@ -71,7 +80,7 @@ describe("ファイル追加・上書きと Undo", () => {
     const undone = await bus.undoLast()
     expect(undone?.type).toBe("EDIT_CONFIG")
     expect(await vfs.readText("config/x.txt")).toBe("before")
-    expect(changes.at(-1)).toMatchObject({ isUndo: true })
+    expect(lastChange()).toMatchObject({ isUndo: true })
   })
 
   it("フォルダを上書き対象にすると拒否し、既存の内容は変えない", async () => {
@@ -145,7 +154,7 @@ describe("更新・移動・削除", () => {
     const ev = await bus.execute({ type: "MOVE_FILE", from: "a/x.txt", to: "b/x.txt" })
     expect(ev.label).toBe("移動: a/x.txt → b/x.txt")
     expect(ev.paths).toEqual(["a/x.txt", "b/x.txt"])
-    expect(changes.at(-1)?.change.moved).toEqual([["a/x.txt", "b/x.txt"]])
+    expect(lastChange().change.moved).toEqual([["a/x.txt", "b/x.txt"]])
     await bus.undoLast()
     expect(await vfs.readText("a/x.txt")).toBe("x")
   })
@@ -237,7 +246,7 @@ describe("メタ情報（APPLY_MRPACK_META）", () => {
   it("setMeta は値を反映し、Undo で変更前の値へ戻す", async () => {
     await bus.execute({ type: "APPLY_MRPACK_META", meta: { name: "next" } })
     expect(meta.value).toEqual({ name: "next" })
-    expect(changes[0].change.meta).toBe(true)
+    expect(lastChange().change.meta).toBe(true)
     await bus.undoLast()
     expect(meta.value).toEqual({ name: "initial" })
   })
@@ -295,5 +304,30 @@ describe("IrreversibleError（Undo 不能の大容量ファイル）", () => {
     expect(e.path).toBe("saves/huge.dat")
     expect(e.bytes).toBe(300 * 1024 * 1024)
     expect(e.message).toContain("Undo 用の退避を作成できません")
+  })
+})
+
+describe("性質（fast-check）", () => {
+  it("任意のファイル名・内容の追加は、Undo で必ず元の状態（存在しない）に戻る", async () => {
+    const nameArb = fc.stringMatching(/^[a-z]{1,10}\.jar$/)
+    await fc.assert(
+      fc.asyncProperty(nameArb, fc.string({ maxLength: 40 }), async (name, body) => {
+        // 試行ごとに独立した VFS とログを使い、前の試行の状態を持ち越さない
+        const target = new FsaVfs(`v-${Math.random()}`, new MemDir("r"))
+        const fresh = new VfsCommandBus(
+          target,
+          new EventLog(`i-${Math.random()}`),
+          new FsaVfs(`u-${Math.random()}`, new MemDir("u")),
+          hooks,
+        )
+        const path = `mods/${name}`
+        await fresh.execute({ type: "ADD_MOD", path, data: body })
+        expect(await target.exists(path)).toBe(true)
+        expect(await target.readText(path)).toBe(body)
+
+        await fresh.undoLast()
+        expect(await target.exists(path)).toBe(false)
+      }),
+    )
   })
 })

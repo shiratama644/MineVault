@@ -9,7 +9,9 @@ import {
   serializeTree,
   validateConfig,
 } from "@shared/lib/parsers/configFormats"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
+import { alnumArb, configKeyArb } from "../../support/arbitraries"
 
 describe("detectFormat", () => {
   it("拡張子（大文字小文字を問わない）から形式を判定する", () => {
@@ -139,5 +141,40 @@ describe("木構造形式（JSON / JSON5 / TOML）", () => {
       JSON.stringify({ a: 1, b: [2, 3] }, null, 2),
     )
     expect(formatConfig("properties", "a=1")).toBe("a=1")
+  })
+})
+
+describe("設定ファイルの編集（性質）", () => {
+  it("編集が無ければ、行単位の書き戻しは入力をそのまま返す", () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.string({ maxLength: 30 }).filter((s) => !/[\r\n]/.test(s))),
+        (lines) => {
+          const text = lines.join("\n")
+          expect(applyKvEdits(text, new Map())).toBe(text)
+        },
+      ),
+    )
+  })
+
+  it("指定した行の値だけが変わり、キーと他の行は保たれる", () => {
+    const entry = fc.record({ key: configKeyArb, value: alnumArb })
+    fc.assert(
+      fc.property(
+        fc.array(entry, { minLength: 1, maxLength: 6 }),
+        alnumArb,
+        (entries, newValue) => {
+          const text = entries.map((e) => `${e.key}=${e.value}`).join("\n")
+          const target = entries.length - 1
+          const out = applyKvEdits(text, new Map([[target, newValue]]))
+          const parsed = parseKvLines(out)
+          expect(parsed).toHaveLength(entries.length)
+          parsed.forEach((line, i) => {
+            expect(line.key).toBe(entries[i].key)
+            expect(line.value).toBe(i === target ? newValue : entries[i].value)
+          })
+        },
+      ),
+    )
   })
 })

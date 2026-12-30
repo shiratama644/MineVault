@@ -10,6 +10,7 @@ import {
   uid,
 } from "@shared/lib/format"
 import { cn } from "@shared/lib/utils"
+import * as fc from "fast-check"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 describe("formatBytes", () => {
@@ -140,5 +141,17 @@ describe("cn（クラス名の結合と Tailwind の競合解消）", () => {
     expect(cn("p-2", false, null, "text-sm", undefined)).toBe("p-2 text-sm")
     expect(cn("p-2", "p-4")).toBe("p-4")
     expect(cn({ hidden: true, flex: false })).toBe("hidden")
+  })
+})
+
+describe("formatBytes（性質）", () => {
+  it("有限な非負の値は常に「数値 + 単位」の形になり、1024 未満はバイト表記のまま", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: Number.MAX_SAFE_INTEGER }), (n) => {
+        const out = formatBytes(n)
+        expect(out).toMatch(/^\d+(\.\d)? (B|KB|MB|GB|TB)$/)
+        if (n < 1024) expect(out).toBe(`${n} B`)
+      }),
+    )
   })
 })

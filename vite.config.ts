@@ -50,6 +50,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/app/**/*.test.ts"],
+    // 乱数の種固定など、全テスト共通の前提（tests/app/support/setup.ts）
+    setupFiles: ["tests/app/support/setup.ts"],
     // テストのときだけ Worker プールを Node 用のシムに差し替える（tests/app/poolShim.ts）。
     // ビルドでは本物の src/shared/infra/workers/pool.ts を使う。
     alias: { "@shared/infra/workers/pool": path.resolve(root, "tests/app/poolShim.ts") },

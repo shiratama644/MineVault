@@ -22,6 +22,10 @@
 - actionlint 1.7.12 と zizmor 1.31.1 は CI の `workflow-audit` で正常・負例を実行。zizmor は `--offline --min-severity medium`（通信なしの静的監査）。actionlint の配布バイナリは SHA-256 固定。ダウンロード/検査失敗はジョブ失敗。
 - OSV-Scanner v2.8.0 は `bun.lock` 全体を PR CI・毎週・手動でスキャンします。PR の dependency-review は差分を検査する別の役割。DB 通信不能・スキャン失敗を「脆弱性 0 件」と読まない。定期/手動 workflow はデフォルトブランチに反映された後に実行を確認すること。CI では Go/Cargo を必須として実ビルドのスキップを禁止します。ローカルでは両ツールがなければ 2 テストが skip になるため、CI 成功をローカルの実行済み証拠と混同しないでください。
 
+## テストの書き方
+
+テストデータ（faker・fishery）、プロパティテスト（fast-check）、モック（vitest-mock-extended・msw）の使い分けと禁止事項は [`testing-guide.md`](./testing-guide.md) を参照してください。
+
 ## テストカバレッジの計測
 
 `bun run test:coverage` で Vitest と V8 の計測を行います（出力は `coverage/`、Git 対象外）。現状の数値と未達の理由は [`coverage-2026-12-29.md`](./coverage-2026-12-29.md) を参照してください。

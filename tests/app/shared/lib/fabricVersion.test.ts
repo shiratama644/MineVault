@@ -7,7 +7,9 @@ import {
   satisfies,
   satisfiesAny,
 } from "@shared/lib/deps/fabricVersion"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
+import { semverArb } from "../../support/arbitraries"
 
 describe("parseSemVer", () => {
   it("数値の並びと prerelease を分解する（build メタデータは捨てる）", () => {
@@ -161,5 +163,27 @@ describe("satisfiesAny / describePredicates", () => {
   it("述語の一覧を人間向けの文言にする", () => {
     expect(describePredicates([])).toBe("*")
     expect(describePredicates([">=1.0", "<2.0"])).toBe(">=1.0 または <2.0")
+  })
+})
+
+describe("性質（fast-check）", () => {
+  it("compareVersions は反射的・反対称的で、推移律を満たす", () => {
+    fc.assert(
+      fc.property(semverArb, semverArb, semverArb, (a, b, c) => {
+        expect(compareVersions(a, a)).toBe(0)
+        expect(Math.sign(compareVersions(a, b))).toBe(-Math.sign(compareVersions(b, a)))
+        if (compareVersions(a, b) <= 0 && compareVersions(b, c) <= 0)
+          expect(compareVersions(a, c)).toBeLessThanOrEqual(0)
+      }),
+    )
+  })
+
+  it("述語 >=x は compareVersions による比較と一致する", () => {
+    fc.assert(
+      fc.property(semverArb, semverArb, (v, x) => {
+        expect(satisfies(v, `>=${x}`)).toBe(compareVersions(v, x) >= 0)
+        expect(satisfies(v, `<${x}`)).toBe(compareVersions(v, x) < 0)
+      }),
+    )
   })
 })

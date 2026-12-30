@@ -3,7 +3,9 @@ import {
   NonFabricError,
   parseMrpackIndex,
 } from "@shared/lib/parsers/mrpackIndex"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
+import { hexArb } from "../../../support/arbitraries"
 
 const sha1 = "a".repeat(40)
 const sha512 = "b".repeat(128)
@@ -115,3 +117,34 @@ function catchError(fn: () => unknown): unknown {
   }
   throw new Error("例外が投げられませんでした")
 }
+
+describe("parseMrpackIndex（性質）", () => {
+  const validFile = fc.record({
+    path: fc.stringMatching(/^mods\/[a-z]{1,8}\.jar$/),
+    hashes: fc.record({ sha1: hexArb(40), sha512: hexArb(128) }),
+    downloads: fc.constant(["https://cdn.example.test/a.jar"]),
+  })
+
+  it("仕様に合う index は、どんな件数・内容でも受理し、件数を保つ", () => {
+    fc.assert(
+      fc.property(fc.array(validFile, { maxLength: 8 }), (files) => {
+        const parsed = parseMrpackIndex(index({ files }))
+        expect(parsed.files).toHaveLength(files.length)
+        expect(parsed.files.map((f) => f.path)).toEqual(files.map((f) => f.path))
+      }),
+    )
+  })
+
+  it("sha1 が 40 桁でなければ、件数や内容によらず拒否する", () => {
+    fc.assert(
+      fc.property(
+        validFile,
+        fc.integer({ min: 0, max: 39 }).chain((n) => hexArb(n)),
+        (file, badSha1) => {
+          const bad = { ...file, hashes: { ...file.hashes, sha1: badSha1 } }
+          expect(() => parseMrpackIndex(index({ files: [bad] }))).toThrow(MrpackFormatError)
+        },
+      ),
+    )
+  })
+})

@@ -8,26 +8,15 @@ import {
   reverseDependents,
 } from "@shared/lib/deps/engine"
 import type { ParsedMod } from "@shared/types"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
+import { engineModFactory, parsedModFactory } from "../../support/factories"
 
-const mod = (over: Partial<ParsedMod> & { id: string }): ParsedMod => ({
-  version: "1.0.0",
-  depends: {},
-  recommends: {},
-  suggests: {},
-  breaks: {},
-  conflicts: {},
-  provides: [],
-  nested: [],
-  ...over,
-})
-
-const em = (path: string, m: ParsedMod, enabled = true): EngineMod => ({
-  path,
-  fileName: path.split("/").pop() ?? path,
-  enabled,
-  mod: m,
-})
+/** 版番号は既定で 1.0.0。期待値に現れるため、テストごとに変える場合は明示する */
+const mod = (over: Partial<ParsedMod> & { id: string }): ParsedMod =>
+  parsedModFactory.build({ version: "1.0.0", ...over })
+const em = (path: string, m: ParsedMod, enabled = true): EngineMod =>
+  engineModFactory.build({ path, fileName: path.split("/").pop(), enabled, mod: m })
 
 const input = (mods: EngineMod[], extra: Partial<EngineInput> = {}): EngineInput => ({
   mods,
@@ -261,5 +250,18 @@ describe("countMcMismatch（移行ウィザードの判定）", () => {
       em("d", mod({ id: "d" })),
     ]
     expect(countMcMismatch(mods, "1.21.11")).toBe(1)
+  })
+})
+
+describe("性質（fast-check）", () => {
+  it("無効な MOD だけの入力は、必須依存が欠けていても診断を出さない", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 6 }), (n) => {
+        const mods = Array.from({ length: n }, (_, i) =>
+          em(`mods/off${i}.jar`, mod({ id: `off${i}`, depends: { missing: ["*"] } }), false),
+        )
+        expect(diagnose(input(mods))).toEqual([])
+      }),
+    )
   })
 })

@@ -2,24 +2,12 @@ import type { EngineInput, EngineMod } from "@shared/lib/deps/engine"
 import { computeLoaderMatrix } from "@shared/lib/deps/loaderMatrix"
 import type { LoaderVersion, ParsedMod } from "@shared/types"
 import { describe, expect, it } from "vitest"
+import { engineModFactory, parsedModFactory } from "../../support/factories"
 
-const mod = (over: Partial<ParsedMod> & { id: string }): ParsedMod => ({
-  version: "1.0.0",
-  depends: {},
-  recommends: {},
-  suggests: {},
-  breaks: {},
-  conflicts: {},
-  provides: [],
-  nested: [],
-  ...over,
-})
-const em = (path: string, m: ParsedMod, enabled = true): EngineMod => ({
-  path,
-  fileName: path,
-  enabled,
-  mod: m,
-})
+const mod = (over: Partial<ParsedMod> & { id: string }): ParsedMod =>
+  parsedModFactory.build({ version: "1.0.0", ...over })
+const em = (path: string, m: ParsedMod, enabled = true): EngineMod =>
+  engineModFactory.build({ path, fileName: path, enabled, mod: m })
 const input = (mods: EngineMod[], loaderVersion: string | null = null): EngineInput => ({
   mods,
   loaderVersion,
