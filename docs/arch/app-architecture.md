@@ -25,7 +25,8 @@ IO Adapters/Workers src/lib/adapters/*  src/lib/workers/*                → Fsa
 | `lib/vfs/VfsCommandBus.ts` + `EventLog.ts` | 統一コマンドバス・イベントソーシング・Undo・任意地点復元 |
 | `lib/vfs/SnapshotManager.ts` | 自動スナップショット（idb マニフェスト + OPFS 退避） |
 | `lib/core/sync/SyncTransactionManager.ts` | 2 フェーズ同期・外部変更検知・`RollbackJournal`・補償ロールバック |
-| `lib/core/session/InstanceSession.ts` | 1 インスタンスの実行時セッション（3 段階解析・Modrinth 照合・導入・同期） |
+| `lib/core/session/InstanceSession.ts` | 1 インスタンスの実行時セッション。外部 API を保つ薄いファサードで、処理は下記の責務別モジュールへ委譲する |
+| `lib/core/session/{types,scan,analysis,pipeline,diagnostics,identify,history,content,plan,sync,export}.ts` | 型・定数、ファイル列挙、解析キュー投入、3 段階パイプライン、診断、Modrinth 照合・更新確認、履歴・Undo・スナップショット、コンテンツ操作、導入計画、2 フェーズ同期、ZIP 書き出し |
 | `lib/core/analysis/AnalysisQueue.ts` | 優先度付き解析キュー（一時停止 / キャンセル / Priority Boost） |
 | `lib/core/deps/*` | Fabric バージョン述語・依存エンジン・Fabric Loader 互換マトリクス |
 | `lib/core/modrinth/*` | API クライアント（zod 検証・レート制御・バックオフ・TTL キャッシュ）・BFS リゾルバ・検証付きダウンロード |
@@ -36,6 +37,26 @@ IO Adapters/Workers src/lib/adapters/*  src/lib/workers/*                → Fsa
 | `lib/workers/*` | `analysis` / `hash` / `zip` の 3 Worker とプール（上限 `min(hardwareConcurrency || 2, 4)`） |
 | `components/ui/*` | M3 Expressive トークン・スプリング・動的カラー・`<Icon>`・共通 UI・Wavy Progress・ライトボックス |
 | `features/*` | 5 タブとサブ画面（すべて `React.lazy`） |
+
+`InstanceSession` の分割（実測・`wc -l`）。公開 API（`InstanceSession` のメソッド名・export 名）は変更していない。
+
+| ファイル | 分割前 | 分割後 |
+| --- | ---: | ---: |
+| `session/InstanceSession.ts`（ファサード） | 1271 | 408 |
+| `session/types.ts` | — | 71 |
+| `session/scan.ts` | — | 115 |
+| `session/analysis.ts` | — | 131 |
+| `session/pipeline.ts` | — | 74 |
+| `session/diagnostics.ts` | — | 118 |
+| `session/identify.ts` | — | 109 |
+| `session/history.ts` | — | 124 |
+| `session/content.ts` | — | 245 |
+| `session/plan.ts` | — | 125 |
+| `session/sync.ts` | — | 91 |
+| `session/export.ts` | — | 20 |
+| 合計 | 1271 | 1631 |
+
+分割後の合計は、型定義・import の重複と委譲メソッドの分だけ増える。`private` だったメンバーのうち、モジュール関数から参照するもの（19 件）は型の上で public になった。外部からは従来どおり `InstanceSession` のメソッドを使う。
 
 ## 3. PathGuard（双方向）
 
