@@ -14,7 +14,7 @@
 
 ## 品質ゲートと読み取り専用レポート
 
-- `bun run check` は既存の 8 ゲート（内部リンク・Mermaid・言語・AGENTS.md・入口索引・Biome・型・テスト）、`bun run knip` は未使用コード/依存の独立ゲート。 `bun run check:install` は `node_modules` の直接依存と各パッケージの入口ファイルを検査する独立ゲート（`check` には含めない。壊れた導入は `rm -rf node_modules && bun pm cache rm && bun install --frozen-lockfile` で直す）。`bun run check:all` は `check`・`check:install`・`knip`・`build` を順に実行する。Knip 6.43.0 は Node 環境の raw transfer で仮想メモリ確保に失敗するため `KNIP_DISABLE_RAW_TRANSFER=1` を固定。設定の例外は `knip.jsonc` に理由を記載。`--fix` は使わない。
+- `bun run check` は9 ゲート（内部リンク・Mermaid・言語・AGENTS.md・入口索引・Biome・型・テスト・アプリテスト）、`bun run knip` は未使用コード/依存の独立ゲート。 `bun run check:install` は `node_modules` の直接依存と各パッケージの入口ファイルを検査する独立ゲート（`check` には含めない。壊れた導入は `rm -rf node_modules && bun pm cache rm && bun install --frozen-lockfile` で直す）。`bun run check:all` は `check`・`check:install`・`knip`・`build` を順に実行する。Knip 6.43.0 は Node 環境の raw transfer で仮想メモリ確保に失敗するため `KNIP_DISABLE_RAW_TRANSFER=1` を固定。設定の例外は `knip.jsonc` に理由を記載。`--fix` は使わない。
 - 入口索引と frontmatter は `bun run index`（`bun run check` の 1 ゲート）が検査します。同じゲートで `docs/` 配下の全 Markdown が `docs/README.md` から相対リンクでたどれるかも見ます（たどれない文書は失敗）。内部リンクのゲートは、切れたリンクに加えて文書に残った `arena/` 形式の過去ブランチ名も失敗として扱います。言語ゲートは `docs/`・`README.md`・`AGENTS.md` に日本語の文（ひらがな・カタカナ）が 1 文字も無い場合に警告を出します（失敗にはしません）。ゲートで強制されない規約と担保方法は `AGENTS.md §3.4` に一覧化しています。
 - 依存の導入は `bunfig.toml` の `[install] minimumReleaseAge = 604800`（7 日）で、公開から 7 日未満の版を入れません（サプライチェーン対策。2026-12-30 にユーザー決定で 14 日から短縮）。設定を変えるときは `AGENTS.md` §6.1 と仕様 §3.2 も同じ変更で更新します。
 - gitleaks は CI で `.gitleaks.toml` を使い、文書（`.md`）を許可リストで除外します（手順書の例示を誤検知しないため）。実 secret は文書に書かず、`.env` 等も commit しません。

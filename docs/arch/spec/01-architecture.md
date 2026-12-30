@@ -68,9 +68,9 @@
 
 - この表は**固定リストではない**。開発中に必要になったライブラリは追加してよい。追加時はこの表・§10.5 のライセンス確認・§6.5 の依存方針を同じ変更で更新する。
 
-**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.5）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`bun run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。**未導入は Playwright・fast-check のアプリ側適用・`vite-plugin-pwa`・`trustedDependencies`** です。PWA は `vite-plugin-pwa`（2.0.0）に移行済みです（T-012）。Service Worker はビルド時に生成し、同一オリジンのビルド成果物だけをプリキャッシュします。外部フォントの自前配信（T-014）と更新案内ダイアログ（T-015）は未着手です。`bunfig.toml` の `minimumReleaseAge` は導入済みです。
+**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.5）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`bun run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。**未導入は Playwright・fast-check のアプリ側適用・`trustedDependencies`・`bun audit` の CI ゲート**です（現状の依存監査は OSV-Scanner）。PWA は `vite-plugin-pwa`（2.0.0）に移行済みです（T-012）。Service Worker はビルド時に生成し、同一オリジンのビルド成果物だけをプリキャッシュします。外部フォントの自前配信（T-014）と更新案内ダイアログ（T-015）は未着手です。`bunfig.toml` の `minimumReleaseAge` は導入済みです。
 
-- ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
+- ロックファイル（`bun.lock`）をコミットし、CI では **`bun install --frozen-lockfile`** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 604800`（7 日）で遅延し、依存の自動更新 PR も「公開から 7 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 
 <a id="section-3-3"></a>
 ### 3.3 ディレクトリ構成
@@ -126,7 +126,7 @@ src/
 ├── features/     # importer, content-manager, dependency-modal, migration-wizard,
 │                 # explorer, sync-backup, editors, viewers (M6: schematic3d/, world-map/),
 │                 # (M7: saves/, world-builder/, pack-builder/, instance-register/)
-└── scripts/      # CI 用チェック（check-literal-imports.ts。`bun run` で実行）
+└── scripts/      # CI 用チェック（check-literal-imports.ts は未実装。実装時に `bun run` で実行）
 ```
 
 - **ZIP の読み込み（中央ディレクトリ解析・エントリ走査・メタデータ展開・ハッシュ計算）は `zip-read.worker.ts` 内で実行する**（NFR-P2: メインスレッドで 50 ms 超の Long Task を発生させない）。メインスレッドは進捗表示と結果の受け渡しだけを行う。`ReadableStream` の Worker 転送が使えない環境では、`arrayBuffer` 経由のフォールバック（メモリバジェット §6.3 の制約つき）に切り替える。

@@ -21,7 +21,7 @@
 
 ```bash
 bun install --frozen-lockfile   # 依存の固定導入（.githooks を自動有効化）
-bun run check                   # CI と同じ 8 ゲート（内部リンク・Mermaid・言語・AGENTS.md・索引・Biome・型・テスト）
+bun run check                   # CI と同じ 9 ゲート（内部リンク・Mermaid・言語・AGENTS.md・索引・Biome・型・テスト・アプリテスト）
 make check                      # 同じ入口の互換コマンド
 bun run knip                    # 未使用コードの独立ゲート
 bun run check:install           # 導入済み node_modules の入口ファイル検査（壊れた導入の検出）
