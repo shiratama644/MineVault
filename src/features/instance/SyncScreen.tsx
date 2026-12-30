@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState } from "react"
-import { formatBytes } from "@/core/format"
+import { ManualDownloadList } from "@/components/common"
+import { Badge, type Tone } from "@/components/ui/Badge"
+import { Button } from "@/components/ui/Button"
+import { Dialog } from "@/components/ui/Dialog"
+import { Banner, EmptyState } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { Centered } from "@/components/ui/Section"
+import { SubScreen } from "@/components/ui/SubScreen"
+import { WavyProgress } from "@/components/ui/WavyProgress"
+import { formatBytes } from "@/lib/core/format"
 import type {
   Conflict,
   ConflictDecision,
   PlannedOp,
   SyncPlan,
   SyncReport,
-} from "@/core/sync/SyncTransactionManager"
-import { cn } from "@/design/cn"
-import { Icon } from "@/design/Icon"
-import { Dialog, SubScreen } from "@/design/overlays"
-import { Badge, Banner, Button, Centered, EmptyState, type Tone } from "@/design/ui"
-import { WavyProgress } from "@/design/WavyProgress"
-import { ManualDownloadList } from "@/features/common"
-import { useInstance } from "@/store/instance"
-import { guard, useUi } from "@/store/ui"
+} from "@/lib/core/sync/SyncTransactionManager"
+import { cn } from "@/lib/utils"
+import { useInstance } from "@/stores/instance"
+import { guard, useUi } from "@/stores/ui"
 
 const OP: Record<PlannedOp["kind"], { label: string; icon: string; tone: Tone }> = {
   create: { label: "作成", icon: "add_circle", tone: "success" },

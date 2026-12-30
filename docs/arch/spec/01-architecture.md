@@ -35,7 +35,7 @@
 
 - **AR-1** 依存は上位から下位への単方向。循環は禁止。
 - **AR-2** 層 3 は `FileSystem*Handle`、hash-wasm を import しない。**zip.js は parsers のアーカイブ読み取り（`ArchiveReader`、§4.2）のために層 2 から import を許可する — アーカイブを安全な値へ変換する責務のため。書き出し（`ZipWriter`）は `zip-write.worker`（層 4）に限る。** 内容の実体解決は、層 4 が登録する `SourceRegistry`（`sourceId` → `ContentSource`）へ委譲する。**書込側も同じ抽象に含める:** 層 3 は `ContentSource`（読）と `ContentSink`（書: `write` / `rename` / `delete` の**ポート**）のみを知り、実装（FSA・OPFS・zip writer）は層 4 が `SourceRegistry` へ登録する。層 2 の `SyncTransaction` はこのポート経由で書き、AR-2・AR-3 を破らない。
-- **AR-3** UI は `adapters/` を直接 import しない。（例外: `src/app/` のコンポジションルートのみがアダプタを生成・登録できる。機能コードからの import は禁止のまま）
+- **AR-3** UI（`src/components/`・`src/features/`・`src/hooks/`・`src/stores/`・`src/App.tsx`）は `src/lib/adapters/` と `src/lib/workers/` を直接 import しない。アダプタの生成は層 2 の `src/lib/core/` 経由で行う（2026-12-30 時点で例外はない）。
 - **AR-4** すべての状態変更は `VfsCommandBus` 経由で行う（M1 から有効。§4.4）。
 - **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts` を `bun run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
 - AR-1〜AR-3 は `dependency-cruiser` を CI に組み込み、違反でビルドを失敗させる（MUST）。**現在は未導入**で、M1 で追加する。
@@ -75,27 +75,35 @@
 <a id="section-3-3"></a>
 ### 3.3 ディレクトリ構成
 
-**取り込み済み（2026-12-29）。** 受領アプリ（`upload/claude-fable-5.2-max.zip`）を展開し、`types/`・`security/`・`vfs/` を下の目標構成に合わせて分離しました（[矛盾一覧](../../audit/issues-contradiction.md) §4.4 P3 は解消）。まだ目標構成と差があるのは、`core/` の細分（`dependency-solver.ts`・`update-engine.ts` などは `core/` 配下の既存名で動作）と `scripts/`（検査はリポジトリ直下の `scripts/` に置いている）です。現状の `src/` は次のとおりです。
+**取り込み済み（2026-12-29）。** 受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、2026-12-30 に Feature-based 構造へ再編しました（仕様 §3.1 の層は `src/lib/` 配下に対応づけ）。`features/auth/`・`features/dashboard/`・`pages/`・`routes/` は、現時点で置く中身がないため作っていません（空のプレースホルダは作らない方針）。現状の `src/` は次のとおりです。
 
 ```text
 src/
-├── App.tsx, main.tsx, index.css, vite-env.d.ts
-├── app/          # AppShell, TaskBanner, pwa（Service Worker 登録）
-├── design/       # Icon, Lightbox, WavyProgress, color, fonts, iconPaths, motion, overlays, ui, cn
-├── types/        # index.ts（ドメイン型）, vfs.ts（VFS の型）
-├── security/     # path-guard.ts
-├── vfs/          # vfs-engine.ts, vfs-commands.ts, event-log.ts, snapshot-manager.ts
-├── core/         # analysis/, deps/, fabric/, instance/, modrinth/, mrpack/, session/, sync/,
-│                 # exporting.ts, format.ts, migration.ts, services.ts, system.ts
-├── parsers/      # configFormats, fabricModJson, mrpackIndex, optionsTxt
-├── workers/      # analysis, hash, pool, protocol, zip と tasks/
-├── storage/      # db.ts, opfs.ts
-├── store/        # dryrun, instance, ui
-├── features/     # common, content/, instance/, search/, settings/, worlds/
-└── adapters/     # HandleVfs, ZipArchiveVfs, zipExport
+├── App.tsx, main.tsx, vite-env.d.ts
+├── assets/          # index.css（Tailwind・テーマ変数）
+├── components/
+│   ├── ui/          # Button, Chip, Switch, TextField, Select, Segmented, Tabs, Card, Badge,
+│   │                # Feedback（Banner・Skeleton・LoadingIndicator・EmptyState）, ListRow, Section,
+│   │                # Icon, iconPaths, Lightbox, WavyProgress, OverlayRoot, BottomSheet, Dialog, SubScreen
+│   ├── layout/      # AppShell, TaskBanner
+│   └── common.tsx   # 機能共通の部品（ローカル画像・ファイル選択など）
+├── features/        # content/, instance/, search/, settings/, worlds/（タブ単位）
+├── hooks/           # useBackDismiss（戻る操作で閉じる）
+├── lib/
+│   ├── core/        # 解析・同期・インスタンス・Modrinth・mrpack（層 2）
+│   ├── parsers/     # 設定・mod メタデータの解析（層 2）
+│   ├── vfs/         # vfs-engine・vfs-commands・event-log・snapshot-manager（層 3）
+│   ├── storage/     # db.ts・opfs.ts（層 3）
+│   ├── security/    # path-guard.ts（層 3）
+│   ├── adapters/    # HandleVfs・ZipArchiveVfs・zipExport（層 4）
+│   ├── workers/     # Worker とプール・タスク（層 4）
+│   ├── theme/       # color・motion・fonts
+│   ├── connectivity.ts, utils.ts, format.ts（core/ 内）
+├── stores/          # instance, ui, dryrun（zustand）
+└── types/           # index.ts（ドメイン型）, vfs.ts（VFS の型）
 ```
 
-以下は M1 以降で埋める目標構成です（未作成のファイルを含む）。
+以下は M1 以降で埋める目標構成です（未作成のファイルを含む）。配置名は現行構成に読み替える: `app/`・`design/` は `components/` と `lib/theme/`、`store/` は `stores/`、`core/`・`parsers/`・`vfs/`・`storage/`・`security/`・`adapters/`・`workers/` は `lib/` 配下。
 
 ```text
 src/

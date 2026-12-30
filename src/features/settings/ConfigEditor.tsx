@@ -1,21 +1,16 @@
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { formatBytes } from "@/core/format"
-import { type ConfigEntry, listConfigTree, readTextFile, saveConfig } from "@/core/services"
-import { cn } from "@/design/cn"
-import { Icon } from "@/design/Icon"
-import { SubScreen } from "@/design/overlays"
-import {
-  Badge,
-  Banner,
-  Button,
-  Centered,
-  EmptyState,
-  IconButton,
-  Segmented,
-  Switch,
-  TextField,
-} from "@/design/ui"
+import { Badge } from "@/components/ui/Badge"
+import { Button, IconButton } from "@/components/ui/Button"
+import { Banner, EmptyState } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { Centered } from "@/components/ui/Section"
+import { Segmented } from "@/components/ui/Segmented"
+import { SubScreen } from "@/components/ui/SubScreen"
+import { Switch } from "@/components/ui/Switch"
+import { TextField } from "@/components/ui/TextField"
+import { formatBytes } from "@/lib/core/format"
+import { type ConfigEntry, listConfigTree, readTextFile, saveConfig } from "@/lib/core/services"
 import {
   applyKvEdits,
   type ConfigFormat,
@@ -27,9 +22,10 @@ import {
   parseTree,
   serializeTree,
   validateConfig,
-} from "@/parsers/configFormats"
-import { useInstance } from "@/store/instance"
-import { guard, useUi } from "@/store/ui"
+} from "@/lib/parsers/configFormats"
+import { cn } from "@/lib/utils"
+import { useInstance } from "@/stores/instance"
+import { guard, useUi } from "@/stores/ui"
 
 const CodeEditor = lazy(() => import("./CodeEditor"))
 const DiffPreview = lazy(() => import("./DiffPreview"))

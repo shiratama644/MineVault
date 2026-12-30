@@ -1,9 +1,9 @@
-// src/design/iconPaths.ts を @material-symbols/svg-400（rounded）から再生成する。
+// src/components/ui/iconPaths.ts を @material-symbols/svg-400（rounded）から再生成する。
 // 使い方: node scripts/gen-icons.mjs [追加するアイコン名 ...]
 import fs from "node:fs"
 
 const dir = "node_modules/@material-symbols/svg-400/rounded/"
-const out = "src/design/iconPaths.ts"
+const out = "src/components/ui/iconPaths.ts"
 const current = fs.existsSync(out) ? fs.readFileSync(out, "utf8") : ""
 const existing = current
   ? Object.keys(JSON.parse(current.slice(current.indexOf("= ") + 2).replace(/;\s*$/, "")))

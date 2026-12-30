@@ -1,5 +1,5 @@
 import { MotionConfig } from "motion/react"
-import AppShell from "@/app/AppShell"
+import AppShell from "@/components/layout/AppShell"
 
 export default function App() {
   return (

@@ -19,7 +19,7 @@
   "ignoreDependencies": [
     // scripts/check_agents.ts invokes the CLI via an explicit node_modules path.
     "agents-md-lint",
-    // src/design/iconPaths.ts を生成するためのデータ源（実行時には import しない）。
+    // src/components/ui/iconPaths.ts を生成するためのデータ源（実行時には import しない）。
     "@material-symbols/svg-400"
   ]
 }

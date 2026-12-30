@@ -1,4 +1,12 @@
 import { useCallback, useEffect, useState } from "react"
+import { ManualDownloadList } from "@/components/common"
+import { Badge, type Tone } from "@/components/ui/Badge"
+import { Button } from "@/components/ui/Button"
+import { Card } from "@/components/ui/Card"
+import { Banner } from "@/components/ui/Feedback"
+import { Centered, SectionTitle } from "@/components/ui/Section"
+import { Select } from "@/components/ui/Select"
+import { WavyProgress } from "@/components/ui/WavyProgress"
 import {
   applyMigration,
   buildMigrationPlan,
@@ -6,12 +14,9 @@ import {
   type MigrationGroup,
   type MigrationItem,
   type MigrationResult,
-} from "@/core/migration"
-import { Badge, Banner, Button, Card, Centered, SectionTitle, Select, type Tone } from "@/design/ui"
-import { WavyProgress } from "@/design/WavyProgress"
-import { ManualDownloadList } from "@/features/common"
-import { useInstance } from "@/store/instance"
-import { guard } from "@/store/ui"
+} from "@/lib/core/migration"
+import { useInstance } from "@/stores/instance"
+import { guard } from "@/stores/ui"
 import { CATEGORY_LABEL, MC_VERSION } from "@/types"
 
 const GROUPS: {

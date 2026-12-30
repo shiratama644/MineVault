@@ -46,8 +46,8 @@ export default defineConfig({
     environment: "node",
     include: ["tests/app/**/*.test.ts"],
     // テストのときだけ Worker プールを Node 用のシムに差し替える（tests/app/poolShim.ts）。
-    // ビルドでは本物の src/workers/pool.ts を使う。
-    alias: { "@/workers/pool": path.resolve(root, "tests/app/poolShim.ts") },
+    // ビルドでは本物の src/lib/workers/pool.ts を使う。
+    alias: { "@/lib/workers/pool": path.resolve(root, "tests/app/poolShim.ts") },
     // サンプル生成・解析・同期の待ち合わせを含むため、既定の 5 秒では足りない。
     testTimeout: 120000,
     hookTimeout: 120000,

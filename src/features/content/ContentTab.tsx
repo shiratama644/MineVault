@@ -1,25 +1,23 @@
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
-import { formatBytes, formatDate } from "@/core/format"
-import { copyText } from "@/core/system"
-import { cn } from "@/design/cn"
-import { Icon } from "@/design/Icon"
-import { BottomSheet, SubScreen } from "@/design/overlays"
-import {
-  Badge,
-  Button,
-  Centered,
-  Chip,
-  EmptyState,
-  IconButton,
-  Segmented,
-  Switch,
-  TextField,
-} from "@/design/ui"
-import { ContentIcon, NeedInstance, pickFiles } from "@/features/common"
-import { useDryRun } from "@/store/dryrun"
-import { useInstance } from "@/store/instance"
-import { guard, useUi } from "@/store/ui"
+import { ContentIcon, NeedInstance, pickFiles } from "@/components/common"
+import { Badge } from "@/components/ui/Badge"
+import { BottomSheet } from "@/components/ui/BottomSheet"
+import { Button, IconButton } from "@/components/ui/Button"
+import { Chip } from "@/components/ui/Chip"
+import { EmptyState } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { Centered } from "@/components/ui/Section"
+import { Segmented } from "@/components/ui/Segmented"
+import { SubScreen } from "@/components/ui/SubScreen"
+import { Switch } from "@/components/ui/Switch"
+import { TextField } from "@/components/ui/TextField"
+import { formatBytes, formatDate } from "@/lib/core/format"
+import { copyText } from "@/lib/core/system"
+import { cn } from "@/lib/utils"
+import { useDryRun } from "@/stores/dryrun"
+import { useInstance } from "@/stores/instance"
+import { guard, useUi } from "@/stores/ui"
 import {
   CATEGORIES,
   CATEGORY_LABEL,

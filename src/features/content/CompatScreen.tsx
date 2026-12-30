@@ -1,9 +1,13 @@
 import { useEffect } from "react"
-import { cn } from "@/design/cn"
-import { Icon } from "@/design/Icon"
-import { Badge, Banner, Button, Card, SectionTitle } from "@/design/ui"
-import { useInstance } from "@/store/instance"
-import { guard } from "@/store/ui"
+import { Badge } from "@/components/ui/Badge"
+import { Button } from "@/components/ui/Button"
+import { Card } from "@/components/ui/Card"
+import { Banner } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { SectionTitle } from "@/components/ui/Section"
+import { cn } from "@/lib/utils"
+import { useInstance } from "@/stores/instance"
+import { guard } from "@/stores/ui"
 import { MC_VERSION } from "@/types"
 
 /** Fabric Loader 互換マトリクス ＋ 依存関係診断の一覧 */

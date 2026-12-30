@@ -3,11 +3,11 @@
 
 import { strToU8, zipSync } from "fflate"
 import { afterAll, describe, expect, it } from "vitest"
-import { FsaVfs } from "@/adapters/HandleVfs"
-import { compareVersions, satisfies, satisfiesAny } from "@/core/deps/fabricVersion"
-import { importArchive } from "@/core/instance/manager"
-import { createSample } from "@/core/instance/sample"
-import { buildMrpack, planMrpackExport } from "@/core/mrpack/mrpack"
+import { FsaVfs } from "@/lib/adapters/HandleVfs"
+import { compareVersions, satisfies, satisfiesAny } from "@/lib/core/deps/fabricVersion"
+import { importArchive } from "@/lib/core/instance/manager"
+import { createSample } from "@/lib/core/instance/sample"
+import { buildMrpack, planMrpackExport } from "@/lib/core/mrpack/mrpack"
 import {
   backupWorld,
   listConfigTree,
@@ -18,13 +18,13 @@ import {
   readServers,
   restoreWorld,
   saveServers,
-} from "@/core/services"
-import { InstanceSession } from "@/core/session/InstanceSession"
-import { applyKvEdits, parseKvLines, validateConfig } from "@/parsers/configFormats"
-import { getOption, parseOptions, serializeOptions, setOption } from "@/parsers/optionsTxt"
-import { PathGuard } from "@/security/path-guard"
-import { MemDir } from "@/storage/opfs"
-import { handlers as zipHandlers } from "@/workers/tasks/zip"
+} from "@/lib/core/services"
+import { InstanceSession } from "@/lib/core/session/InstanceSession"
+import { applyKvEdits, parseKvLines, validateConfig } from "@/lib/parsers/configFormats"
+import { getOption, parseOptions, serializeOptions, setOption } from "@/lib/parsers/optionsTxt"
+import { PathGuard } from "@/lib/security/path-guard"
+import { MemDir } from "@/lib/storage/opfs"
+import { handlers as zipHandlers } from "@/lib/workers/tasks/zip"
 
 const ok = (cond: unknown, msg: string) => {
   expect(cond, msg).toBe(true)

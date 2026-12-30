@@ -1,25 +1,21 @@
 import { lazy, Suspense, useEffect, useState } from "react"
-import { downloadBlob, formatBytes, formatRelative } from "@/core/format"
-import { estimateStorage, fsaSupported, POOL_SIZE } from "@/core/system"
-import { cn } from "@/design/cn"
-import { Icon } from "@/design/Icon"
-import { BottomSheet, SubScreen } from "@/design/overlays"
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  Centered,
-  IconBox,
-  IconButton,
-  ListRow,
-  SectionTitle,
-  Segmented,
-  TextField,
-} from "@/design/ui"
-import { pickFiles } from "@/features/common"
-import { useInstance } from "@/store/instance"
-import { guard, useUi } from "@/store/ui"
+import { pickFiles } from "@/components/common"
+import { Badge } from "@/components/ui/Badge"
+import { BottomSheet } from "@/components/ui/BottomSheet"
+import { Button, IconButton } from "@/components/ui/Button"
+import { Card } from "@/components/ui/Card"
+import { Banner } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { IconBox, ListRow } from "@/components/ui/ListRow"
+import { Centered, SectionTitle } from "@/components/ui/Section"
+import { Segmented } from "@/components/ui/Segmented"
+import { SubScreen } from "@/components/ui/SubScreen"
+import { TextField } from "@/components/ui/TextField"
+import { downloadBlob, formatBytes, formatRelative } from "@/lib/core/format"
+import { estimateStorage, fsaSupported, POOL_SIZE } from "@/lib/core/system"
+import { cn } from "@/lib/utils"
+import { useInstance } from "@/stores/instance"
+import { guard, useUi } from "@/stores/ui"
 import { type InstanceRecord, MC_VERSION } from "@/types"
 
 const LogsScreen = lazy(() => import("./LogsScreen"))

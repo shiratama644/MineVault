@@ -5,11 +5,11 @@ Android 向け・クライアント完結型の **Minecraft Java Edition 1.21.11
 ## 1. 4 層構造（単方向依存）
 
 ```
-UI Layer            src/app/*  src/features/*  src/design/*      → store と core のみ参照
-  └ store           src/store/*（zustand: UI 状態 / インスタンス状態 / ドライラン要求）
-Application Layer   src/core/*  src/parsers/*                    → 純粋 TS（React 非依存）
-VFS & Storage Layer src/core/vfs/*  src/core/sync/*  src/storage/* → 抽象 I/O・PathGuard・CommandBus・EventLog・idb・OPFS
-IO Adapters/Workers src/adapters/*  src/workers/*                → FsaVfs / OpfsVfs / ZipArchiveVfs・解析 / ZIP / ハッシュ Worker
+UI Layer            src/components/*  src/features/*  src/hooks/*  src/assets/*  → stores と lib/core のみ参照
+  └ stores          src/stores/*（zustand: UI 状態 / インスタンス状態 / ドライラン要求）
+Application Layer   src/lib/core/*  src/lib/parsers/*                    → 純粋 TS（React 非依存）
+VFS & Storage Layer src/lib/vfs/*  src/lib/core/sync/*  src/lib/storage/* → 抽象 I/O・PathGuard・CommandBus・EventLog・idb・OPFS
+IO Adapters/Workers src/lib/adapters/*  src/lib/workers/*                → FsaVfs / OpfsVfs / ZipArchiveVfs・解析 / ZIP / ハッシュ Worker
 ```
 
 - 実行時の依存は常に上 → 下。アダプタは `core/vfs/types.ts` のポート（`InstanceVfs`）を実装する。
@@ -19,22 +19,22 @@ IO Adapters/Workers src/adapters/*  src/workers/*                → FsaVfs / Op
 
 | パス | 役割 |
 | --- | --- |
-| `core/types.ts` | `VfsNode` / `ModrinthBinding` / `MrpackFileMeta` / `FileFingerprint` などコアデータモデル |
-| `core/vfs/PathGuard.ts` | 双方向 PathGuard（`normalizeSafePath` / 隔離リスト / `resolveWithin`） |
-| `core/vfs/OverlayVfs.ts` | 作業オーバーレイ（whiteout / rename / remote 参照 / dirty 追跡 / 差分集計） |
-| `core/vfs/VfsCommandBus.ts` + `EventLog.ts` | 統一コマンドバス・イベントソーシング・Undo・任意地点復元 |
-| `core/vfs/SnapshotManager.ts` | 自動スナップショット（idb マニフェスト + OPFS 退避） |
-| `core/sync/SyncTransactionManager.ts` | 2 フェーズ同期・外部変更検知・`RollbackJournal`・補償ロールバック |
-| `core/session/InstanceSession.ts` | 1 インスタンスの実行時セッション（3 段階解析・Modrinth 照合・導入・同期） |
-| `core/analysis/AnalysisQueue.ts` | 優先度付き解析キュー（一時停止 / キャンセル / Priority Boost） |
-| `core/deps/*` | Fabric バージョン述語・依存エンジン・Fabric Loader 互換マトリクス |
-| `core/modrinth/*` | API クライアント（zod 検証・レート制御・バックオフ・TTL キャッシュ）・BFS リゾルバ・検証付きダウンロード |
-| `core/fabric/meta.ts` | Fabric Meta API クライアントとローダー自動検出 |
-| `core/mrpack/mrpack.ts` / `core/migration.ts` | `.mrpack` 厳格インポート / エクスポート / 往復検証、1.21.11 移行計画 |
-| `adapters/HandleVfs.ts` | `FsaVfs` / `OpfsVfs`（`FileSystemDirectoryHandle` 互換ハンドル上の共通実装） |
-| `adapters/ZipArchiveVfs.ts` | 読み取り専用 ZIP VFS（小: fflate / 大: zip.js） |
-| `workers/*` | `analysis` / `hash` / `zip` の 3 Worker とプール（上限 `min(hardwareConcurrency || 2, 4)`） |
-| `design/*` | M3 Expressive トークン・スプリング・動的カラー・`<Icon>`・共通 UI・Wavy Progress・ライトボックス |
+| `lib/core/types.ts` | `VfsNode` / `ModrinthBinding` / `MrpackFileMeta` / `FileFingerprint` などコアデータモデル |
+| `lib/vfs/PathGuard.ts` | 双方向 PathGuard（`normalizeSafePath` / 隔離リスト / `resolveWithin`） |
+| `lib/vfs/OverlayVfs.ts` | 作業オーバーレイ（whiteout / rename / remote 参照 / dirty 追跡 / 差分集計） |
+| `lib/vfs/VfsCommandBus.ts` + `EventLog.ts` | 統一コマンドバス・イベントソーシング・Undo・任意地点復元 |
+| `lib/vfs/SnapshotManager.ts` | 自動スナップショット（idb マニフェスト + OPFS 退避） |
+| `lib/core/sync/SyncTransactionManager.ts` | 2 フェーズ同期・外部変更検知・`RollbackJournal`・補償ロールバック |
+| `lib/core/session/InstanceSession.ts` | 1 インスタンスの実行時セッション（3 段階解析・Modrinth 照合・導入・同期） |
+| `lib/core/analysis/AnalysisQueue.ts` | 優先度付き解析キュー（一時停止 / キャンセル / Priority Boost） |
+| `lib/core/deps/*` | Fabric バージョン述語・依存エンジン・Fabric Loader 互換マトリクス |
+| `lib/core/modrinth/*` | API クライアント（zod 検証・レート制御・バックオフ・TTL キャッシュ）・BFS リゾルバ・検証付きダウンロード |
+| `lib/core/fabric/meta.ts` | Fabric Meta API クライアントとローダー自動検出 |
+| `lib/core/mrpack/mrpack.ts` / `lib/core/migration.ts` | `.mrpack` 厳格インポート / エクスポート / 往復検証、1.21.11 移行計画 |
+| `lib/adapters/HandleVfs.ts` | `FsaVfs` / `OpfsVfs`（`FileSystemDirectoryHandle` 互換ハンドル上の共通実装） |
+| `lib/adapters/ZipArchiveVfs.ts` | 読み取り専用 ZIP VFS（小: fflate / 大: zip.js） |
+| `lib/workers/*` | `analysis` / `hash` / `zip` の 3 Worker とプール（上限 `min(hardwareConcurrency || 2, 4)`） |
+| `components/ui/*` | M3 Expressive トークン・スプリング・動的カラー・`<Icon>`・共通 UI・Wavy Progress・ライトボックス |
 | `features/*` | 5 タブとサブ画面（すべて `React.lazy`） |
 
 ## 3. PathGuard（双方向）
@@ -86,7 +86,7 @@ UI → store.run(cmd) → VfsCommandBus → OverlayVfs ─┬ direct（OPFS）: 
 
 ```
 npx esbuild tests/app/core.test.ts --bundle --platform=node --format=esm \
-  --alias:@/workers/pool=./tests/app/poolShim.ts --alias:@=./src --outfile=/tmp/core-test.mjs && node /tmp/core-test.mjs
+  --alias:@/lib/workers/pool=./tests/app/poolShim.ts --alias:@=./src --outfile=/tmp/core-test.mjs && node /tmp/core-test.mjs
 ```
 
 PathGuard・バージョン述語・Zip Slip 隔離・解析パイプライン・コマンドバス / Undo・NBT・ログ解凍・ワールド復元・

@@ -3,7 +3,7 @@ import ReactMarkdown, { type Components } from "react-markdown"
 import rehypeRaw from "rehype-raw"
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize"
 import remarkGfm from "remark-gfm"
-import { useUi } from "@/store/ui"
+import { useUi } from "@/stores/ui"
 
 /**
  * カスタムサニタイズスキーマ（defaultSchema 拡張）。

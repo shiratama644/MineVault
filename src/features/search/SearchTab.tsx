@@ -1,6 +1,15 @@
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { formatCount, formatRelative } from "@/core/format"
+import { pickFiles, RemoteIcon } from "@/components/common"
+import { Badge } from "@/components/ui/Badge"
+import { BottomSheet } from "@/components/ui/BottomSheet"
+import { Button, IconButton } from "@/components/ui/Button"
+import { Chip } from "@/components/ui/Chip"
+import { Banner, EmptyState, Skeleton } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { Segmented } from "@/components/ui/Segmented"
+import { TextField } from "@/components/ui/TextField"
+import { formatCount, formatRelative } from "@/lib/core/format"
 import {
   categoryOfProjectType,
   ENVIRONMENTS,
@@ -10,25 +19,11 @@ import {
   modrinth,
   parseProjectRef,
   type SortIndex,
-} from "@/core/modrinth/api"
-import { cn } from "@/design/cn"
-import { Icon } from "@/design/Icon"
-import { BottomSheet } from "@/design/overlays"
-import {
-  Badge,
-  Banner,
-  Button,
-  Chip,
-  EmptyState,
-  IconButton,
-  Segmented,
-  Skeleton,
-  TextField,
-} from "@/design/ui"
-import { pickFiles, RemoteIcon } from "@/features/common"
-import { useDryRun } from "@/store/dryrun"
-import { useInstance } from "@/store/instance"
-import { guard, useUi } from "@/store/ui"
+} from "@/lib/core/modrinth/api"
+import { cn } from "@/lib/utils"
+import { useDryRun } from "@/stores/dryrun"
+import { useInstance } from "@/stores/instance"
+import { guard, useUi } from "@/stores/ui"
 import {
   CATEGORIES,
   CATEGORY_LABEL,

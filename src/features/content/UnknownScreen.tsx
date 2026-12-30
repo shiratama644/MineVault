@@ -1,8 +1,11 @@
-import { formatBytes } from "@/core/format"
-import { Badge, Banner, Button, Card, EmptyState } from "@/design/ui"
-import { ContentIcon } from "@/features/common"
-import { useInstance } from "@/store/instance"
-import { guard, useUi } from "@/store/ui"
+import { ContentIcon } from "@/components/common"
+import { Badge } from "@/components/ui/Badge"
+import { Button } from "@/components/ui/Button"
+import { Card } from "@/components/ui/Card"
+import { Banner, EmptyState } from "@/components/ui/Feedback"
+import { formatBytes } from "@/lib/core/format"
+import { useInstance } from "@/stores/instance"
+import { guard, useUi } from "@/stores/ui"
 import { CATEGORY_LABEL, type UnknownState } from "@/types"
 
 /** Unknown（Modrinth 未登録ファイル）整理: 個別・一括で 保持(keep) / 削除(delete) を選択する */

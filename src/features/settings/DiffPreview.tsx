@@ -1,8 +1,10 @@
 import { structuredPatch } from "diff"
 import { useMemo } from "react"
-import { cn } from "@/design/cn"
-import { BottomSheet } from "@/design/overlays"
-import { Badge, Banner, Button } from "@/design/ui"
+import { Badge } from "@/components/ui/Badge"
+import { BottomSheet } from "@/components/ui/BottomSheet"
+import { Button } from "@/components/ui/Button"
+import { Banner } from "@/components/ui/Feedback"
+import { cn } from "@/lib/utils"
 
 /** 保存前のユニファイド差分プレビュー（diff） */
 export default function DiffPreview({

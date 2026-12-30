@@ -1,19 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react"
-import { listResourcePackEntries, readTextFile, saveConfig } from "@/core/services"
-import { cn } from "@/design/cn"
-import { Icon } from "@/design/Icon"
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  Centered,
-  Chip,
-  IconButton,
-  Select,
-  Switch,
-  TextField,
-} from "@/design/ui"
+import { Badge } from "@/components/ui/Badge"
+import { Button, IconButton } from "@/components/ui/Button"
+import { Card } from "@/components/ui/Card"
+import { Chip } from "@/components/ui/Chip"
+import { Banner } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { Centered } from "@/components/ui/Section"
+import { Select } from "@/components/ui/Select"
+import { Switch } from "@/components/ui/Switch"
+import { TextField } from "@/components/ui/TextField"
+import { listResourcePackEntries, readTextFile, saveConfig } from "@/lib/core/services"
 import {
   getOption,
   KNOWN_OPTION_KEYS,
@@ -24,9 +20,10 @@ import {
   parseStringList,
   serializeOptions,
   setOption,
-} from "@/parsers/optionsTxt"
-import { useInstance } from "@/store/instance"
-import { guard } from "@/store/ui"
+} from "@/lib/parsers/optionsTxt"
+import { cn } from "@/lib/utils"
+import { useInstance } from "@/stores/instance"
+import { guard } from "@/stores/ui"
 
 const DiffPreview = lazy(() => import("./DiffPreview"))
 

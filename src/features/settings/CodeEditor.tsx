@@ -6,7 +6,7 @@ import { EditorView } from "@codemirror/view"
 import { tags as t } from "@lezer/highlight"
 import CodeMirror from "@uiw/react-codemirror"
 import { useMemo } from "react"
-import type { ConfigFormat } from "@/parsers/configFormats"
+import type { ConfigFormat } from "@/lib/parsers/configFormats"
 
 // 配色はすべてロールトークン（CSS カスタムプロパティ）経由
 const theme = EditorView.theme(

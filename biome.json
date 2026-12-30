@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!.claude", "!.agent/skills", "!.agent/workflows", "!src/index.css"]
+    "includes": ["**", "!.claude", "!.agent/skills", "!.agent/workflows", "!src/assets/index.css"]
   },
   "formatter": {
     "enabled": true,

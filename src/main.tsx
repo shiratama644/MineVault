@@ -1,10 +1,10 @@
 import { createRoot } from "react-dom/client"
-import "./index.css"
+import "./assets/index.css"
 import { registerSW } from "virtual:pwa-register"
 import App from "@/App"
-import { initConnectivity } from "@/app/connectivity"
-import { applyTheme, loadTheme } from "@/design/color"
-import { installFonts } from "@/design/fonts"
+import { initConnectivity } from "@/lib/connectivity"
+import { applyTheme, loadTheme } from "@/lib/theme/color"
+import { installFonts } from "@/lib/theme/fonts"
 
 installFonts()
 applyTheme(loadTheme())

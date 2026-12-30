@@ -1,4 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
+import { ContentIcon, LocalImage, NeedInstance, pickFiles } from "@/components/common"
+import { Badge } from "@/components/ui/Badge"
+import { Button } from "@/components/ui/Button"
+import { Card } from "@/components/ui/Card"
+import { Banner, EmptyState } from "@/components/ui/Feedback"
+import { Icon } from "@/components/ui/Icon"
+import { Centered, SectionTitle } from "@/components/ui/Section"
+import { SubScreen } from "@/components/ui/SubScreen"
+import { Switch } from "@/components/ui/Switch"
+import { displayTitle, removeWithCheck } from "@/features/content/ContentTab"
 import {
   DIFFICULTIES,
   downloadBlob,
@@ -6,7 +16,7 @@ import {
   formatDateTime,
   formatRelative,
   GAME_TYPES,
-} from "@/core/format"
+} from "@/lib/core/format"
 import {
   backupWorld,
   listWorlds,
@@ -14,25 +24,11 @@ import {
   restoreWorld,
   saveBackupInInstance,
   scanWorldDatapacks,
-} from "@/core/services"
-import { seedFromImage } from "@/design/color"
-import { Icon } from "@/design/Icon"
-import { SubScreen } from "@/design/overlays"
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  Centered,
-  EmptyState,
-  SectionTitle,
-  Switch,
-} from "@/design/ui"
-import { ContentIcon, LocalImage, NeedInstance, pickFiles } from "@/features/common"
-import { displayTitle, removeWithCheck } from "@/features/content/ContentTab"
-import { useDryRun } from "@/store/dryrun"
-import { useInstance } from "@/store/instance"
-import { guard, useUi } from "@/store/ui"
+} from "@/lib/core/services"
+import { seedFromImage } from "@/lib/theme/color"
+import { useDryRun } from "@/stores/dryrun"
+import { useInstance } from "@/stores/instance"
+import { guard, useUi } from "@/stores/ui"
 import type { WorldSummary } from "@/types"
 
 const ServersScreen = lazy(() => import("./ServersScreen"))

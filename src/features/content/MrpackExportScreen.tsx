@@ -1,24 +1,22 @@
 import { useEffect, useState } from "react"
-import { downloadBlob, formatBytes } from "@/core/format"
+import { Button } from "@/components/ui/Button"
+import { Card } from "@/components/ui/Card"
+import { Banner } from "@/components/ui/Feedback"
+import { SectionTitle } from "@/components/ui/Section"
+import { Segmented } from "@/components/ui/Segmented"
+import { Select } from "@/components/ui/Select"
+import { Switch } from "@/components/ui/Switch"
+import { TextField } from "@/components/ui/TextField"
+import { downloadBlob, formatBytes } from "@/lib/core/format"
 import {
   buildMrpack,
   EXCLUDE_PRESET,
   type MrpackExportPlan,
   planMrpackExport,
   type RoundTripResult,
-} from "@/core/mrpack/mrpack"
-import {
-  Banner,
-  Button,
-  Card,
-  SectionTitle,
-  Segmented,
-  Select,
-  Switch,
-  TextField,
-} from "@/design/ui"
-import { useInstance } from "@/store/instance"
-import { guard } from "@/store/ui"
+} from "@/lib/core/mrpack/mrpack"
+import { useInstance } from "@/stores/instance"
+import { guard } from "@/stores/ui"
 import { MC_VERSION, OVERRIDE_SCOPES } from "@/types"
 
 /** .mrpack 厳格エクスポート（除外プリセット・.jar.disabled 選択・3 層 overrides・再インポート往復検証） */
