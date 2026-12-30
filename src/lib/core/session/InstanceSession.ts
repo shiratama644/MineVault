@@ -1,5 +1,4 @@
 import { OpfsVfs } from "@/lib/adapters/HandleVfs"
-import { buildZip, type ZipBuildEntry } from "@/lib/adapters/zipExport"
 import { AnalysisQueue, type QueueProgress } from "@/lib/core/analysis/AnalysisQueue"
 import type { DependencyOverrides, EngineInput, EngineMod } from "@/lib/core/deps/engine"
 import type { MrVersion, ProjectLite } from "@/lib/core/modrinth/api"
@@ -12,16 +11,15 @@ import { SnapshotManager, type SnapshotMeta, type SnapshotReason } from "@/lib/v
 import { type ChangeSet, type VfsCommand, VfsCommandBus } from "@/lib/vfs/vfs-commands"
 import { emptyOverlayState, type OverlayState, OverlayVfs } from "@/lib/vfs/vfs-engine"
 import { POOL_SIZE } from "@/lib/workers/pool"
-import {
-  type ContentCategory,
-  type Diagnostic,
-  type InstanceRecord,
-  MRPACK_SIDE_DIR,
-  type UnknownState,
-  type VersionType,
-  type VfsNode,
+import type {
+  ContentCategory,
+  Diagnostic,
+  InstanceRecord,
+  UnknownState,
+  VersionType,
+  VfsNode,
 } from "@/types"
-import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
+import type { InstanceVfs, ProgressCb, VfsEntry } from "@/types/vfs"
 import { applyMeta, boost, cacheKey, enqueue, loadOverrides, localIcon } from "./analysis"
 import {
   destDir,
@@ -37,6 +35,7 @@ import {
   toggle,
 } from "./content"
 import { engineInput, engineMods, installedRefs, recomputeDiagnostics } from "./diagnostics"
+import { exportZip } from "./export"
 import { exec, onChange, restoreSnapshot, restoreTo, snapshot, undo } from "./history"
 import { checkUpdates, identify } from "./identify"
 import { runSettle, settle, stage2, start } from "./pipeline"
@@ -52,7 +51,6 @@ import {
 } from "./sync"
 import {
   type ApplyResult,
-  DEFAULT_EXCLUDES,
   emptyMeta,
   type InstanceMetaDoc,
   type MetaRecord,
@@ -404,13 +402,7 @@ export class InstanceSession {
     return revertLastSync(this)
   }
 
-  /** 通常ZIPエクスポート（軽量パックモード = 除外プリセット適用 / フルバックアップ） */
   async exportZip(mode: "light" | "full", onProgress?: ProgressCb): Promise<Blob> {
-    const entries: ZipBuildEntry[] = []
-    const skip = (e: VfsEntry) =>
-      e.path === MRPACK_SIDE_DIR || (mode === "light" && DEFAULT_EXCLUDES.includes(e.path))
-    for await (const f of walkFiles(this.vfs, "", skip))
-      entries.push({ name: f.path, blob: await this.vfs.readBlob(f.path) })
-    return buildZip(entries, onProgress)
+    return exportZip(this, mode, onProgress)
   }
 }
