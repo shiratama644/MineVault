@@ -1,5 +1,5 @@
-import { pickFiles } from "@shared/components/common"
 import { estimateStorage, fsaSupported, POOL_SIZE } from "@shared/core/system"
+import { pickFiles } from "@shared/lib/files"
 import { downloadBlob, formatBytes, formatRelative } from "@shared/lib/format"
 import { cn } from "@shared/lib/utils"
 import { useInstance } from "@shared/stores/instance"

@@ -1,4 +1,5 @@
-import { ManualDownloadList, RemoteIcon } from "@shared/components/common"
+import { ManualDownloadList } from "@shared/components/ManualDownloadList"
+import { RemoteIcon } from "@shared/components/media"
 import type { DryRunReport, PlanRoot } from "@shared/core/modrinth/resolver"
 import type { ApplyResult } from "@shared/core/session/InstanceSession"
 import { formatBytes } from "@shared/lib/format"

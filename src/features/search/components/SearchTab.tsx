@@ -1,4 +1,4 @@
-import { pickFiles, RemoteIcon } from "@shared/components/common"
+import { RemoteIcon } from "@shared/components/media"
 import {
   categoryOfProjectType,
   ENVIRONMENTS,
@@ -9,6 +9,7 @@ import {
   parseProjectRef,
   type SortIndex,
 } from "@shared/core/modrinth/api"
+import { pickFiles } from "@shared/lib/files"
 import { formatCount, formatRelative } from "@shared/lib/format"
 import { cn } from "@shared/lib/utils"
 import { useDryRun } from "@shared/stores/dryrun"

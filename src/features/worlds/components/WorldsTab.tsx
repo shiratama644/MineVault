@@ -1,5 +1,6 @@
-import { displayTitle, removeWithCheck } from "@features/content/components/ContentTab"
-import { ContentIcon, LocalImage, NeedInstance, pickFiles } from "@shared/components/common"
+import { displayTitle, removeWithCheck } from "@features/content"
+import { NeedInstance } from "@shared/components/gates"
+import { ContentIcon, LocalImage } from "@shared/components/media"
 import {
   backupWorld,
   listWorlds,
@@ -8,6 +9,7 @@ import {
   saveBackupInInstance,
   scanWorldDatapacks,
 } from "@shared/core/services"
+import { pickFiles } from "@shared/lib/files"
 import {
   DIFFICULTIES,
   downloadBlob,

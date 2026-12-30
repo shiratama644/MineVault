@@ -6,7 +6,7 @@ import {
   type MigrationItem,
   type MigrationResult,
 } from "@features/content/lib/migration"
-import { ManualDownloadList } from "@shared/components/common"
+import { ManualDownloadList } from "@shared/components/ManualDownloadList"
 import { useInstance } from "@shared/stores/instance"
 import { guard } from "@shared/stores/ui"
 import { CATEGORY_LABEL, MC_VERSION } from "@shared/types"

@@ -1,4 +1,4 @@
-import { ContentIcon } from "@shared/components/common"
+import { ContentIcon } from "@shared/components/media"
 import { formatBytes } from "@shared/lib/format"
 import { useInstance } from "@shared/stores/instance"
 import { guard, useUi } from "@shared/stores/ui"

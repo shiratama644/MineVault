@@ -1,4 +1,4 @@
-import { NeedInstance } from "@shared/components/common"
+import { NeedInstance } from "@shared/components/gates"
 import { clearApiCache, estimateStorage, POOL_SIZE, requestPersistence } from "@shared/core/system"
 import { formatBytes } from "@shared/lib/format"
 import { cn } from "@shared/lib/utils"

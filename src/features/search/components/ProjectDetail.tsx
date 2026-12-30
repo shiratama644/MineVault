@@ -1,5 +1,5 @@
-import { removeWithCheck, toggleWithCheck } from "@features/content/components/ContentTab"
-import { RemoteIcon } from "@shared/components/common"
+import { removeWithCheck, toggleWithCheck } from "@features/content"
+import { RemoteIcon } from "@shared/components/media"
 import { type MrProject, type MrVersion, modrinth, pickFile } from "@shared/core/modrinth/api"
 import { formatBytes, formatCount, formatDate } from "@shared/lib/format"
 import { cn } from "@shared/lib/utils"

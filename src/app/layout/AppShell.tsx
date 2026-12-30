@@ -1,4 +1,9 @@
 import { TaskBanner } from "@app/layout/TaskBanner"
+import { ContentTab, DryRunSheet } from "@features/content"
+import { InstanceTab, SyncScreen } from "@features/instance"
+import { ProjectDetail, SearchTab } from "@features/search"
+import { SettingsTab } from "@features/settings"
+import { WorldsTab } from "@features/worlds"
 import { lastUndoableEvent } from "@shared/infra/vfs/event-log"
 import { cn } from "@shared/lib/utils"
 import { useInstance } from "@shared/stores/instance"
@@ -17,15 +22,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { lazy, Suspense, useEffect, useState } from "react"
 
 // React.lazy によるルート分割（各タブ・重いUIは初回表示時に読み込む）
-const InstanceTab = lazy(() => import("@features/instance/components/InstanceTab"))
-const WorldsTab = lazy(() => import("@features/worlds/components/WorldsTab"))
-const ContentTab = lazy(() => import("@features/content/components/ContentTab"))
-const SettingsTab = lazy(() => import("@features/settings/components/SettingsTab"))
-const SearchTab = lazy(() => import("@features/search/components/SearchTab"))
 const Lightbox = lazy(() => import("@shared/components/Lightbox"))
-const ProjectDetail = lazy(() => import("@features/search/components/ProjectDetail"))
-const DryRunSheet = lazy(() => import("@features/content/components/DryRunSheet"))
-const SyncScreen = lazy(() => import("@features/instance/components/SyncScreen"))
 
 const TABS: { id: TabId; label: string; icon: string; title: string }[] = [
   { id: "instance", label: "インスタンス", icon: "deployed_code", title: "インスタンス" },

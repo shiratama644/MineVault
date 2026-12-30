@@ -1,5 +1,5 @@
 import { buildDownloadZip } from "@features/instance/lib/exporting"
-import { LocalImage } from "@shared/components/common"
+import { LocalImage } from "@shared/components/media"
 import { listScreenshots, readImage } from "@shared/core/services"
 import { downloadBlob, formatBytes } from "@shared/lib/format"
 import { cn } from "@shared/lib/utils"

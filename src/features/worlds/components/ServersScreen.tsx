@@ -1,5 +1,5 @@
-import { pickFiles } from "@shared/components/common"
 import { readServers, saveServers } from "@shared/core/services"
+import { pickFiles } from "@shared/lib/files"
 import { uid } from "@shared/lib/format"
 import { useInstance } from "@shared/stores/instance"
 import { guard } from "@shared/stores/ui"

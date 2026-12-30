@@ -1,13 +1,9 @@
 import { cn } from "@shared/lib/utils"
 import { useInstance } from "@shared/stores/instance"
-import { useUi } from "@shared/stores/ui"
-import type { ManualDownload, VfsNode } from "@shared/types"
-import { Button } from "@shared/ui/Button"
-import { EmptyState } from "@shared/ui/Feedback"
+import type { VfsNode } from "@shared/types"
 import { Icon } from "@shared/ui/Icon"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
-/** 画面内に入ったときだけ Blob を読み込み、ObjectURL はアンマウント時に必ず解放する */
 export function useLazyObjectUrl(load: (() => Promise<Blob | null>) | null, key: string) {
   const ref = useRef<HTMLDivElement>(null)
   const [url, setUrl] = useState<string | null>(null)
@@ -154,72 +150,4 @@ export function RemoteIcon({
       <Icon name="extension" />
     </span>
   )
-}
-
-export function NeedInstance({ children }: { children?: ReactNode }) {
-  const setTab = useUi((s) => s.setTab)
-  return (
-    <EmptyState
-      icon="deployed_code"
-      title="インスタンスが開かれていません"
-      action={
-        <Button icon="folder_open" onClick={() => setTab("instance")}>
-          インスタンスを開く
-        </Button>
-      }
-    >
-      {children ??
-        "「インスタンス」タブで .minecraft フォルダのマウント、または ZIP / .mrpack のインポートを行ってください。"}
-    </EmptyState>
-  )
-}
-
-/** CORS 等で自動取得できなかったファイルの「手動取得が必要」リスト */
-export function ManualDownloadList({ items }: { items: ManualDownload[] }) {
-  if (!items.length) return null
-  return (
-    <div className="rounded-lg bg-warning-container p-3 text-on-warning-container">
-      <p className="type-title emphasized">手動取得が必要（{items.length} 件）</p>
-      <ul className="mt-2 flex flex-col gap-3">
-        {items.map((m) => (
-          <li key={m.path} className="type-body">
-            <p className="font-semibold">{m.path}</p>
-            <p>{m.reason}</p>
-            <a
-              href={m.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-12 items-center gap-1 break-all underline"
-            >
-              <Icon name="open_in_new" size={18} />
-              {m.url}
-            </a>
-            {m.sha512 && (
-              <p className="break-all font-mono text-[11px] opacity-80">期待 SHA-512: {m.sha512}</p>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-export function pickFiles(accept: string, multiple = false): Promise<File[]> {
-  return new Promise((resolve) => {
-    const input = document.createElement("input")
-    input.type = "file"
-    input.accept = accept
-    input.multiple = multiple
-    input.style.display = "none"
-    document.body.appendChild(input)
-    input.onchange = () => {
-      resolve([...(input.files ?? [])])
-      input.remove()
-    }
-    input.addEventListener("cancel", () => {
-      resolve([])
-      input.remove()
-    })
-    input.click()
-  })
 }

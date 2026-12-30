@@ -1,4 +1,4 @@
-import { ManualDownloadList } from "@shared/components/common"
+import { ManualDownloadList } from "@shared/components/ManualDownloadList"
 import type {
   Conflict,
   ConflictDecision,
