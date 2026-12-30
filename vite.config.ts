@@ -53,6 +53,22 @@ export default defineConfig({
     // テストのときだけ Worker プールを Node 用のシムに差し替える（tests/app/poolShim.ts）。
     // ビルドでは本物の src/shared/infra/workers/pool.ts を使う。
     alias: { "@shared/infra/workers/pool": path.resolve(root, "tests/app/poolShim.ts") },
+    // @material/material-color-utilities は拡張子なしの相対 import を含み、Node の素の ESM では解決できない。
+    // Vite 経由で変換させる（本番ビルドは従来どおり Vite が解決するため影響なし）。
+    server: { deps: { inline: ["@material/material-color-utilities"] } },
+    // カバレッジ計測（`bun run test:coverage`）。除外は「実行時に意味を持たない起動グルー」だけに限る。
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        // Worker の起動グルー（self.onmessage への登録のみ）。中身の処理は tasks/*・protocol.ts で検証する
+        "src/shared/infra/workers/*.worker.ts",
+        // 型宣言のみ（実行コードを持たない）
+        "src/**/*.d.ts",
+      ],
+      reporter: ["text-summary", "text", "json-summary"],
+      reportsDirectory: "coverage",
+    },
     // サンプル生成・解析・同期の待ち合わせを含むため、既定の 5 秒では足りない。
     testTimeout: 120000,
     hookTimeout: 120000,

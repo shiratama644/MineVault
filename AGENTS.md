@@ -88,7 +88,7 @@ AI Agent が本プロジェクトを変更する時の**開発規約**。最優�
 | §2 の秘密情報の検査 | CI の gitleaks が検査する。ローカルの pre-commit は `.env` の混入（ファイル名）だけを見る |
 | §4.2 のコミット形式 | `.githooks/commit-msg` がローカルで検査する。CI はコミットメッセージを検証しない |
 | コミットメッセージの日本語（`.agent/rules/03_doc-style.md` §1） | `.githooks/commit-msg` が日本語・英語以外の文字を拒否する。日本語であること自体は強制しない |
-| カバレッジ 80%・E2E 必須（`.agent/rules/common/testing.md`） | 計測・実行手段が無いため未計測。導入するときに §6.1 へコマンドを追記する |
+| カバレッジ 80%・E2E 必須（`.agent/rules/common/testing.md`） | 計測手段は `bun run test:coverage`（§6.1）。現状は Statements 43.9%・Branches 30.9%・Functions 30.7%・Lines 46.3% で目標未達。UI 層の DOM テスト（jsdom 等）が未導入のため 80% は未達成 |
 | バイナリ・大きいファイルを Git に入れない（§2） | サイズ・拡張子の検査はしない。差分レビューで確認する（受領 ZIP 948 KB は追跡下） |
 | `.agent/settings.json` の妥当性 | 機械検査なし。変更時は差分レビューで確認する |
 | §5 の完了条件（clean tree・push） | 実行手順で担保。完了時に `git status` を確認する |
@@ -145,7 +145,7 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - **検証の正本**: `bun run check`（9 ゲート: 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口索引・Biome・型・テスト・アプリテスト）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index`、未使用コードは独立ゲート `bun run knip`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。
 - **Git フック**: `bun install` 後に `.githooks` を自動有効化。既存の commit-msg/pre-commit は上書きせず連鎖実行。他の実行可能フックや別の `core.hooksPath` があれば安全のため導入を停止する（詳細は `docs/ops/index.md`）。
 - **ランタイムとバージョン**: Bun 1.4.4+（`package.json` の `packageManager: bun@1.4.4`・CI と一致。記録時点の手元検証版は 1.4.5。版の正本は `packageManager`）。TypeScript 7.1.2・Biome 2.6.12・Knip 6.57.0・Zod 4.6.7。Node.js 26（Active LTS）は npm bin の回帰テスト専用。製品コードと検証スクリプトは Bun / TypeScript のみ（Python / Go / Rust は使わない）。ただし CI は回帰テストが黙って skip されるのを防ぐため、Go / Cargo / Python3 の存在を要求する（`CI_REQUIRE_NATIVE=1`。詳細は `docs/ops/index.md`）。
-- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`。整形に加えて安全な lint 修正も適用する）/ テスト `bun run test`（`bun test tests/gates`）・アプリ `bun run test:app`（Vitest）/ ビルド `bun run build`（型検査と同じ。バンドル工程は無く、製品アプリ導入時に追加する）。文書 4 検査と入口索引は `bun run check` に含む。
+- **検証コマンド**（§3.1 の正本。実物）: 型 `bun run typecheck`（`tsc --noEmit`）/ Lint・整形 `bun x biome check .`（書き込みは `bun run format`。整形に加えて安全な lint 修正も適用する）/ テスト `bun run test`（`bun test tests/gates`）・アプリ `bun run test:app`（Vitest）・カバレッジ `bun run test:coverage`（Vitest + V8。出力は `coverage/`、Git 対象外。除外は `vite.config.ts` の `test.coverage.exclude` に理由付きで限定）/ ビルド `bun run build`（型検査と同じ。バンドル工程は無く、製品アプリ導入時に追加する）。文書 4 検査と入口索引は `bun run check` に含む。
 - **補助コマンド**（ゲート外。§3.1 の記録）: Git/PR の読み取り専用レポート `bun run git:report [--json]`（`--branch` / `--repo` / `--pr` で照合）/ コミットメッセージ形式の手動検査 `bun run commit:check <メッセージファイル>`（いずれも `bun run check` には含まれない）。
 - **追加検証（未導入）**: E2E・統合テスト等の強化は導入方針・具体方式が未定（[`docs/arch/product.md`](docs/arch/product.md) §3）。導入が決まったら本節にコマンドを追記してから使う。未記録コマンドは実行しない（§3.1）。
 

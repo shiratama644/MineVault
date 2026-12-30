@@ -10,6 +10,8 @@
 /logs/
 /tmp/
 /temp/
+# カバレッジ計測の出力（bun run test:coverage）
+/coverage/
 # ローカルの生成サイト・実動作検証（公開テンプレートには含めない）
 /.tmp/
 

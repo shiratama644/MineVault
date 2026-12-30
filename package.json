@@ -27,6 +27,7 @@
     "commit:check": "bun scripts/check_commit.ts",
     "postinstall": "bun scripts/install_hooks.ts --if-git",
     "test:app": "vitest run",
+    "test:coverage": "vitest run --coverage.enabled",
     "test:app:watch": "vitest"
   },
   "dependencies": {
@@ -72,6 +73,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
+    "@vitest/coverage-v8": "5.1.2",
     "agents-md-lint": "1.1.1",
     "conventional-commits-parser": "7.1.6",
     "dependency-cruiser": "18.9.1",
