@@ -2,16 +2,9 @@ import { OpfsVfs } from "@/lib/adapters/HandleVfs"
 import { buildZip, type ZipBuildEntry } from "@/lib/adapters/zipExport"
 import { AnalysisQueue, type QueueProgress } from "@/lib/core/analysis/AnalysisQueue"
 import type { DependencyOverrides, EngineInput, EngineMod } from "@/lib/core/deps/engine"
-import { errMsg } from "@/lib/core/format"
 import type { MrVersion, ProjectLite } from "@/lib/core/modrinth/api"
-import { downloadVerified, hashBlob, ManualDownloadError } from "@/lib/core/modrinth/download"
-import {
-  type DryRunReport,
-  type InstalledRef,
-  type PlanItem,
-  type PlanRoot,
-  resolvePlan,
-} from "@/lib/core/modrinth/resolver"
+import { downloadVerified, hashBlob } from "@/lib/core/modrinth/download"
+import type { DryRunReport, InstalledRef, PlanItem, PlanRoot } from "@/lib/core/modrinth/resolver"
 import {
   rollbackJournal,
   type SyncCallbacks,
@@ -19,19 +12,16 @@ import {
   type SyncReport,
   SyncTransactionManager,
 } from "@/lib/core/sync/SyncTransactionManager"
-import { PathGuard } from "@/lib/security/path-guard"
 import { storage } from "@/lib/storage/db"
 import { EventLog, type LogEvent } from "@/lib/vfs/event-log"
 import { SnapshotManager, type SnapshotMeta, type SnapshotReason } from "@/lib/vfs/snapshot-manager"
 import { type ChangeSet, type VfsCommand, VfsCommandBus } from "@/lib/vfs/vfs-commands"
 import { emptyOverlayState, type OverlayState, OverlayVfs } from "@/lib/vfs/vfs-engine"
-import { POOL_SIZE, runTask } from "@/lib/workers/pool"
-import type { JarResult } from "@/lib/workers/tasks/analysis"
+import { POOL_SIZE } from "@/lib/workers/pool"
 import {
   type ContentCategory,
   type Diagnostic,
   type InstanceRecord,
-  type LoaderMatrix,
   MRPACK_SIDE_DIR,
   type UnknownState,
   type VersionType,
@@ -56,6 +46,7 @@ import { engineInput, engineMods, installedRefs, recomputeDiagnostics } from "./
 import { exec, onChange, restoreSnapshot, restoreTo, snapshot, undo } from "./history"
 import { checkUpdates, identify } from "./identify"
 import { runSettle, settle, stage2, start } from "./pipeline"
+import { applyPlan, planInstall, planUpdates, simulatePlan } from "./plan"
 import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
 import {
   type ApplyResult,
@@ -355,73 +346,18 @@ export class InstanceSession {
     return installVersion(this, project, version, file, category, opts)
   }
 
-  /** 追加・一括更新前のドライラン（BFS 再帰解決） */
   planInstall(roots: PlanRoot[], signal?: AbortSignal): Promise<DryRunReport> {
-    return resolvePlan(roots, this.installedRefs(), this.allowedTypes, signal)
+    return planInstall(this, roots, signal)
   }
 
   planUpdates(paths?: string[]): PlanRoot[] {
-    return Object.entries(this.state.updates)
-      .filter(([p]) => !paths || paths.includes(p))
-      .map(([p, u]) => ({
-        projectId: u.projectId,
-        versionId: u.versionId,
-        category: this.state.nodes[p]?.category ?? "mods",
-        worldId: this.state.nodes[p]?.worldId,
-        replacePath: p,
-      }))
+    return planUpdates(this, paths)
   }
 
-  /**
-   * ドライランの第2段: 導入予定 JAR を取得・解析し、ローカル依存エンジンで
-   * 「適用後の状態」を仮想評価する（fabricloader 要求・breaks・conflicts・ローダー更新提案）。
-   */
   async simulatePlan(
     items: PlanItem[],
   ): Promise<{ newIssues: Diagnostic[]; loaderAdvice: string | null }> {
-    const before = new Set(this.state.diagnostics.map((d) => d.id))
-    const mods = this.engineMods().filter((m) => !items.some((i) => i.replacePath === m.path))
-    for (const it of items) {
-      if (it.category !== "mods" || !it.selected) continue
-      try {
-        const dl = await downloadVerified([it.file.url], it.file.hashes, it.file.filename)
-        try {
-          const r = await runTask<JarResult>(
-            "analysis",
-            "jar:parse",
-            { blob: dl.blob },
-            { urgent: true },
-          )
-          if (r.mod)
-            mods.push({
-              path: `mods/${it.file.filename}`,
-              fileName: it.file.filename,
-              enabled: !it.replacePath?.endsWith(".disabled"),
-              mod: r.mod,
-            })
-        } finally {
-          await dl.dispose()
-        }
-      } catch {
-        /* 取得不可のものは Modrinth メタのみで判断 */
-      }
-    }
-    const res = await runTask<{ diagnostics: Diagnostic[]; matrix: LoaderMatrix }>(
-      "analysis",
-      "deps:diagnose",
-      { input: this.engineInput(mods), loaders: this.state.loaderVersions },
-      { urgent: true },
-    )
-    const newIssues = res.diagnostics.filter((d) => d.severity !== "info" && !before.has(d.id))
-    let loaderAdvice: string | null = null
-    const cur = this.state.record.loaderVersion
-    if (cur && res.matrix.blockedByCurrent.length) {
-      const b = res.matrix.blockedByCurrent[0]
-      loaderAdvice = res.matrix.recommended
-        ? `この変更には Fabric Loader ${b.requirement} が必要です（「${b.name}」の要求）。現在は ${cur} のため、対応する安定版 ${res.matrix.recommended} への更新を推奨します。`
-        : `この変更後は、全MODを同時に満たす Fabric Loader が存在しません（「${b.name}」が ${b.requirement} を要求）。`
-    }
-    return { newIssues, loaderAdvice }
+    return simulatePlan(this, items)
   }
 
   async applyPlan(
@@ -429,34 +365,7 @@ export class InstanceSession {
     label: string,
     onProgress?: (done: number, total: number, title: string) => void,
   ): Promise<ApplyResult> {
-    const sel = items.filter((i) => i.selected)
-    const result: ApplyResult = { ok: [], failed: [], manual: [] }
-    const replace = sel.map((i) => i.replacePath).filter((p): p is string => !!p)
-    if (replace.length)
-      await this.snapshot(label, "bulk-update", replace, [
-        ...new Set(replace.map((p) => PathGuard.dirname(p))),
-      ])
-    const group = `plan-${Date.now()}`
-    let done = 0
-    for (const it of sel) {
-      onProgress?.(done, sel.length, it.title)
-      try {
-        await this.installVersion(
-          { id: it.projectId, title: it.title, slug: it.slug, icon_url: it.iconUrl },
-          it.version,
-          it.file,
-          it.category,
-          { worldId: it.worldId, replacePath: it.replacePath, group },
-        )
-        result.ok.push(it.title)
-      } catch (e) {
-        if (e instanceof ManualDownloadError) result.manual.push(e.item)
-        else result.failed.push({ title: it.title, error: errMsg(e) })
-      }
-      done++
-    }
-    onProgress?.(done, sel.length, "")
-    return result
+    return applyPlan(this, items, label, onProgress)
   }
 
   async importLocalFiles(
