@@ -1,19 +1,13 @@
 import { OpfsVfs } from "@/lib/adapters/HandleVfs"
 import { buildZip, type ZipBuildEntry } from "@/lib/adapters/zipExport"
 import { AnalysisQueue, type QueueProgress } from "@/lib/core/analysis/AnalysisQueue"
-import {
-  type DependencyOverrides,
-  type EngineInput,
-  type EngineMod,
-  reverseDependents,
-} from "@/lib/core/deps/engine"
+import type { DependencyOverrides, EngineInput, EngineMod } from "@/lib/core/deps/engine"
 import { errMsg } from "@/lib/core/format"
-import { type MrVersion, modrinth, type ProjectLite, toBinding } from "@/lib/core/modrinth/api"
+import type { MrVersion, ProjectLite } from "@/lib/core/modrinth/api"
 import { downloadVerified, hashBlob, ManualDownloadError } from "@/lib/core/modrinth/download"
 import {
   type DryRunReport,
   type InstalledRef,
-  modrinthDependents,
   type PlanItem,
   type PlanRoot,
   resolvePlan,
@@ -45,6 +39,19 @@ import {
 } from "@/types"
 import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
 import { applyMeta, boost, cacheKey, enqueue, loadOverrides, localIcon } from "./analysis"
+import {
+  destDir,
+  findByProject,
+  impactOf,
+  importLocalFiles,
+  installVersion,
+  removeContent,
+  setJava,
+  setLoader,
+  setPinned,
+  setUnknownState,
+  toggle,
+} from "./content"
 import { engineInput, engineMods, installedRefs, recomputeDiagnostics } from "./diagnostics"
 import { exec, onChange, restoreSnapshot, restoreTo, snapshot, undo } from "./history"
 import { checkUpdates, identify } from "./identify"
@@ -302,69 +309,28 @@ export class InstanceSession {
     return restoreSnapshot(this, snap)
   }
 
-  /** 有効 / 無効切替（.jar ⇄ .jar.disabled、フォルダ型データパックは datapacks.disabled/ へ退避） */
   async toggle(path: string): Promise<void> {
-    const n = this.state.nodes[path]
-    if (!n) return
-    if (n.kind === "directory" && n.category === "datapacks") {
-      const dir = PathGuard.dirname(path)
-      const to = dir.endsWith(".disabled")
-        ? `${dir.replace(/\.disabled$/, "")}/${n.name}`
-        : `${dir}.disabled/${n.name}`
-      this.scanned.add(PathGuard.dirname(to))
-      await this.exec({
-        type: "MOVE_FILE",
-        from: path,
-        to,
-        label: `${n.isDisabledMod ? "有効化" : "無効化"}: ${n.name}`,
-      })
-      return
-    }
-    await this.exec(
-      n.name.endsWith(".disabled") ? { type: "ENABLE_MOD", path } : { type: "DISABLE_MOD", path },
-    )
+    return toggle(this, path)
   }
 
-  /** 削除（事前に自動スナップショットを作成） */
   async removeContent(paths: string[], label: string): Promise<void> {
-    const files = paths.filter((p) => this.state.nodes[p]?.kind === "file")
-    if (files.length)
-      await this.snapshot(label, "delete", files, [
-        ...new Set(files.map((p) => PathGuard.dirname(p))),
-      ])
-    for (const p of paths) await this.exec({ type: "DELETE_FILE", path: p })
+    return removeContent(this, paths, label)
   }
 
   async setPinned(path: string, pinned: boolean) {
-    const b = this.meta.bindings[path]
-    if (!b) return
-    this.meta.bindings[path] = { ...b, pinned }
-    if (pinned) delete this.state.updates[path]
-    await this.saveMeta()
-    this.refreshNodeMeta(path)
-    this.touch("updates")
-    if (!pinned) void this.checkUpdates()
+    return setPinned(this, path, pinned)
   }
 
   async setUnknownState(paths: string[], state: UnknownState) {
-    for (const p of paths) {
-      this.meta.unknown[p] = state
-      this.refreshNodeMeta(p)
-    }
-    await this.saveMeta()
+    return setUnknownState(this, paths, state)
   }
 
   async setLoader(version: string | null, mode: InstanceRecord["loaderMode"]) {
-    await this.saveRecord({
-      loaderVersion: mode === "detected" ? (this.state.record.detectedLoader ?? null) : version,
-      loaderMode: mode,
-    })
-    await this.recomputeDiagnostics()
+    return setLoader(this, version, mode)
   }
 
   async setJava(javaVersion: number) {
-    await this.saveRecord({ javaVersion })
-    await this.recomputeDiagnostics()
+    return setJava(this, javaVersion)
   }
 
   findByProject(
@@ -372,23 +338,13 @@ export class InstanceSession {
     category: ContentCategory,
     worldId?: string,
   ): VfsNode | undefined {
-    return Object.values(this.state.nodes).find(
-      (n) =>
-        n.modrinth?.projectId === projectId &&
-        n.category === category &&
-        (category !== "datapacks" || n.worldId === worldId),
-    )
+    return findByProject(this, projectId, category, worldId)
   }
 
   destDir(category: ContentCategory, worldId?: string): string {
-    return category === "datapacks"
-      ? worldId
-        ? `saves/${worldId}/datapacks`
-        : "datapacks"
-      : category
+    return destDir(category, worldId)
   }
 
-  /** CDN から取得 → SHA-512/SHA-1 検証 → コマンドバス経由で配置 */
   async installVersion(
     project: ProjectLite,
     version: MrVersion,
@@ -396,55 +352,7 @@ export class InstanceSession {
     category: ContentCategory,
     opts: { worldId?: string; replacePath?: string; group?: string; manualBlob?: Blob } = {},
   ): Promise<string> {
-    const dir = this.destDir(category, opts.worldId)
-    const existing =
-      opts.replacePath ?? this.findByProject(project.id, category, opts.worldId)?.path
-    const disabled = !!existing?.endsWith(".disabled")
-    const fileName = PathGuard.basename(PathGuard.normalizeSafePath(file.filename))
-    const newPath = PathGuard.resolveWithin(dir, `${fileName}${disabled ? ".disabled" : ""}`)
-    const dl = opts.manualBlob
-      ? { blob: opts.manualBlob, dispose: async () => undefined }
-      : await downloadVerified([file.url], file.hashes, newPath)
-    try {
-      const prev = existing ? this.meta.bindings[existing] : undefined
-      this.meta.bindings[newPath] = toBinding(project, version, category, prev?.pinned ?? false)
-      delete this.meta.unknown[newPath]
-      this.knownHashes.set(newPath, { sha1: file.hashes.sha1, sha512: file.hashes.sha512 })
-      this.scanned.add(dir)
-      if (existing) {
-        await this.exec(
-          {
-            type: "UPDATE_MOD",
-            oldPath: existing,
-            newPath,
-            data: dl.blob,
-            label: `更新: ${project.title} → ${version.version_number}`,
-          },
-          { group: opts.group },
-        )
-        if (existing !== newPath) {
-          delete this.meta.bindings[existing]
-          delete this.meta.unknown[existing]
-        }
-        delete this.state.updates[existing]
-        delete this.state.updates[newPath]
-      } else
-        await this.exec(
-          {
-            type: "ADD_MOD",
-            path: newPath,
-            data: dl.blob,
-            label: `追加: ${project.title} ${version.version_number}`,
-          },
-          { group: opts.group },
-        )
-      await this.saveMeta()
-      this.refreshNodeMeta(newPath)
-      this.touch("updates")
-      return newPath
-    } finally {
-      await dl.dispose()
-    }
+    return installVersion(this, project, version, file, category, opts)
   }
 
   /** 追加・一括更新前のドライラン（BFS 再帰解決） */
@@ -551,78 +459,19 @@ export class InstanceSession {
     return result
   }
 
-  /** ローカルファイル取り込み（ハッシュ照合 → Modrinth 紐付け＋依存チェック） */
   async importLocalFiles(
     files: File[],
     category: ContentCategory,
     worldId?: string,
   ): Promise<{ added: string[]; identified: string[]; unknown: string[]; missing: PlanRoot[] }> {
-    const out = {
-      added: [] as string[],
-      identified: [] as string[],
-      unknown: [] as string[],
-      missing: [] as PlanRoot[],
-    }
-    const dir = this.destDir(category, worldId)
-    this.scanned.add(dir)
-    const hashed = await Promise.all(
-      files.map(async (f) => ({ f, h: await hashBlob(f, { urgent: true }) })),
-    )
-    let hits: Record<string, MrVersion> = {}
-    try {
-      hits = await modrinth.versionFiles(
-        hashed.map((x) => x.h.sha512),
-        "sha512",
-      )
-    } catch {
-      /* オフライン時は Unknown として取り込み、後で照合 */
-    }
-    const projects = Object.keys(hits).length
-      ? await modrinth
-          .getProjects([...new Set(Object.values(hits).map((v) => v.project_id))])
-          .catch(() => ({}))
-      : {}
-    const installed = new Set(this.installedRefs().map((r) => r.binding.projectId))
-    for (const { f, h } of hashed) {
-      const name = PathGuard.basename(PathGuard.normalizeSafePath(f.name))
-      const path = PathGuard.resolveWithin(dir, name)
-      const v = hits[h.sha512]
-      const p = v && (projects as Record<string, ProjectLite>)[v.project_id]
-      if (v && p) {
-        this.meta.bindings[path] = toBinding(p, v, category)
-        delete this.meta.unknown[path]
-        out.identified.push(p.title)
-        installed.add(v.project_id)
-        for (const d of v.dependencies)
-          if (d.dependency_type === "required" && d.project_id && !installed.has(d.project_id))
-            out.missing.push({ projectId: d.project_id, versionId: undefined, category: "mods" })
-      } else out.unknown.push(name)
-      this.knownHashes.set(path, { sha1: h.sha1, sha512: h.sha512 })
-      await this.exec({ type: "ADD_MOD", path, data: f, label: `ローカル取り込み: ${name}` })
-      out.added.push(path)
-    }
-    out.missing = out.missing.filter(
-      (m, i, a) =>
-        !installed.has(m.projectId) && a.findIndex((x) => x.projectId === m.projectId) === i,
-    )
-    await this.saveMeta()
-    return out
+    return importLocalFiles(this, files, category, worldId)
   }
 
-  /** 無効化・削除時の逆依存による影響範囲（ローカル解析＋Modrinth メタの両面） */
   impactOf(path: string): {
     local: { path: string; name: string; via: string }[]
     remote: { path: string; name: string }[]
   } {
-    const local = reverseDependents(this.engineInput(), path)
-    const b = this.state.nodes[path]?.modrinth
-    const remote = b
-      ? modrinthDependents(b.projectId, this.installedRefs()).map((r) => ({
-          path: r.path,
-          name: r.binding.title,
-        }))
-      : []
-    return { local, remote: remote.filter((r) => !local.some((l) => l.path === r.path)) }
+    return impactOf(this, path)
   }
 
   // ── 2 フェーズ同期（FSA）
