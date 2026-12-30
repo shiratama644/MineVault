@@ -1,13 +1,15 @@
 /* コア層の結合テスト。Vitest で実行する（`bun run test:app`）。
    Worker 依存は `tests/app/poolShim.ts` に差し替える（vite.config.ts の alias）。 */
 
-import { strToU8, zipSync } from "fflate"
-import { afterAll, describe, expect, it } from "vitest"
-import { FsaVfs } from "@/lib/adapters/HandleVfs"
-import { compareVersions, satisfies, satisfiesAny } from "@/lib/core/deps/fabricVersion"
-import { importArchive } from "@/lib/core/instance/manager"
-import { createSample } from "@/lib/core/instance/sample"
-import { buildMrpack, planMrpackExport } from "@/lib/core/mrpack/mrpack"
+import {
+  getOption,
+  parseOptions,
+  serializeOptions,
+  setOption,
+} from "@features/settings/lib/optionsTxt"
+import { importArchive } from "@shared/core/instance/manager"
+import { createSample } from "@shared/core/instance/sample"
+import { buildMrpack, planMrpackExport } from "@shared/core/mrpack/mrpack"
 import {
   backupWorld,
   listConfigTree,
@@ -18,13 +20,16 @@ import {
   readServers,
   restoreWorld,
   saveServers,
-} from "@/lib/core/services"
-import { InstanceSession } from "@/lib/core/session/InstanceSession"
-import { applyKvEdits, parseKvLines, validateConfig } from "@/lib/parsers/configFormats"
-import { getOption, parseOptions, serializeOptions, setOption } from "@/lib/parsers/optionsTxt"
-import { PathGuard } from "@/lib/security/path-guard"
-import { MemDir } from "@/lib/storage/opfs"
-import { handlers as zipHandlers } from "@/lib/workers/tasks/zip"
+} from "@shared/core/services"
+import { InstanceSession } from "@shared/core/session/InstanceSession"
+import { FsaVfs } from "@shared/infra/adapters/HandleVfs"
+import { PathGuard } from "@shared/infra/security/path-guard"
+import { MemDir } from "@shared/infra/storage/opfs"
+import { handlers as zipHandlers } from "@shared/infra/workers/tasks/zip"
+import { compareVersions, satisfies, satisfiesAny } from "@shared/lib/deps/fabricVersion"
+import { applyKvEdits, parseKvLines, validateConfig } from "@shared/lib/parsers/configFormats"
+import { strToU8, zipSync } from "fflate"
+import { afterAll, describe, expect, it } from "vitest"
 
 const ok = (cond: unknown, msg: string) => {
   expect(cond, msg).toBe(true)
