@@ -37,7 +37,7 @@
 - **AR-2** 層 3 は `FileSystem*Handle`、hash-wasm を import しない。**zip.js は parsers のアーカイブ読み取り（`ArchiveReader`、§4.2）のために層 2 から import を許可する — アーカイブを安全な値へ変換する責務のため。書き出し（`ZipWriter`）は `zip-write.worker`（層 4）に限る。** 内容の実体解決は、層 4 が登録する `SourceRegistry`（`sourceId` → `ContentSource`）へ委譲する。**書込側も同じ抽象に含める:** 層 3 は `ContentSource`（読）と `ContentSink`（書: `write` / `rename` / `delete` の**ポート**）のみを知り、実装（FSA・OPFS・zip writer）は層 4 が `SourceRegistry` へ登録する。層 2 の `SyncTransaction` はこのポート経由で書き、AR-2・AR-3 を破らない。
 - **AR-3** UI（`src/components/`・`src/features/`・`src/hooks/`・`src/stores/`・`src/App.tsx`）は `src/lib/adapters/` と `src/lib/workers/` を直接 import しない。アダプタの生成は層 2 の `src/lib/core/` 経由で行う（2026-12-30 時点で例外はない）。
 - **AR-4** すべての状態変更は `VfsCommandBus` 経由で行う（M1 から有効。§4.4）。
-- **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts` を `bun run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
+- **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts`（未実装）を `bun run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
 - AR-1〜AR-3 は `dependency-cruiser` を CI に組み込み、違反でビルドを失敗させる（MUST）。**現在は未導入**で、M1 で追加する。
 - **ID の取り扱い:** 本節の規則 ID は **AR-** を用いる。PathGuard 規則 ID（§5.3、**R1〜R12**）とは別体系であり、本文中の「（R?）」参照はすべて §5.3 を指す。脅威 ID は §5.1 の **T1〜T7**。
 
@@ -58,7 +58,7 @@
 | エディタ | `@uiw/react-codemirror` | 遅延チャンク |
 | ストレージ | `idb` + OPFS |  |
 | PWA | `vite-plugin-pwa` |  |
-| テスト | Vitest、fast-check、Playwright | §14 |
+| テスト | Vitest、fast-check（現状未導入。M1 で再追加）、Playwright | §14 |
 | Schematic 3D（FR-22、M6 任意） | `Schem-at/schematic-renderer` | **AGPL-3.0**。§10.4 の方針に従う |
 | ワールドマップ MCA 読込（FR-25、M6） | `mca-json` | Anvil / NBT 読込の基盤。読み取り API に限定し、外部 `.mcc` と本仕様の上限・境界検証はアダプターで補う。現行参照版 2.0.0。ライセンスと browser bundle を M0 で確認 |
 | ワールドマップ 3D（FR-25、M6） | `deepslate` + `gl-matrix` + `minecraft-data` | `deepslate` はブロック／地形のモデル・描画、`gl-matrix` は座標変換、`minecraft-data` は版別ブロック・バイオーム情報と旧数値 ID の対応データの供給元にする。現行参照版はそれぞれ 0.27.3 / 3.4.4 / 3.120.0（2026-12-13 確認）。全依存の正確な pin、ライセンス、Worker / Vite 8 での browser bundle と版別データ網羅性は M0 で検証し、§10.5 に記録する。実行時には minecraft-data の全データを含めず、必要なブロック・バイオーム・legacy 対応表だけを生成し、対象版ごとに遅延読込する |

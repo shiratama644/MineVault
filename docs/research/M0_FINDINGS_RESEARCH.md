@@ -112,7 +112,7 @@
 
 | M1 作業区分（§13.2 準拠） | 想定工数（人日） | 内容 |
 | :-- | ---: | :-- |
-| 型・層・CI 基盤 | 8 | `VfsCommandBus` / EventLog の全経路適用、`LOAD_SUBTREE` 追記ルール固定、テスト基盤（Vitest + fast-check）の導入と§14 のユニット／プロパティテスト整備 |
+| 型・層・CI 基盤 | 8 | `VfsCommandBus` / EventLog の全経路適用、`LOAD_SUBTREE` 追記ルール固定、テスト基盤（Vitest + fast-check（2026-12-30 時点で未導入。M1 で再追加））の導入と§14 のユニット／プロパティテスト整備 |
 | 静的解析・品質ゲート | 4 | `dependency-cruiser`、Biome の AR-5 検査、Trusted Types Report-Only、仕様整合性 lint の CI 組み込み |
 | IndexedDB 基盤 | 4 | スキーマ v1 と移行関数（§4.6） |
 | デザイントークン・基盤コンポーネント | 10 | §16 のトークン基盤（カラー・タイポ・シェイプ・モーションの Tailwind テーマ化、ライト／ダーク）、基盤コンポーネント一式、headless ライブラリ採用判断 |

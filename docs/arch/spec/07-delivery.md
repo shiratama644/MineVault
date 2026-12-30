@@ -25,7 +25,7 @@
 | マイルストーン | 内容 | 到達条件（exit criteria） |
 | :-- | :-- | :-- |
 | **M0** | 検証と技術実証 | §15.2 のブロッカー検証を実施する（**先行ゲート M0a＝項目 1・2・4 と体制・工数の確定を最初に通し、M1 の着手はその通過を MUST。M0b＝残りの項目は M1 と並行可、各機能の出荷前までに通す**。§15.2 の分割）。結果は `docs/research/M0_FINDINGS_RESEARCH.md` に記録。NG 項目は撤退ラインを適用して本書を改訂（版数を上げる）。`docs/research/POSITIONING_RESEARCH.md`（未作成）・`docs/arch/compat-matrix.md`（未作成）・`pack-formats.json`（未作成）・**`game-version-dates.json`（§7.6-4。未作成）**の初版を作成。NFR-P1〜P7・**NFR-D1/D2** の実測値を取得し、未達項目を §0.1 の手順で改訂 |
-| **M1** | 基盤 | 型・層・CI 基盤。**`VfsCommandBus` を全状態変更に適用（AR-4 を有効化）**、PathGuard v2 と fast-check プロパティテスト、`dependency-cruiser`、Biome 導入と AR-5 の検査、Trusted Types の Report-Only 導入（§5.2）、IndexedDB マイグレーション基盤、**§16 のデザイントークン基盤（M3 カラー・タイポ・シェイプ・モーションの Tailwind テーマ化、ライト／ダーク）と基盤コンポーネント（ボタン・フィールド・リスト・ナビ・カード・ダイアログ・ボトムシート・スナックバー・ツールバー、フォーカストラップ含む）の実装、headless ライブラリ採用の判断**。§14 のユニット／プロパティテストが CI で通る |
+| **M1** | 基盤 | 型・層・CI 基盤。**`VfsCommandBus` を全状態変更に適用（AR-4 を有効化）**、PathGuard v2 と fast-check（M1 で再追加）によるプロパティテスト、`dependency-cruiser`、Biome 導入と AR-5 の検査、Trusted Types の Report-Only 導入（§5.2）、IndexedDB マイグレーション基盤、**§16 のデザイントークン基盤（M3 カラー・タイポ・シェイプ・モーションの Tailwind テーマ化、ライト／ダーク）と基盤コンポーネント（ボタン・フィールド・リスト・ナビ・カード・ダイアログ・ボトムシート・スナックバー・ツールバー、フォーカストラップ含む）の実装、headless ライブラリ採用の判断**。§14 のユニット／プロパティテストが CI で通る |
 | **M2** | MVP コア | FR-01〜FR-10 の P0 部分、**FR-11a（簡易書込）**、**L1 最小バックアップと最小復元（FR-17: 直前世代 1 件＋manifest、§11.3、§11.4）**、**クラッシュ復旧（FR-11a・§9.1 のジャーナル検証と復旧ダイアログ、NFR-R1）**、§16 のレスポンシブシェルの骨格。ZIP / `.mrpack` / フォルダ読み込み → 識別 → 更新・追加（依存解決）→ **反映（FR-11a）** → エクスポート。**上書き書込は復元手段（クラッシュ復旧・L1 復元）と同時に世に出す（MUST）。** UC-1〜UC-4 が E2E で通る（**MVP＝この時点で成立**。UC-1 は「反映（書込）」まで、**UC-2 は移行可否の提示まで**（確定反映は FR-24＝M3）、UC-4 は Mode B の読み込み〜出力。E2E は §14.5 の seam で駆動し、実 FSA は §14.5 の手動確認に分離） |
 | **M3** | 同期 | FR-11b（フォルダ直接同期、6 フェーズ、ジャーナル。クラッシュ復旧（FR-11a）は M2 から提供済み）、FR-24（移行の確定適用）。NFR-R2 が通る（NFR-R1 は M2 から） |
 | **M4** | エクスプローラー・エディタ | FR-12〜FR-14。Trusted Types を強制へ移行（§5.2）。NFR-P5 が通る |
@@ -38,7 +38,7 @@
 
 - `VfsCommandBus`（§4.4）と EventLog を全機能の状態変更に必須とする（AR-4）。M1 より前の暫定実装でも、M1 で全経路をコマンド化する。
 - `LOAD_SUBTREE`（§4.1）による Base 追記を含む VFS の追記専用ルールを M1 で固定する。
-- テスト基盤（Vitest + fast-check、§14）、`dependency-cruiser`、Biome の AR-5 検査（`security/noGlobalEval`・`lint/nursery/noImpliedEval`・`security/noDangerouslySetInnerHtml`＋動的 import のリテラル制約）、Trusted Types Report-Only。
+- テスト基盤（Vitest + fast-check（M1 で再追加）、§14）、`dependency-cruiser`、Biome の AR-5 検査（`security/noGlobalEval`・`lint/nursery/noImpliedEval`・`security/noDangerouslySetInnerHtml`＋動的 import のリテラル制約）、Trusted Types Report-Only。
 - IndexedDB スキーマ v1 と移行関数（§4.6）。
 - **仕様整合性 lint（§14.4）を CI に組み込む。**
 

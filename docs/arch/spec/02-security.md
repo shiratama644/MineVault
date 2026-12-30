@@ -97,7 +97,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 | R12 | アプリ領域 `.mvault/` のパス（外部入力・`.mrpack` の `overrides`・URL・ユーザー入力に由来する要求を含む。例: `overrides/.mvault/tx/...`）。**照合は比較前に NFC 正規化と Unicode 小文字化を行い、大文字小文字を区別しない**（`overrides/.MVault/…` も拒否。Windows の NTFS・macOS の APFS が大文字小文字を区別しないことへの対策） | **拒否**（取り込まない。警告を表示） | アプリ内部の書込経路（`.mvault/tx/`・`.mvault/backup/`・OPFS のアプリ領域。§4.3・§4.4・§9.1・§11.3）のみ許可。その他の要求は**拒否** |
 
 - 違反エントリは読み込みレポートの隔離リストへ記録し、VFS には載せない。R4〜R6 の警告対象は VFS に載せるが、書込・出力不可のフラグを立てる。
-- PathGuard は fast-check によるプロパティテスト（任意の Unicode、区切り混在）と既知の攻撃コーパス（Zip Slip、Zip Slip の変種、`\` 区切り変種、予約名、深さ超過）で検証する（MUST、§14）。
+- PathGuard は fast-check（現状未導入。M1 で再追加）によるプロパティテスト（任意の Unicode、区切り混在）と既知の攻撃コーパス（Zip Slip、Zip Slip の変種、`\` 区切り変種、予約名、深さ超過）で検証する（MUST、§14）。
 
 <a id="section-5-4"></a>
 ### 5.4 アーカイブ展開の上限（SEC-ARC）
