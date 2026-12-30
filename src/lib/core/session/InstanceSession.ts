@@ -59,13 +59,8 @@ import {
   type VersionType,
   type VfsNode,
 } from "@/types"
-import {
-  type InstanceVfs,
-  isNotFound,
-  type ProgressCb,
-  type VfsEntry,
-  walkFiles,
-} from "@/types/vfs"
+import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
+import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
 import {
   type ApplyResult,
   DEFAULT_EXCLUDES,
@@ -102,18 +97,18 @@ export class InstanceSession {
   state: SessionState
   allowedTypes: VersionType[] = ["release", "beta", "alpha"]
 
-  private dirty = new Set<keyof SessionState>()
-  private flushTimer: ReturnType<typeof setTimeout> | null = null
-  private baseline = new Map<string, { size: number; lastModified: number }>()
-  private scanned = new Set<string>([""])
-  private knownHashes = new Map<string, { sha1: string; sha512: string }>()
-  private loaderHints: Record<string, string> = {}
-  private depOverrides: DependencyOverrides | null = null
-  private settling = false
-  private settleAgain = false
-  private settleTimer: ReturnType<typeof setTimeout> | null = null
-  private disposed = false
-  private rollbackStore!: InstanceVfs
+  dirty = new Set<keyof SessionState>()
+  flushTimer: ReturnType<typeof setTimeout> | null = null
+  baseline = new Map<string, { size: number; lastModified: number }>()
+  scanned = new Set<string>([""])
+  knownHashes = new Map<string, { sha1: string; sha512: string }>()
+  loaderHints: Record<string, string> = {}
+  depOverrides: DependencyOverrides | null = null
+  settling = false
+  settleAgain = false
+  settleTimer: ReturnType<typeof setTimeout> | null = null
+  disposed = false
+  rollbackStore!: InstanceVfs
 
   private constructor(
     record: InstanceRecord,
@@ -199,7 +194,7 @@ export class InstanceSession {
     if (this.flushTimer || this.disposed) return
     this.flushTimer = setTimeout(() => this.flush(), 120)
   }
-  private flush() {
+  flush() {
     this.flushTimer = null
     if (this.disposed) return
     this.state.pendingCount = this.vfs.pendingCount()
@@ -237,108 +232,28 @@ export class InstanceSession {
     void this.stage2()
   }
 
-  private makeNode(e: VfsEntry, category: ContentCategory, worldId?: string): VfsNode {
-    const prev = this.state.nodes[e.path]
-    const same =
-      prev && prev.fingerprint.size === e.size && prev.fingerprint.lastModified === e.lastModified
-    const ref = this.vfs.remoteRef(e.path)
-    const known = this.knownHashes.get(e.path)
-    const dirty = this.vfs.dirtyStateOf(e.path)
-    const rec = this.state.record
-    const inDisabledDir = /\/datapacks\.disabled\//.test(e.path)
-    return {
-      id: e.path,
-      path: e.path,
-      name: e.name,
-      kind: e.kind,
-      childrenLoaded: false,
-      dirtyState: dirty,
-      originalPath: this.vfs.originalPathOf(e.path),
-      isDisabledMod: e.name.endsWith(".disabled") || inDisabledDir,
-      sourceType: ref
-        ? "remote"
-        : dirty !== "clean" && this.vfs.staged
-          ? "opfs"
-          : rec.backend === "fsa"
-            ? "fsa"
-            : rec.storageKind === "memory"
-              ? "memory"
-              : rec.origin === "mrpack"
-                ? "mrpack"
-                : rec.origin === "zip"
-                  ? "zip"
-                  : "opfs",
-      fingerprint: {
-        size: e.size,
-        lastModified: e.lastModified,
-        sha1: ref?.sha1 ?? known?.sha1 ?? (same ? prev.fingerprint.sha1 : undefined),
-        sha512: ref?.sha512 ?? known?.sha512 ?? (same ? prev.fingerprint.sha512 : undefined),
-      },
-      modrinth: this.meta.bindings[e.path],
-      mrpackMeta: this.meta.mrpackFiles[e.path],
-      unknownState: this.meta.unknown[e.path],
-      overrideScope: this.meta.scopes[e.path],
-      category,
-      worldId,
-    }
+  makeNode(e: VfsEntry, category: ContentCategory, worldId?: string): VfsNode {
+    return makeNode(this, e, category, worldId)
   }
 
-  private refreshNodeMeta(path: string) {
-    const n = this.state.nodes[path]
-    if (!n) return
-    this.state.nodes[path] = {
-      ...n,
-      modrinth: this.meta.bindings[path],
-      mrpackMeta: this.meta.mrpackFiles[path],
-      unknownState: this.meta.unknown[path],
-      overrideScope: this.meta.scopes[path],
-      dirtyState: this.vfs.dirtyStateOf(path),
-      originalPath: this.vfs.originalPathOf(path),
-    }
-    this.touch("nodes")
+  refreshNodeMeta(path: string) {
+    return refreshNodeMeta(this, path)
   }
 
   async scanDir(dir: string, category: ContentCategory, worldId?: string): Promise<VfsNode[]> {
-    let entries: VfsEntry[] = []
-    try {
-      entries = await this.vfs.list(dir)
-    } catch (e) {
-      if (!isNotFound(e)) throw e
-    }
-    this.scanned.add(dir)
-    const keep = new Set<string>()
-    const out: VfsNode[] = []
-    for (const e of entries) {
-      if (!isContentFile(category, e.name, e.kind)) continue
-      keep.add(e.path)
-      const node = this.makeNode(e, category, worldId)
-      this.state.nodes[e.path] = node
-      out.push(node)
-      if (!e.remote && e.kind === "file" && this.vfs.dirtyStateOf(e.path) === "clean")
-        this.baseline.set(e.path, { size: e.size, lastModified: e.lastModified })
-    }
-    for (const p of Object.keys(this.state.nodes))
-      if (PathGuard.dirname(p) === dir && !keep.has(p)) delete this.state.nodes[p]
-    this.touch("nodes")
-    return out
+    return scanDir(this, dir, category, worldId)
   }
 
   markScanned(dir: string) {
-    this.scanned.add(dir)
+    return markScanned(this, dir)
   }
 
   async rescan(): Promise<void> {
-    this.state.rootEntries = await this.vfs.list("")
-    for (const dir of [...this.scanned]) {
-      const c = categoryOfPath(`${dir}/x`)
-      if (c) for (const n of await this.scanDir(dir, c.category, c.worldId)) this.enqueue(n)
-    }
-    this.touch("rootEntries")
-    this.settle()
+    return rescan(this)
   }
 
   // ── Stage 2 / 3: バックグラウンド解析
-  private async stage2() {
+  async stage2() {
     try {
       const det = await detectLoader(this.vfs)
       const rec = this.state.record
@@ -356,7 +271,7 @@ export class InstanceSession {
     this.settle()
   }
 
-  private async loadOverrides() {
+  async loadOverrides() {
     try {
       this.depOverrides = JSON.parse(
         await this.vfs.readText("config/fabric_loader_dependencies.json"),
@@ -366,11 +281,11 @@ export class InstanceSession {
     }
   }
 
-  private cacheKey(kind: "m" | "h", n: VfsNode) {
+  cacheKey(kind: "m" | "h", n: VfsNode) {
     return `${this.id}|${kind}|${n.path}|${n.fingerprint.size}|${n.fingerprint.lastModified ?? 0}`
   }
 
-  private applyMeta(path: string, rec: MetaRecord) {
+  applyMeta(path: string, rec: MetaRecord) {
     if (rec.mod) this.state.modMeta[path] = rec.mod
     else delete this.state.modMeta[path]
     if (rec.pack) this.state.packMeta[path] = rec.pack
@@ -480,7 +395,7 @@ export class InstanceSession {
     if (this.settleTimer) clearTimeout(this.settleTimer)
     this.settleTimer = setTimeout(() => void this.runSettle(), 250)
   }
-  private async runSettle() {
+  async runSettle() {
     if (this.disposed) return
     if (this.settling) {
       this.settleAgain = true
@@ -718,7 +633,7 @@ export class InstanceSession {
   }
 
   // ── コマンド実行と変更追従
-  private async onChange(c: ChangeSet): Promise<void> {
+  async onChange(c: ChangeSet): Promise<void> {
     const st = this.state
     for (const [f, t] of c.moved) {
       for (const rec of [
@@ -1140,7 +1055,7 @@ export class InstanceSession {
   }
 
   // ── 2 フェーズ同期（FSA）
-  private syncManager() {
+  syncManager() {
     return new SyncTransactionManager(this.vfs, this.base, {
       instanceId: this.id,
       rollbackStore: this.rollbackStore,
