@@ -2,7 +2,6 @@ import { OpfsVfs } from "@/lib/adapters/HandleVfs"
 import { buildZip, type ZipBuildEntry } from "@/lib/adapters/zipExport"
 import { AnalysisQueue, type QueueProgress } from "@/lib/core/analysis/AnalysisQueue"
 import {
-  countMcMismatch,
   type DependencyOverrides,
   type EngineInput,
   type EngineMod,
@@ -59,6 +58,7 @@ import {
 } from "@/types"
 import { type InstanceVfs, type ProgressCb, type VfsEntry, walkFiles } from "@/types/vfs"
 import { applyMeta, boost, cacheKey, enqueue, loadOverrides, localIcon } from "./analysis"
+import { engineInput, engineMods, installedRefs, recomputeDiagnostics } from "./diagnostics"
 import { runSettle, settle, stage2, start } from "./pipeline"
 import { makeNode, markScanned, refreshNodeMeta, rescan, scanDir } from "./scan"
 import {
@@ -276,112 +276,17 @@ export class InstanceSession {
   }
 
   engineMods(): EngineMod[] {
-    return Object.values(this.state.nodes)
-      .filter((n) => n.category === "mods" && this.state.modMeta[n.path])
-      .map((n) => ({
-        path: n.path,
-        fileName: n.name,
-        enabled: !n.isDisabledMod,
-        mod: this.state.modMeta[n.path],
-      }))
+    return engineMods(this)
   }
   engineInput(mods = this.engineMods()): EngineInput {
-    const r = this.state.record
-    return {
-      mods,
-      loaderVersion: r.loaderVersion,
-      javaVersion: r.javaVersion,
-      mcVersion: MC_VERSION,
-      overrides: this.depOverrides,
-    }
+    return engineInput(this, mods)
   }
   installedRefs(): InstalledRef[] {
-    return Object.values(this.state.nodes)
-      .filter((n) => n.modrinth)
-      .map((n) => ({ path: n.path, enabled: !n.isDisabledMod, binding: n.modrinth! }))
+    return installedRefs(this)
   }
 
   async recomputeDiagnostics(): Promise<void> {
-    const mods = this.engineMods()
-    let diagnostics: Diagnostic[] = []
-    try {
-      const res = await runTask<{ diagnostics: Diagnostic[]; matrix: LoaderMatrix }>(
-        "analysis",
-        "deps:diagnose",
-        { input: this.engineInput(mods), loaders: this.state.loaderVersions },
-        { urgent: true },
-      )
-      diagnostics = res.diagnostics
-      this.state.matrix = res.matrix
-    } catch {
-      /* noop */
-    }
-    // Modrinth メタデータ側の常時診断（重複 projectId / 欠落 required / 有効な incompatible ペア）
-    const refs = this.installedRefs().filter((r) => r.enabled && r.binding.category === "mods")
-    const byProject = new Map<string, InstalledRef[]>()
-    for (const r of refs)
-      byProject.set(r.binding.projectId, [...(byProject.get(r.binding.projectId) ?? []), r])
-    const localDup = new Set(diagnostics.filter((d) => d.kind === "duplicate").map((d) => d.path))
-    for (const [pid, list] of byProject) {
-      if (list.length > 1 && !list.some((l) => localDup.has(l.path)))
-        diagnostics.push({
-          id: `dup-project|${pid}`,
-          severity: "warning",
-          kind: "duplicate",
-          path: list[0].path,
-          modName: list[0].binding.title,
-          found: list.map((l) => PathGuard.basename(l.path)).join(" / "),
-          message: `「${list[0].binding.title}」（同一 Modrinth プロジェクト）が ${list.length} 個重複して有効になっています`,
-        })
-    }
-    const localMissing = diagnostics.some((d) => d.kind === "missing-required")
-    for (const r of refs) {
-      for (const dep of r.binding.dependencies) {
-        if (!dep.project_id) continue
-        if (dep.dependency_type === "incompatible" && byProject.has(dep.project_id)) {
-          diagnostics.push({
-            id: `incompat|${r.binding.projectId}|${dep.project_id}`,
-            severity: "error",
-            kind: "incompatible-pair",
-            path: r.path,
-            modName: r.binding.title,
-            targetId: dep.project_id,
-            message: `「${r.binding.title}」と「${byProject.get(dep.project_id)![0].binding.title}」は Modrinth 上で非互換（incompatible）と宣言されています`,
-          })
-        }
-        if (
-          dep.dependency_type === "required" &&
-          !this.installedRefs().some((x) => x.binding.projectId === dep.project_id) &&
-          !localMissing &&
-          this.state.identifyState === "done"
-        ) {
-          diagnostics.push({
-            id: `mr-missing|${r.binding.projectId}|${dep.project_id}`,
-            severity: "warning",
-            kind: "missing-required",
-            path: r.path,
-            modName: r.binding.title,
-            targetId: dep.project_id,
-            message: `「${r.binding.title}」が必須とする Modrinth プロジェクト（${dep.project_id}）が未導入の可能性があります`,
-          })
-        }
-      }
-    }
-    for (const [path, hint] of Object.entries(this.loaderHints)) {
-      const n = this.state.nodes[path]
-      if (n && !n.isDisabledMod)
-        diagnostics.push({
-          id: `nonfabric|${path}`,
-          severity: "error",
-          kind: "non-fabric",
-          path,
-          modName: n.name,
-          message: `「${n.name}」は ${hint} 向けMODです。本アプリ・本インスタンスは Fabric 専用のため非対応です`,
-        })
-    }
-    this.state.diagnostics = diagnostics
-    this.state.mcMismatch = countMcMismatch(mods, MC_VERSION)
-    this.touch("diagnostics", "matrix", "mcMismatch")
+    return recomputeDiagnostics(this)
   }
 
   /** ハッシュ → Modrinth バージョンの一括照会。未登録は unknownState: 'pending' として整理対象にする */
