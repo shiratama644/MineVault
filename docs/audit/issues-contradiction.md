@@ -288,6 +288,7 @@ ZIP は展開せず中身だけを確認した（`unzip -l` / `unzip -p`）。**
 | 2026-12-29 | P 群の決定と A7 の注記 | 仕様は Vite 8・Vitest・`zod`・`nbtify` に更新（`valibot` / `prismarine-nbt` を変更）。未作成の参照先に「（未作成）」を付与。名称は MineVault に統一 |
 | 2026-12-29 | E1・E7・E8 の検査を実装 | `check_doc_links.ts`（`arena/` 形式の検出）、`check_index.ts`（`docs/` 全体の到達性）、`check_language.ts`（日本語の文が無い文書の警告）。回帰テスト 5 件を追加し `bun run check` = OK（70 pass / 2 skip / 0 fail） |
 | 2026-12-29 | docs の実態照合（`architecture.md` §1・`app-architecture.md`・`spec/01-architecture.md` AR-3・`task-list.md` T-017） | `architecture.md` §1 は実物と一致（`1aada6b` で修正済み）。`app-architecture.md` の `session/` 13 ファイルは実在、行数表のみ実測へ更新（`host.ts` を追加）。AR-3 の記述は「例外なし」「dependency-cruiser 未導入」が実態と不一致 → 修正。違反 1 件: `src/features/instance/lib/exporting.ts` が `@shared/infra/adapters/zipExport` を直接 import。**同日に修正済み**（`src/shared/core/zip.ts` 経由）、AR-3 を depcruise で検査する規則を追加。`task-list.md` T-017 の DOM テストは記録済み（前回の「未記録」判定は誤り）。 |
+| 2027-01-02 | OSV 除外の解消 | クールダウン明け。`glob` の override を 15.0.14 に変更し minimatch は 11.0.27 に解決。`osv-scanner.toml` を削除（有効な advisory 0 件）。`check:all` は exit 0（PWA ビルドを含む）。|
 
 - 実行環境: Bun 1.5.0（`packageManager` は `bun@1.4.4`）、`bun install --frozen-lockfile` 成功（128 packages）。
 - skip 2 件は Go / Rust のネイティブビルドを使うテストで、CI では `CI_REQUIRE_NATIVE=1` により skip できない（M10 の背景）。
