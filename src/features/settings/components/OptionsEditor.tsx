@@ -157,11 +157,20 @@ export default function OptionsEditor() {
   const [doc, setDoc] = useState<OptionsDoc | null>(null)
   const [available, setAvailable] = useState<string[]>([])
   const [diff, setDiff] = useState(false)
+  // 読み込み失敗（guard が undefined を返す）。「ファイルなし」(null) とは区別し、表示も保存もさせない
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const load = useCallback(async () => {
     if (!session) return
     const text = await guard(() => readTextFile(session, "options.txt"))
-    setOriginal(text ?? null)
+    if (text === undefined) {
+      setLoadFailed(true)
+      setOriginal(undefined)
+      setDoc(null)
+      return
+    }
+    setLoadFailed(false)
+    setOriginal(text)
     setDoc(parseOptions(text ?? ""))
     setAvailable((await guard(() => listResourcePackEntries(session))) ?? [])
   }, [session])
@@ -171,6 +180,23 @@ export default function OptionsEditor() {
 
   const serialized = useMemo(() => (doc ? serializeOptions(doc) : ""), [doc])
   if (!session) return null
+  if (loadFailed) {
+    return (
+      <div className="px-4 pt-1">
+        <Banner
+          tone="error"
+          title="options.txt を読み込めませんでした"
+          actions={
+            <Button variant="tonal" icon="refresh" onClick={() => void load()}>
+              再読み込み
+            </Button>
+          }
+        >
+          ファイルを開けなかったため、内容は表示せず保存もできません。
+        </Banner>
+      </div>
+    )
+  }
   if (original === undefined || !doc) return <Centered />
   const dirty = serialized !== (original ?? "")
   const set = (k: string, v: string) => setDoc((d) => (d ? setOption(d, k, v) : d))
