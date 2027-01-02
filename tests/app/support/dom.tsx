@@ -9,6 +9,22 @@ import { cleanup, type RenderOptions, type RenderResult, render } from "@testing
 import type { ReactElement, ReactNode } from "react"
 import { afterEach } from "vitest"
 
+/**
+ * jsdom に無いブラウザ API の最小スタブ（描画の大きさや可視判定は行わない）。
+ * 外部通信ではなく、コンポーネントが参照しても例外にならないための環境補完。
+ */
+class NoopObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = NoopObserver as unknown as typeof ResizeObserver
+}
+if (typeof globalThis.IntersectionObserver === "undefined") {
+  globalThis.IntersectionObserver = NoopObserver as unknown as typeof IntersectionObserver
+}
+
 let overlayRoot: HTMLElement | null = null
 
 /** Dialog / BottomSheet が描画先を持てるよう、アプリフレームと同じくオーバーレイ用の要素を用意する */
