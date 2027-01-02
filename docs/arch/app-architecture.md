@@ -38,23 +38,24 @@ IO Adapters/Workers src/shared/infra/adapters/*  src/shared/infra/workers/*  →
 | `shared/ui/*` | M3 Expressive トークン・スプリング・動的カラー・`<Icon>`・共通 UI・Wavy Progress・ライトボックス |
 | `features/*` | 5 タブとサブ画面（すべて `React.lazy`） |
 
-`InstanceSession` の分割（実測・`wc -l`）。公開 API（`InstanceSession` のメソッド名・export 名）は変更していない。
+`InstanceSession` の分割（実測・`wc -l`。分割後は 2026-12-29 時点の値）。公開 API（`InstanceSession` のメソッド名・export 名）は変更していない。
 
 | ファイル | 分割前 | 分割後 |
 | --- | ---: | ---: |
-| `session/InstanceSession.ts`（ファサード） | 1271 | 408 |
+| `session/InstanceSession.ts`（ファサード） | 1271 | 432 |
 | `session/types.ts` | — | 71 |
 | `session/scan.ts` | — | 115 |
-| `session/analysis.ts` | — | 131 |
+| `session/analysis.ts` | — | 128 |
 | `session/pipeline.ts` | — | 74 |
 | `session/diagnostics.ts` | — | 118 |
 | `session/identify.ts` | — | 109 |
 | `session/history.ts` | — | 124 |
-| `session/content.ts` | — | 245 |
+| `session/host.ts` | — | 114 |
+| `session/content.ts` | — | 241 |
 | `session/plan.ts` | — | 125 |
 | `session/sync.ts` | — | 91 |
 | `session/export.ts` | — | 20 |
-| 合計 | 1271 | 1631 |
+| 合計 | 1271 | 1762 |
 
 分割後の合計は、型定義・import の重複と委譲メソッドの分だけ増える。`private` だったメンバーのうち、モジュール関数から参照するもの（19 件）は型の上で public になった。外部からは従来どおり `InstanceSession` のメソッドを使う。
 

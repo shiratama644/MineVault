@@ -20,7 +20,7 @@
 - gitleaks は CI で `.gitleaks.toml` を使い、文書（`.md`）を許可リストで除外します（手順書の例示を誤検知しないため）。実 secret は文書に書かず、`.env` 等も commit しません。
 - `bun run git:report --json`（または `bun scripts/git_report.ts --json`）は現在の Git 状態のみ。`bun scripts/git_report.ts --branch <期待ブランチ> --repo owner/name --pr <番号> --json` は `GITHUB_TOKEN` があるときだけ PR を GET で参照する。`pass` / `fail` / `unknown` を分け、未確認時は exit 1。出力を共有するときはコミット件名に秘密がないか確認すること。トークンをコマンド引数に渡さない。
 - actionlint 1.7.12 と zizmor 1.31.1 は CI の `workflow-audit` で正常・負例を実行。zizmor は `--offline --min-severity medium`（通信なしの静的監査）。actionlint の配布バイナリは SHA-256 固定。ダウンロード/検査失敗はジョブ失敗。
-- OSV-Scanner v2.8.0 は `bun.lock` 全体を PR CI・毎週・手動でスキャンします。PR の dependency-review は差分を検査する別の役割。DB 通信不能・スキャン失敗を「脆弱性 0 件」と読まない。定期/手動 workflow はデフォルトブランチに反映された後に実行を確認すること。CI では Go/Cargo を必須として実ビルドのスキップを禁止します。ローカルでは両ツールがなければ 2 テストが skip になるため、CI 成功をローカルの実行済み証拠と混同しないでください。
+- OSV-Scanner v2.8.0 は `bun.lock` 全体を PR CI・毎週・手動でスキャンします。2026-12-29 時点の `osv-scanner.toml` は minimatch・glob の有効な advisory 5 件を `effectiveUntil = 2027-01-08` で一時除外しています（修正版は 2026-12-25 公開で、`bunfig.toml` の 7 日クールダウンにより 2027-01-01 まで導入不可）。クールダウン明けに修正版へ上げ、除外を削除すること。PR の dependency-review は差分を検査する別の役割。DB 通信不能・スキャン失敗を「脆弱性 0 件」と読まない。定期/手動 workflow はデフォルトブランチに反映された後に実行を確認すること。CI では Go/Cargo を必須として実ビルドのスキップを禁止します。ローカルでは両ツールがなければ 2 テストが skip になるため、CI 成功をローカルの実行済み証拠と混同しないでください。
 
 ## 機械検証されない規約の担保
 

@@ -1,0 +1,37 @@
+# OSV-Scanner の設定（bun.lock の全体スキャン: .github/workflows/osv-scan.yml）
+#
+# 除外は「修正版がまだ導入できない」間だけの一時措置。期限（effectiveUntil）を過ぎると自動的に無効になり、
+# CI が再び失敗する。期限前に修正版へ上げ、該当ブロックを削除すること。
+#
+# 修正版の公開日はすべて 2026-12-25。bunfig.toml の minimumReleaseAge（7 日）により 2027-01-01 まで導入不可。
+# 期限は 2027-01-08 に設定（クールダウン明けの 1 週間後）。
+#
+# 対象はビルド・テスト用の推移的依存（minimatch / glob。配布物の WASM・アプリ本体には含まれない）。
+# 依存の実体は `bun why glob` 等で確認すること。
+#
+# 根拠: GitHub Advisory Database（api.github.com）で bun.lock の全 854 パッケージを照合した結果。
+
+[[IgnoredVulns]]
+id = "GHSA-69rp-mmxg-f33g"
+effectiveUntil = 2027-01-08
+reason = "minimatch 11.0.22 / @isaacs/nonrecursive-glob-match 1.1.10（修正 11.0.23 / 1.1.11、公開 2026-12-25）。クールダウン明け（2027-01-01）に上げる。"
+
+[[IgnoredVulns]]
+id = "GHSA-p9q2-3w37-w9wr"
+effectiveUntil = 2027-01-08
+reason = "minimatch 11.0.22（修正 11.0.25、公開 2026-12-25）。クールダウン明け（2027-01-01）に上げる。"
+
+[[IgnoredVulns]]
+id = "GHSA-c2rc-mfgr-7g6v"
+effectiveUntil = 2027-01-08
+reason = "glob 14.0.8（修正 14.0.9 / 15.0.3）。14.0.9 は公開 2026-12-08 で導入可能だが、同じ glob の他 2 件（修正 15.0.5 / 15.0.14）と一括で上げるため期限まで除外。"
+
+[[IgnoredVulns]]
+id = "GHSA-ph72-6qx5-m2gq"
+effectiveUntil = 2027-01-08
+reason = "glob 14.0.8（修正 15.0.5。メジャー跨ぎ）。クールダウン明け（2027-01-01）に上げる。"
+
+[[IgnoredVulns]]
+id = "GHSA-w4g8-mp59-hhc3"
+effectiveUntil = 2027-01-08
+reason = "glob 14.0.8（修正 15.0.14、公開 2026-12-25。14 系に修正版なし）。クールダウン明け（2027-01-01）に上げる。"
