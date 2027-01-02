@@ -97,3 +97,9 @@ server.use(http.get(`${API}/version/:id`, () => HttpResponse.json(version)))
 - 内部 state・クラス名・コンポーネント内部の関数は検証しない。見えている結果（表示・無効化・保存されるデータ）を検証する。
 - 外部入出力（`@shared/core/services` など）は `vi.mock` で差し替え、実通信・実ファイルに触れない。セッションなどの依存は `vitest-mock-extended` の `mock<T>()` で作る。
 - 既知の不具合は、修正までの間 `it.fails` で記録する。修正したら `it` に戻す。
+- ブラウザ API の補完と記録用の差し替えは `dom.tsx` に集約する（いずれもテストごとに後始末する）:
+  - `stubLayoutHeight(px)`: 仮想リスト（`useVirtualizer`）が項目を描画できるよう、表示領域の高さだけを与える。レイアウトは検証しない。
+  - `recordIntersections()`: `IntersectionObserver` を記録用に差し替え、`intersectVisible()` で「末尾が見えた」ことを手動で通知する（無限読み込み）。
+  - `answerConfirm(ok)`: 確認ダイアログ（`useUi.ask`）の要求内容を返し、選んだ答えを返す。表示を担う `ConfirmHost` は `AppShell` 内にあり単体で描画できないため、応答はストア経由になる。
+  - ストア（`useInstance`・`useUi`・`useDryRun`）は各テスト後に初期状態へ戻す。テストごとに `setState` で必要な状態を入れる。
+- debounce（検索語の 300ms）は fake timer を使わず、`waitFor` で実時間を待つ。
