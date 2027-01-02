@@ -170,6 +170,11 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - 目次と運用ルール `docs/README.md` / 進捗の正本 `docs/task-list.md`（状態定義・証拠記録のルールは冒頭）/ 仕様 `docs/arch/` / 計画 `docs/planning/`（`docs/planning/_TEMPLATE.md` 形式。初期化記録は `docs/planning/INIT_PLAN.md`・`docs/planning/INIT_STATE.md`）/ 調査 `docs/research/` / 監査 `docs/audit/` / 運用 `docs/ops/`
 - ドキュメントを追加・削除・移動したら `docs/README.md` の目次を必ず更新する。ファイル名は短く正確、ハイフン最大 1 つ。
 
+### 6.8 ディレクトリ構成（Project Structure）
+
+- 構成の正本は [`docs/arch/architecture.md`](docs/arch/architecture.md) §1。アプリは `src/`（`app/`・`features/`・`shared/` の 3 層）、テストは `tests/`（`app/`・`gates/`）、検証スクリプトは `scripts/`。
+- Agent の入口は [`.agent/README.md`](.agent/README.md)（索引: [rules](.agent/rules/index.md)・[skills](.agent/skills/index.md)・[hooks](.agent/hooks/index.md)）。
+
 ## 7. コミュニケーション規約（要点）
 
 詳細の正本は `.agent/rules/05_communication.md`。要点は次のとおり。
