@@ -6,10 +6,18 @@
  */
 
 import { faker } from "@faker-js/faker"
-import type { MrFile, MrProject, MrVersion } from "@shared/core/modrinth/api"
+import type { MrFile, MrHit, MrProject, MrVersion } from "@shared/core/modrinth/api"
 import type { InstalledRef } from "@shared/core/modrinth/resolver"
 import type { EngineMod } from "@shared/lib/deps/engine"
-import type { LoaderVersion, ModrinthBinding, ParsedMod } from "@shared/types"
+import type {
+  Diagnostic,
+  InstanceRecord,
+  LoaderVersion,
+  ModrinthBinding,
+  ParsedMod,
+  UpdateInfo,
+  VfsNode,
+} from "@shared/types"
 import { Factory } from "fishery"
 
 const modId = (sequence: number) =>
@@ -109,3 +117,82 @@ export const mrProjectFactory = Factory.define<MrProject>(({ sequence }) => {
     gallery: [],
   }
 })
+
+/** インスタンス内のファイル 1 件（一覧・詳細の入力）。既定は導入済みの通常ファイル */
+export const vfsNodeFactory = Factory.define<VfsNode>(({ sequence }) => {
+  const name = `${modId(sequence)}.jar`
+  return {
+    id: hex(8),
+    path: `mods/${name}`,
+    name,
+    kind: "file",
+    childrenLoaded: true,
+    dirtyState: "clean",
+    isDisabledMod: false,
+    sourceType: "opfs",
+    fingerprint: {
+      size: faker.number.int({ min: 1_000, max: 900_000 }),
+      lastModified: Date.now(),
+      sha1: hex(40),
+      sha512: hex(128),
+    },
+    category: "mods",
+  }
+})
+
+/** Modrinth の検索結果 1 件。既定は Fabric・1.21.11 対応（非互換の警告を出さない） */
+export const mrHitFactory = Factory.define<MrHit>(({ sequence }) => ({
+  project_id: hex(8),
+  project_type: "mod",
+  slug: `hit-${sequence}`,
+  author: faker.person.firstName(),
+  title: faker.commerce.productName(),
+  description: faker.lorem.sentence(),
+  categories: ["fabric", "optimization"],
+  display_categories: ["optimization"],
+  versions: ["1.21.11"],
+  downloads: faker.number.int({ min: 1, max: 9_000_000 }),
+  follows: faker.number.int({ min: 1, max: 90_000 }),
+  icon_url: null,
+  date_modified: "2026-12-01T00:00:00Z",
+  license: "MIT",
+  environment: ["client_and_server"],
+}))
+
+/** 保存済みインスタンスの登録情報（一覧・ダッシュボードの入力） */
+export const instanceRecordFactory = Factory.define<InstanceRecord>(({ sequence }) => ({
+  id: `inst-${sequence}-${hex(6)}`,
+  name: `テスト ${sequence}`,
+  backend: "opfs",
+  origin: "sample",
+  createdAt: 1_700_000_000_000,
+  lastOpenedAt: 1_700_000_000_000,
+  loaderVersion: "0.18.4",
+  loaderMode: "manual",
+  detectedMc: "1.21.11",
+  javaVersion: 21,
+  storageKind: "opfs",
+}))
+
+/** 更新候補（updates の値）。既定は同じ MOD の新しい版 */
+export const updateInfoFactory = Factory.define<UpdateInfo>(({ sequence }) => ({
+  projectId: hex(8),
+  versionId: hex(8),
+  versionNumber: `${faker.system.semver()}-${sequence}`,
+  versionType: "release",
+  fileName: `${hex(6)}.jar`,
+  url: `https://cdn.example.test/${hex(6)}.jar`,
+  size: faker.number.int({ min: 1_000, max: 5_000_000 }),
+  datePublished: "2026-12-01T00:00:00Z",
+  dependencies: [],
+  gameVersions: ["1.21.11"],
+  loaders: ["fabric"],
+}))
+
+/** 診断（Diagnostic）。既定は情報レベルの注意 */
+export const diagnosticFactory = Factory.define<Diagnostic>(({ sequence }) => ({
+  id: `diag-${sequence}-${hex(4)}`,
+  severity: "info",
+  kind: "missing-recommended",
+  message: faker.lorem.sentence(),
+}))

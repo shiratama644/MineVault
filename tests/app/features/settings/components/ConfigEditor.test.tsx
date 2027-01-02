@@ -4,9 +4,16 @@ import * as services from "@shared/core/services"
 import type { InstanceSession } from "@shared/core/session/InstanceSession"
 import { useInstance } from "@shared/stores/instance"
 import { useUi } from "@shared/stores/ui"
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { mock } from "vitest-mock-extended"
-import { renderUi, screen, userEvent, waitFor, within } from "../../../support/dom"
+import {
+  renderUi,
+  screen,
+  stubLayoutHeight,
+  userEvent,
+  waitFor,
+  within,
+} from "../../../support/dom"
 
 vi.mock("@shared/core/services", () => ({
   listConfigTree: vi.fn(),
@@ -55,24 +62,8 @@ const MOD_PROPS: Entry = {
 
 let session: ReturnType<typeof mock<InstanceSession>>
 
-// jsdom はレイアウトを持たないため、仮想リストが高さ 0 と判断して項目を描画しない。
-// 一覧の表示領域にだけ高さを与える（レイアウトの検証ではなく、項目が見える前提を作るため）。
-const sizeDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight")
-beforeAll(() => {
-  Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
-    configurable: true,
-    get: () => 800,
-  })
-  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
-    configurable: true,
-    get: () => 800,
-  })
-})
-afterAll(() => {
-  if (sizeDesc) Object.defineProperty(HTMLElement.prototype, "offsetHeight", sizeDesc)
-  else delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight
-  delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
-})
+// 仮想リストが項目を描画できるよう、表示領域の高さを与える（レイアウトは検証しない）
+stubLayoutHeight()
 
 beforeEach(() => {
   vi.clearAllMocks()
