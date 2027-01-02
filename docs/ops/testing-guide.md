@@ -11,7 +11,9 @@
 | `fast-check` | 入力の範囲全体で成り立つ性質（反対称性・往復・不変条件） | 各テストの `describe("性質（fast-check）")` |
 | `vitest-mock-extended` | 型付きの依存モック（`mock<T>()`）。呼び出しの検証に使う | 依存を差し替える各テスト |
 | `msw` | HTTP 通信のインターセプト（Modrinth API など） | `tests/app/support/http.ts` を経由 |
-| `@testing-library/user-event` | DOM 上の操作の再現。**DOM 環境が未導入のため未使用**（後述） | — |
+| `@testing-library/react` ・ `@testing-library/dom` ・ `@testing-library/jest-dom` | UI コンポーネントの描画と、ユーザーに見える振る舞いの検証（後述） | `tests/app/shared/ui/`・`tests/app/features/**/components/` |
+| `@testing-library/user-event` | DOM 上の操作（クリック・入力・選択）の再現。`fireEvent` より優先する | DOM テストの各ファイル |
+| `jsdom` | DOM テストの実行環境（Vitest の `jsdom` 環境） | ファイル先頭の `// @vitest-environment jsdom` |
 
 ## 共通の前提（`tests/app/support/setup.ts`）
 
@@ -86,6 +88,12 @@ server.use(http.get(`${API}/version/:id`, () => HttpResponse.json(version)))
 - 実通信・実時刻・実乱数に依存しない。
 - レイヤー境界を守る。テストも `shared/` から `app/` や `features/` を import しない（既存の `core.test.ts` の一部を除く）。
 
-## DOM テスト（`@testing-library/user-event`）について
+## DOM テスト（UI コンポーネント）
 
-`user-event` は DOM を前提とし、`@testing-library/dom` を peer に要求する。現在の Vitest 環境は `node` で、DOM 実装（jsdom など）が無いため、UI コンポーネントの操作テストは書けない。DOM 環境の導入は別途判断が必要（[`coverage-2026-12-29.md`](./coverage-2026-12-29.md) の「次の一手」）。導入するまでは、UI のロジックを `lib/` や `stores/` に切り出して単体で検証する。
+- DOM を使うテストは、ファイル先頭に `// @vitest-environment jsdom` を置く。既存の Node 向けテストはそのまま `node` 環境で動く。
+- 描画と後始末は `tests/app/support/dom.tsx` の `renderUi` と `userEvent` / `screen` / `waitFor` / `within` を使う。`Dialog`・`BottomSheet` の描画先（`OverlayRootContext`）も `renderUi` が用意する。
+- 問い合わせは `getByRole`・`getByLabelText`・`getByText` を優先する。`getByTestId` や CSS クラスでは探さない。
+- 操作は `userEvent.setup()` の `user.click` / `user.type` / `user.selectOptions` で行う。`fireEvent` は使わない（範囲スライダーなど `userEvent` で表現できない操作に限り例外とし、理由を書く）。
+- 内部 state・クラス名・コンポーネント内部の関数は検証しない。見えている結果（表示・無効化・保存されるデータ）を検証する。
+- 外部入出力（`@shared/core/services` など）は `vi.mock` で差し替え、実通信・実ファイルに触れない。セッションなどの依存は `vitest-mock-extended` の `mock<T>()` で作る。
+- 既知の不具合は、修正までの間 `it.fails` で記録する。修正したら `it` に戻す。

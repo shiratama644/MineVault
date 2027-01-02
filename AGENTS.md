@@ -88,7 +88,7 @@ AI Agent が本プロジェクトを変更する時の**開発規約**。最優�
 | §2 の秘密情報の検査 | CI の gitleaks が検査する。ローカルの pre-commit は `.env` の混入（ファイル名）だけを見る |
 | §4.2 のコミット形式 | `.githooks/commit-msg` がローカルで検査する。CI はコミットメッセージを検証しない |
 | コミットメッセージの日本語（`.agent/rules/03_doc-style.md` §1） | `.githooks/commit-msg` が日本語・英語以外の文字を拒否する。日本語であること自体は強制しない |
-| カバレッジ 80%・E2E 必須（`.agent/rules/common/testing.md`） | 計測手段は `bun run test:coverage`（§6.1）。現状は Statements 43.9%・Branches 30.9%・Functions 30.7%・Lines 46.3% で目標未達。UI 層の DOM テスト（jsdom 等）が未導入のため 80% は未達成 |
+| カバレッジ 80%・E2E 必須（`.agent/rules/common/testing.md`） | 計測手段は `bun run test:coverage`（§6.1）。現状は Statements 43.9%・Branches 30.9%・Functions 30.7%・Lines 46.3% で目標未達。UI 層は React Testing Library（jsdom）で DOM テストを導入済み（`tests/app/shared/ui`・`features/*/components` の一部）。ただし全体の 80% は未計測・未達の可能性が高い |
 | バイナリ・大きいファイルを Git に入れない（§2） | サイズ・拡張子の検査はしない。差分レビューで確認する（受領 ZIP 948 KB は追跡下） |
 | `.agent/settings.json` の妥当性 | 機械検査なし。変更時は差分レビューで確認する |
 | §5 の完了条件（clean tree・push） | 実行手順で担保。完了時に `git status` を確認する |
