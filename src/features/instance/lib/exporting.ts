@@ -1,5 +1,5 @@
 import type { InstanceSession } from "@shared/core/session/InstanceSession"
-import { buildZip } from "@shared/infra/adapters/zipExport"
+import { buildZip } from "@shared/core/zip"
 import { PathGuard } from "@shared/infra/security/path-guard"
 import type { ProgressCb } from "@shared/types/vfs"
 

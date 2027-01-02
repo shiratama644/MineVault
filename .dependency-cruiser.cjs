@@ -22,6 +22,14 @@ module.exports = {
       to: { path: "^src/(app|features)/" },
     },
     {
+      name: "ui-must-not-import-adapters-or-workers",
+      severity: "error",
+      comment:
+        "AR-3: UI（app・features・shared の UI 層）はアダプタ・ワーカーを直接 import しない。層 2（src/shared/core）経由で使う",
+      from: { path: "^(src/app|src/features|src/shared/(components|ui|hooks|stores))/" },
+      to: { path: "^src/shared/infra/(adapters|workers)/" },
+    },
+    {
       name: "features-must-not-depend-on-app",
       severity: "error",
       comment: "feature は app（組み立て層）に依存しない",

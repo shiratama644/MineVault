@@ -97,6 +97,6 @@
     "vitest-mock-extended": "6.0.1"
   },
   "overrides": {
-    "glob": "14.0.8"
+    "glob": "14.0.9"
   }
 }
