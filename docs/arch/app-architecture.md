@@ -12,7 +12,7 @@ VFS & Storage Layer src/shared/infra/vfs/*  src/shared/core/sync/*  src/shared/i
 IO Adapters/Workers src/shared/infra/adapters/*  src/shared/infra/workers/*  → FsaVfs / OpfsVfs / ZipArchiveVfs・解析 / ZIP / ハッシュ Worker
 ```
 
-- 実行時の依存は常に上 → 下。アダプタは `core/vfs/types.ts` のポート（`InstanceVfs`）を実装する。
+- 実行時の依存は常に上 → 下。アダプタは `shared/types/vfs.ts` のポート（`InstanceVfs`）を実装する。
 - UI は `storage` / `adapters` / `workers` を直接 import しない（システム情報は `core/system.ts` 経由）。
 
 ## 2. ディレクトリ構成（主要ファイル）
@@ -99,7 +99,7 @@ UI → store.run(cmd) → VfsCommandBus → OverlayVfs ─┬ direct（OPFS）: 
 ## 8. デザインシステム（M3 Expressive）
 
 - **カラー**: `@material/material-color-utilities`（HCT）でロールトークンを動的生成し CSS カスタムプロパティへ。Tailwind v4 `@theme inline` で参照。ステータスは独立トークン `--app-color-success|warning|info`（Harmonize 済み）。
-- **モーション**: `design/motion.ts` に Spatial / Effects × fast / default / slow。`damping = 2 * dampingRatio * sqrt(stiffness * mass)`。
+- **モーション**: `shared/theme/motion.ts` に Spatial / Effects × fast / default / slow。`damping = 2 * dampingRatio * sqrt(stiffness * mass)`。
 - **シェイプ**: `--md-sys-shape-corner-*`。ボタン押下・選択・Switch・カード選択・ローディングで角丸がモーフ。
 - **Lazy Load**: タブ・サブ画面・Markdown 一式・ライトボックス・CodeMirror・差分プレビューを `React.lazy`。リストは `@tanstack/react-virtual`。ObjectURL は非表示時に解放。
 

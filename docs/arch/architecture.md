@@ -12,14 +12,18 @@ MineVault/
 ├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks）
 ├── package.json / bun.lock # Bun の依存・検証の入口
 ├── bunfig.toml            # 依存導入の方針（公開 7 日未満の版を入れない）
-├── .githooks/             # Bun 検証と commit-msg フック
+├── .githooks/             # Bun 検証と commit-msg / pre-commit フック（chain-legacy は既存フックの連鎖）
 ├── biome.json             # JSON / JS / TS / CSS の整形と lint
 ├── tsconfig.json          # 型検査の対象（scripts/ と tests/gates/）
 ├── tsconfig.app.json      # アプリ（src/・tests/app/）の型検査設定（@/ のパス解決を含む）
 ├── vite.config.ts         # Vite 8 のビルド設定と Vitest の設定（@/workers/pool を tests/app/poolShim.ts に差し替え）
 ├── index.html             # アプリの入口
 ├── public/                # アイコン・manifest（Service Worker は vite-plugin-pwa がビルド時に生成）
-├── src/                   # アプリ本体（§3.3。app / design / types / security / vfs / core / parsers / workers / storage / store / features / adapters）
+├── src/                   # アプリ本体（`@app/`・`@features/`・`@shared/` と `@/` の alias。app / features / shared の 3 層）
+│   ├── app/               # 組み立て（App.tsx・main.tsx・connectivity.ts・layout/・styles/）
+│   ├── features/          # タブ単位の機能（content / instance / search / settings / worlds。公開 API は各 index.ts）
+│   └── shared/            # 共通部品（core・lib・infra・ui・components・hooks・stores・theme・types）
+├── .dependency-cruiser.cjs # 層の境界規則（`bun run depcruise`）
 ├── knip.jsonc             # 未使用コード・依存の独立ゲート設定
 ├── .editorconfig          # エディタ間の基本書式
 ├── .gitleaks.toml         # 秘密情報検出の許可リスト
