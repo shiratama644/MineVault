@@ -6,7 +6,7 @@
 
 ```
 MineVault/
-├── AGENTS.md              # 作業規約（§1〜§5・§7・§8は汎用、§6は MineVault 固有）
+├── AGENTS.md              # 作業規約（§1〜§5・§7 は汎用、§6 は MineVault 固有）
 ├── README.md              # プロジェクトの概要
 ├── LICENSE
 ├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks）

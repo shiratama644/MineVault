@@ -5,7 +5,7 @@ description: コンテキストウィンドンを予算として扱うスキル�
 
 # Context Budget — コンテキストを予算として扱うスキル
 
-> 正本: `AGENTS.md`（§8 記憶システム・§3.1 検証）、`.agent/rules/01_information-hierarchy.md`（情報の優先順位）
+> 正本: `AGENTS.md`（§3.1 検証）、`.agent/rules/01_information-hierarchy.md`（情報の優先順位）
 > 関連スキル: [`agents-md-authoring`](../agents-md-authoring/SKILL.md)（指示ファイルの予算）、[`handoff`](../handoff/SKILL.md)（引き継ぎ文書）、[`dispatching-parallel-agents`](../dispatching-parallel-agents/SKILL.md)（並列調査）
 
 ## いつ使うか
@@ -62,7 +62,7 @@ console.log(count, "skills:", desc, "chars always-loaded /", body, "chars on-dem
 '
 ```
 
-**現在の件数や割合は上のコマンドで実測する。** テンプレートを作った時点の数値を派生プロジェクトの基準値として引き継がない。`name` は 64 字以内、`description` は 1,024 字以内、本文は必要なときだけ読む。全スキルを常時読み込まない（`AGENTS.md §8.3`）。
+**現在の件数や割合は上のコマンドで実測する。** テンプレートを作った時点の数値を派生プロジェクトの基準値として引き継がない。`name` は 64 字以内、`description` は 1,024 字以内、本文は必要なときだけ読む。全スキルを常時読み込まない（`.agent/skills/index.md` の読み方ガイドに従う）。
 
 裏側の注意: 常時ロード分は `description` だけなので、**`description` を長く書くほど毎セッションのコストが増える**。ただし短すぎると発火しない（undertrigger）。仕様上 1,024 字まで許されるが、目安は **150〜350 字**で「何をするスキルか＋いつ使うか」を書く。押しの強さ（"Use when..."）で発火率を稼ぐ。
 

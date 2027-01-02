@@ -3,7 +3,7 @@
 > 本ディレクトリは Claude Code の `.claude/` 構成に準拠する。ただし本リポジトリはツール別の別名ファイルや symlink を置かず、正本は `AGENTS.md` と `.agent/` のみとする。
 > 公式仕様: https://code.claude.com/docs/en/claude-directory.md
 >
-> **指示ファイルの正本 `AGENTS.md` はツール非依存の公開標準**（Linux Foundation の Agentic AI Foundation が管理。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが読む）。`.agent/` の構成は Claude Code 準拠だが、`AGENTS.md` 側は特定ツールの書式に寄せない。どちらが何を読むかは `AGENTS.md §8.2` とリポジトリ直下 `README.md` の「どのツールで読まれるか」を参照。
+> **指示ファイルの正本 `AGENTS.md` はツール非依存の公開標準**（Linux Foundation の Agentic AI Foundation が管理。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが読む）。`.agent/` の構成は Claude Code 準拠だが、`AGENTS.md` 側は特定ツールの書式に寄せない。どちらが何を読むかはリポジトリ直下 `README.md` の「どのツールで読まれるか」を参照。
 >
 > `.agent/hooks/` の Claude Code フックは `sh` と標準的な Unix コマンドで動く。検証・セットアップ・Git フックは Bun を前提とする（`bun run check`）。
 
@@ -82,6 +82,7 @@ sh .agent/hooks/session-start.sh | head -c 200                                  
 - **agents/** は `name`, `description`, `tools`, `model` 等の frontmatter + システムプロンプト本文。
 - **hooks/** は手順(.md)と実行スクリプト(.sh)の両方を置く。`SessionStart` は `AGENTS.md §1.3` への入口を注入し、`pre-task` → `verify-commit` → `log-task` で目的・検証・報告をつなぐ。実行登録は `settings.json` の `hooks` で行う。
 - **workflows/** の `implement-task.js` は探索・計画・テスト観点・検証計画まで。**実装や検証の成功を保証しない**（戻り値 `ready_for_implementation`）。
+- **記憶の同期**: 再利用できる知見は該当の `skills/<name>/SKILL.md` に反映し、`skills/index.md` の該当行を同じ変更で直す。新スキルは読み方ガイドと一覧の両方に追記する。汎用的な作業規約は `rules/` に追加し、`paths` で発火条件を絞る。
 - 作業用ログはテンプレートに同梱しない。進捗・検証証拠は `docs/task-list.md` に記録する。
 - 上流から取り込んだ skill / agent / command / hook は出典を `skills/index.md` と `THIRD_PARTY_NOTICES.md` に記録する。
 - 入口索引（rules / skills / hooks）・`docs/README.md`・skills/agents の frontmatter は `bun run index`（`bun run check` に含む）が検査する。
