@@ -208,20 +208,35 @@ describe("OptionsEditor", () => {
     )
   })
 
-  /**
-   * 既知の不具合（本体コードは未修正）: 読み込み失敗が「ファイルなし」と同じ扱いになる。
-   * OptionsEditor.load() は guard の失敗結果（undefined）を `text ?? null` で null に変換するため、
-   * 既存の options.txt を空として扱い、一部の項目だけで上書き保存できてしまう。
-   * 修正されるまで it.fails で記録する。修正後は it.fails を it に変えること。
-   */
-  it.fails("読み込みに失敗したときは新規作成扱いにせず、保存できない状態にする（既知の不具合）", async () => {
+  it("読み込みに失敗したら、エラーと再読み込みだけを表示し、保存操作は出さない", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     readTextFile.mockRejectedValue(new Error("読み取りに失敗しました"))
     listResourcePackEntries.mockResolvedValue([])
     renderUi(<OptionsEditor />)
 
-    await waitFor(() => expect(useUi.getState().snack?.tone).toBe("error"))
+    expect(await screen.findByText("options.txt を読み込めませんでした")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "再読み込み" })).toBeInTheDocument()
+    // 「ファイルなし」扱いにならない（新規作成の案内も、保存ボタンも出ない）
     expect(screen.queryByText("options.txt がまだありません")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "差分を確認して保存" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument()
+    expect(saveConfig).not.toHaveBeenCalled()
+  })
+
+  it("再読み込みで成功すると、読み込んだ内容の編集画面に戻る", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const user = userEvent.setup()
+    readTextFile.mockRejectedValueOnce(new Error("一時的な失敗"))
+    readTextFile.mockResolvedValueOnce("fullscreen:false\n")
+    listResourcePackEntries.mockResolvedValue([])
+    renderUi(<OptionsEditor />)
+
+    await user.click(await screen.findByRole("button", { name: "再読み込み" }))
+
+    expect(await screen.findByRole("switch", { name: "フルスクリーン" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    )
+    expect(screen.queryByText("options.txt を読み込めませんでした")).not.toBeInTheDocument()
   })
 })
