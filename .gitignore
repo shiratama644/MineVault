@@ -10,6 +10,8 @@
 /logs/
 /tmp/
 /temp/
+# カバレッジ計測の出力（bun run test:coverage）
+/coverage/
 # ローカルの生成サイト・実動作検証（公開テンプレートには含めない）
 /.tmp/
 
@@ -36,14 +38,16 @@ Thumbs.db
 .agent/agent-memory/
 .claude/projects/
 
-# Bun / setup
+# Bun
 node_modules/
 .bun/
-.setup-backup/
-.setup-pkg-*.tmp
 
 # Generated language runtimes and build outputs
 .venv/
 target/
 .next/
 .turbo/
+
+# Vite / PWA のビルド成果物
+dist/
+dev-dist/

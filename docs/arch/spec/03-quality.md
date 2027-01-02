@@ -69,8 +69,8 @@
 | レイヤ | ツール | 対象 |
 | :-- | :-- | :-- |
 | ユニット | Vitest | `core/`・`vfs/`・`parsers/`・`security/` の純粋関数（`compareMcVersion`、`classifyProject`、`selectPrimaryFile`、SyncPlan 導出、`scopePathKey`、素材集計とレッドストーン比率（§12.7）、MCA パス解決・Region ヘッダー／セクター検証・1.7.x〜1.21.11 の旧／新 Chunk NBT 正規化・旧数値 ID 解決・palette / packed data 展開・2D 色決定・LOD メッシュ生成（§17）） |
-| プロパティ | fast-check | **PathGuard（任意 Unicode・区切り混在・攻撃コーパス: Zip Slip、`\` 変種、予約名、深さ超過、R7 衝突）**、SyncPlan 導出の不変条件（初期状態から任意のコマンド列を適用しても Base 不変・index 一意が保たれる）、`compareMcVersion`（全版ペアの順序性・推移性。**規則 1〜3 が定める順序が日付表の有無に依存しないこと**（日付は規則 1〜3 が決めないペアにのみ用いる））、**DependencySolver（不変量: 決定的・解が環境制約を満たす・バックトラックが必ず停止する。最小変更は §8.6 の目的関数の順序に従う）**、**ConflictDiagnostics（冪等性: 同じ状態への 2 回の診断結果が同一、診断と解決の結果が矛盾しない）**、**`classifyProject`（分類結果が入力の閉じた集合から外れない・同入力は常に同結果）**、MCA の負座標・セクター境界・圧縮長・dimension path の不変条件と、旧／新 Chunk NBT 正規化の決定性（§17） |
-| 統合 | Vitest + モック | zip.js 実データ（正常・爆弾・symlink・予約名を含む修正済みフィクスチャ）、FSA モック、Modrinth API モックサーバー（`valibot` 検証を含む）、合成 MCA の各圧縮形式・外部 `.mcc`・破損チャンク・1.7.10 / 1.12.2 / 1.13 系 / 1.18 / 1.20.5 / 1.21.11 の形式境界 fixtures（§17） |
+| プロパティ | fast-check（現状未導入。M1 で再追加） | **PathGuard（任意 Unicode・区切り混在・攻撃コーパス: Zip Slip、`\` 変種、予約名、深さ超過、R7 衝突）**、SyncPlan 導出の不変条件（初期状態から任意のコマンド列を適用しても Base 不変・index 一意が保たれる）、`compareMcVersion`（全版ペアの順序性・推移性。**規則 1〜3 が定める順序が日付表の有無に依存しないこと**（日付は規則 1〜3 が決めないペアにのみ用いる））、**DependencySolver（不変量: 決定的・解が環境制約を満たす・バックトラックが必ず停止する。最小変更は §8.6 の目的関数の順序に従う）**、**ConflictDiagnostics（冪等性: 同じ状態への 2 回の診断結果が同一、診断と解決の結果が矛盾しない）**、**`classifyProject`（分類結果が入力の閉じた集合から外れない・同入力は常に同結果）**、MCA の負座標・セクター境界・圧縮長・dimension path の不変条件と、旧／新 Chunk NBT 正規化の決定性（§17） |
+| 統合 | Vitest + モック | zip.js 実データ（正常・爆弾・symlink・予約名を含む修正済みフィクスチャ）、FSA モック、Modrinth API モックサーバー（`zod` 検証を含む）、合成 MCA の各圧縮形式・外部 `.mcc`・破損チャンク・1.7.10 / 1.12.2 / 1.13 系 / 1.18 / 1.20.5 / 1.21.11 の形式境界 fixtures（§17） |
 | E2E | Playwright | UC-1〜UC-4、クラッシュ復旧（ジャーナルを書き込んだ状態で再起動）、複数タブ排他（2 コンテキストで同一インスタンスを開く）、Mode A / Mode B の経路分岐、**ビューポート 360 / 768 / 1280 px での横スクロールなしとタップターゲット検証（NFR-D1、§16.4）**、ワールド選択・全ディメンション切替・2D/3D・LOD 遷移・読み取り専用確認（FR-25 / §17）、**saves 管理・ワールド制作（ブラシ編集）・パック作成・設定管理・全カテゴリ更新・厳密チェック・インスタンス登録（FR-26〜FR-33 / §18）** |
 | 性能 | Playwright + Performance API | §6.1 の計測条件で NFR-P1〜P7・NFR-P10〜P11・NFR-D1 を自動計測（**NFR-D2 の検証は §14.5 のマトリクスで行う**）。**D1 の計測を CI に載せる（MUST）** |
 | セキュリティ | Vitest + Playwright（実ブラウザ） | CSP 違反を Report-Only ヘッダ＋コンソールで収集し、**違反ゼロを CI で確認**（§5.2。送信型の `report-to` は使わない）。Trusted Types のポリシー経路テスト |
@@ -78,17 +78,17 @@
 <a id="section-14-2"></a>
 ### 14.2 フィクスチャ方針
 
-- 攻撃的フィクスチャ（Zip Slip とその変種）は `fixtures/attacks/` に**生成コードで再現**し、実アーカイブの配布に頼らない（再現性のため）。
-- Modrinth レスポンスのフィクスチャは OpenAPI スキーマから生成し、`valibot` 検証と同時に使う。
+- 攻撃的フィクスチャ（Zip Slip とその変種）は `fixtures/attacks/`（未作成） に**生成コードで再現**し、実アーカイブの配布に頼らない（再現性のため）。
+- Modrinth レスポンスのフィクスチャは OpenAPI スキーマから生成し、`zod` 検証と同時に使う。
 - BM-S / BM-M / BM-L は生成スクリプトで作り、内容のハッシュを固定して CI で再生成できるようにする。
-- **実在パックのコーパス:** Modrinth の人気 `.mrpack` 10 種（＋`all_project_types` 別に 3 種ずつ）を `fixtures/real/` に**固定**する（ハッシュ固定、再配布の許諾を確認）。(a) 読み込み〜エクスポートの E2E、(b) `classifyProject` の分類正解率（目安 95% 以上。誤判定は §15.2-7 の判定条件に反映）、(c) `ConflictDiagnostics` の実構成での診断スナップショットに使う。
+- **実在パックのコーパス:** Modrinth の人気 `.mrpack` 10 種（＋`all_project_types` 別に 3 種ずつ）を `fixtures/real/`（未作成） に**固定**する（ハッシュ固定、再配布の許諾を確認）。(a) 読み込み〜エクスポートの E2E、(b) `classifyProject` の分類正解率（目安 95% 以上。誤判定は §15.2-7 の判定条件に反映）、(c) `ConflictDiagnostics` の実構成での診断スナップショットに使う。
 - **モックと実ネットワークの役割分担:** パフォーマンス計測（NFR-P4）はモックで固定し、**挙動の妥当性は M0 と v1.0 前に実 API の少量レートで確認**する（§15.2-1・2）。モックのみで仕様の事実を確認しない（§0.1）。
 - **MCA ワールドの fixtures:** BM-W は小さな合成 Region ファイルを生成して再現性を確保する。gzip / zlib / 非圧縮 / LZ4、外部 `.mcc`、負座標、空・破損チャンク、旧／新ディメンション配置を含め、実ユーザーのセーブデータは含めない（§17）。
 
 <a id="section-14-3"></a>
 ### 14.3 カバレッジ目標（M0 で実測し、§0.1 に従って調整する）
 
-- `src/core/`・`src/vfs/`・`src/security/`・`src/parsers/`: 行カバレッジ 90% 以上
+- `src/shared/core/`・`src/shared/infra/vfs/`・`src/shared/infra/security/`・`src/shared/lib/parsers/`: 行カバレッジ 90% 以上
 - `src/` 全体: 70% 以上
 - E2E: 主要ユースケース UC-1〜UC-4 の到達率 100%
 
@@ -107,12 +107,12 @@
 8. **文字セット:** 日本語・英語以外の文字（簡体字・ハングルを含む）が混入していないこと。JIS/Shift_JIS に符号化できない漢字を簡体字と判定し、引用符 `「…」` 内の原文引用は除外する。
 9. **ID の種別（kinds）:** 本文中の ID 先頭トークン（`FR-`・`NFR-`・`SEC-`・`UC-`・`FR-11a` 型の補助枝・`AR-`・`R` 型連番・`BM-`・`NFR-P` / `NFR-D` / `NFR-R` のファミリを含む）が、登録先（§1.1・§1.3・§3.1・§5.1・§5.3・§6.1・§6.2・付録 A）で定義された種別の集合から外れていないこと（未登録の種別を新設しない）。
 
-実装は `scripts/spec-lint.ts`（`bun run spec-lint`。このリポジトリの `scripts/` は TypeScript / Bun が正本）とし、対象は本仕様書の Markdown と要件一覧表。既定は現行版のみを検査し、`--history` で旧版も対象にできる。**パッチを重ねるたびに矛盾が増える構造のため、M1 から CI に組み込む（MUST）。**
+**未実装。** M1 で `scripts/spec-lint.ts` と `bun run spec-lint` を追加してから CI に組み込む。実装は `scripts/spec-lint.ts`（`bun run spec-lint`。このリポジトリの `scripts/` は TypeScript / Bun が正本）とし、対象は本仕様書の Markdown と要件一覧表。既定は現行版のみを検査し、`--history` で旧版も対象にできる。**パッチを重ねるたびに矛盾が増える構造のため、M1 から CI に組み込む（MUST）。**
 
 <a id="section-14-5"></a>
 ### 14.5 FSA seam と手動確認マトリクス
 
-**`fsa-adapter` seam:** 実 `FileSystemDirectoryHandle` / `FileSystemFileHandle` の I/O は `src/adapters/` の `FsaAdapter` ポート（`read` / `write` / `rename` / `delete` / `list` / `stat` / 権限要求）に閉じ、**テストと E2E はこのポートをインメモリ実装に差し替えて駆動する**（AR-3 のコンポジションルート経由で登録。他の層は実 FSA を知らない）。**実 FSA が絡む挙動は CI で自動化できないため、次の手動確認に分離する。**
+**`fsa-adapter` seam:** 実 `FileSystemDirectoryHandle` / `FileSystemFileHandle` の I/O は `src/shared/infra/adapters/` の `FsaAdapter` ポート（`read` / `write` / `rename` / `delete` / `list` / `stat` / 権限要求）に閉じ、**テストと E2E はこのポートをインメモリ実装に差し替えて駆動する**（AR-3 のコンポジションルート経由で登録。他の層は実 FSA を知らない）。**実 FSA が絡む挙動は CI で自動化できないため、次の手動確認に分離する。**
 
 **手動／自動のマトリクス（閉じた集合）:**
 

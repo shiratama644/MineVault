@@ -154,7 +154,7 @@ Stripe Checkout, and webhook events keep subscription status in sync.
    - Dependencies: Step 1
    - Risk: Medium — must validate user is authenticated
 
-4. **Build pricing page** (File: src/components/PricingTable.tsx)
+4. **Build pricing page** (File: src/features/content/components/PricingTable.tsx)
    - Action: Display three tiers with feature comparison and upgrade buttons
    - Why: User-facing upgrade flow
    - Dependencies: Step 3

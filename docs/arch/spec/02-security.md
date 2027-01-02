@@ -76,7 +76,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 - **実行禁止（MUST NOT）:** JAR・スクリプト・Schematic は解析のみ行い、実行しない。
 - **書込範囲の限定（MUST）:** 書込は Mode A でユーザーが選んだルート配下のみ。書込直前に PathGuard で再検証する。作成してよい Minecraft 以外の領域は `.mvault/` のみ。
 - **Service Worker:** キャッシュ対象は同一オリジンのビルド成果物のみ。Modrinth API・CDN の応答はキャッシュしない。
-- **依存管理:** CI で `bun audit --audit-level=high`（high 以上でブロック）、ライセンス台帳の生成（§10.5）、`trustedDependencies` 許可制（インストール時スクリプト既定ブロック）で導入を行う（§3.2）。
+- **依存管理:** **未導入。** 導入するときは CI で `bun audit --audit-level=high`（high 以上でブロック）、ライセンス台帳の生成（§10.5）、`trustedDependencies` 許可制（インストール時スクリプト既定ブロック）で導入を行う（§3.2）。
 
 <a id="section-5-3"></a>
 ### 5.3 PathGuard v2（取り込み・書込・出力の全経路 / SEC-PATH）
@@ -97,7 +97,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 | R12 | アプリ領域 `.mvault/` のパス（外部入力・`.mrpack` の `overrides`・URL・ユーザー入力に由来する要求を含む。例: `overrides/.mvault/tx/...`）。**照合は比較前に NFC 正規化と Unicode 小文字化を行い、大文字小文字を区別しない**（`overrides/.MVault/…` も拒否。Windows の NTFS・macOS の APFS が大文字小文字を区別しないことへの対策） | **拒否**（取り込まない。警告を表示） | アプリ内部の書込経路（`.mvault/tx/`・`.mvault/backup/`・OPFS のアプリ領域。§4.3・§4.4・§9.1・§11.3）のみ許可。その他の要求は**拒否** |
 
 - 違反エントリは読み込みレポートの隔離リストへ記録し、VFS には載せない。R4〜R6 の警告対象は VFS に載せるが、書込・出力不可のフラグを立てる。
-- PathGuard は fast-check によるプロパティテスト（任意の Unicode、区切り混在）と既知の攻撃コーパス（Zip Slip、Zip Slip の変種、`\` 区切り変種、予約名、深さ超過）で検証する（MUST、§14）。
+- PathGuard は fast-check（現状未導入。M1 で再追加）によるプロパティテスト（任意の Unicode、区切り混在）と既知の攻撃コーパス（Zip Slip、Zip Slip の変種、`\` 区切り変種、予約名、深さ超過）で検証する（MUST、§14）。
 
 <a id="section-5-4"></a>
 ### 5.4 アーカイブ展開の上限（SEC-ARC）

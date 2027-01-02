@@ -27,18 +27,18 @@
 ### 3.1 4 層構造と依存規則
 
 ```text
-[1] UI           src/app, src/features, src/store   → core と vfs の公開 API のみ参照
-[2] Application  src/core, src/parsers              → vfs, storage のみ参照（UI 参照禁止）
-[3] VFS/Storage  src/vfs, src/storage, src/security → 抽象 I/O（ContentSource）のみ参照
-[4] Adapters     src/adapters, src/workers          → 抽象 I/O を実装（FSA・OPFS・hash-wasm はここだけ。zip.js は本層の Worker と parsers の `ArchiveReader`（§4.2）でのみ使用）
+[1] UI           src/app, src/features, src/shared/ui, src/shared/components, src/shared/hooks, src/shared/stores → core と vfs の公開 API のみ参照
+[2] Application  src/shared/core, src/shared/lib              → vfs, storage のみ参照（UI 参照禁止）
+[3] VFS/Storage  src/shared/infra/vfs, src/shared/infra/storage, src/shared/infra/security → 抽象 I/O（ContentSource）のみ参照
+[4] Adapters     src/shared/infra/adapters, src/shared/infra/workers → 抽象 I/O を実装（FSA・OPFS・hash-wasm はここだけ。zip.js は本層の Worker と parsers の `ArchiveReader`（§4.2）でのみ使用）
 ```
 
-- **AR-1** 依存は上位から下位への単方向。循環は禁止。
+- **AR-1** 依存は上位から下位への単方向。循環は禁止。境界規則は `.dependency-cruiser.cjs`（`bun run depcruise`、`check:all` に含む）で検査する。
 - **AR-2** 層 3 は `FileSystem*Handle`、hash-wasm を import しない。**zip.js は parsers のアーカイブ読み取り（`ArchiveReader`、§4.2）のために層 2 から import を許可する — アーカイブを安全な値へ変換する責務のため。書き出し（`ZipWriter`）は `zip-write.worker`（層 4）に限る。** 内容の実体解決は、層 4 が登録する `SourceRegistry`（`sourceId` → `ContentSource`）へ委譲する。**書込側も同じ抽象に含める:** 層 3 は `ContentSource`（読）と `ContentSink`（書: `write` / `rename` / `delete` の**ポート**）のみを知り、実装（FSA・OPFS・zip writer）は層 4 が `SourceRegistry` へ登録する。層 2 の `SyncTransaction` はこのポート経由で書き、AR-2・AR-3 を破らない。
-- **AR-3** UI は `adapters/` を直接 import しない。（例外: `src/app/` のコンポジションルートのみがアダプタを生成・登録できる。機能コードからの import は禁止のまま）
+- **AR-3** UI（`src/app/`・`src/features/`・`src/shared/components/`・`src/shared/ui/`・`src/shared/hooks/`・`src/shared/stores/`）は `src/shared/infra/adapters/` と `src/shared/infra/workers/` を直接 import しない。アダプタの生成は層 2 の `src/shared/core/` 経由で行う。**2026-12-29 に例外 1 件（`features/instance/lib/exporting.ts` の adapters 直接 import）を `src/shared/core/zip.ts` 経由に修正し、0 件。** UI からの直接 import は `.dependency-cruiser.cjs` の `ui-must-not-import-adapters-or-workers` で検査する。
 - **AR-4** すべての状態変更は `VfsCommandBus` 経由で行う（M1 から有効。§4.4）。
-- **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts` を `bun run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
-- AR-1〜AR-3 は `dependency-cruiser` を CI に組み込み、違反でビルドを失敗させる（MUST）。
+- **AR-5** `eval`、`new Function`、**引数がリテラル文字列でない動的 `import()`**（例: `import(変数)`）、`dangerouslySetInnerHTML` は禁止。`React.lazy(() => import('./literal.js'))` のように**引数がリテラルの遅延チャンク**は NFR-P7 のために必須であり許可する。検査は **Biome**（`security/noGlobalEval` が `eval`、`lint/nursery/noImpliedEval` が `new Function` と文字列引数の動的評価、`security/noDangerouslySetInnerHtml`）＋ CI の追加 AST チェック（`scripts/check-literal-imports.ts`（未実装）を `bun run` で実行し、動的 import の引数がリテラル文字列であることと `new Function` の不在を確認。nursery ルールは不安定のため CI でも併せて検査する）で行う（MUST）。
+- AR-1〜AR-3 は `dependency-cruiser` で検査し、違反でビルドを失敗させる（MUST）。**現状**: 循環禁止・shared から上位層（app・features）への依存禁止・features から app への依存禁止・feature 間の公開 API（`index.ts`）経由のみは `.dependency-cruiser.cjs` で導入済み（`bun run depcruise`、`check:all` に含む）。**AR-3 は導入済み**。**AR-2（層 3 の禁止 import）は未導入**で、M1 で追加する。
 - **ID の取り扱い:** 本節の規則 ID は **AR-** を用いる。PathGuard 規則 ID（§5.3、**R1〜R12**）とは別体系であり、本文中の「（R?）」参照はすべて §5.3 を指す。脅威 ID は §5.1 の **T1〜T7**。
 
 <a id="section-3-2"></a>
@@ -52,13 +52,13 @@
 | 状態 | Zustand | UI 状態のみ。ドメイン状態の正は VFS と EventLog |
 | ZIP | `@zip.js/zip.js` | ストリーム入力出力、カスタム Writer。読み込み・書き出しとも Worker 内で実行（§3.3） |
 | ハッシュ | `hash-wasm` | **SHA-512 を既定**。SHA-1 は要求時のみ（§7.3） |
-| パーサ | `smol-toml`、`json5`、`prismarine-nbt` |  |
-| API 検証 | `valibot` | 外部レスポンスは境界でスキーマ検証 |
+| パーサ | `smol-toml`、`json5`、`nbtify` | NBT の読み取りに使う |
+| API 検証 | `zod` | 外部レスポンスは境界でスキーマ検証（テンプレートと同じ） |
 | Markdown 表示 | `react-markdown` + `rehype-sanitize` | 生 HTML は無効（§5.2） |
 | エディタ | `@uiw/react-codemirror` | 遅延チャンク |
 | ストレージ | `idb` + OPFS |  |
 | PWA | `vite-plugin-pwa` |  |
-| テスト | Vitest、fast-check、Playwright | §14 |
+| テスト | Vitest、fast-check（現状未導入。M1 で再追加）、Playwright | §14 |
 | Schematic 3D（FR-22、M6 任意） | `Schem-at/schematic-renderer` | **AGPL-3.0**。§10.4 の方針に従う |
 | ワールドマップ MCA 読込（FR-25、M6） | `mca-json` | Anvil / NBT 読込の基盤。読み取り API に限定し、外部 `.mcc` と本仕様の上限・境界検証はアダプターで補う。現行参照版 2.0.0。ライセンスと browser bundle を M0 で確認 |
 | ワールドマップ 3D（FR-25、M6） | `deepslate` + `gl-matrix` + `minecraft-data` | `deepslate` はブロック／地形のモデル・描画、`gl-matrix` は座標変換、`minecraft-data` は版別ブロック・バイオーム情報と旧数値 ID の対応データの供給元にする。現行参照版はそれぞれ 0.27.3 / 3.4.4 / 3.120.0（2026-12-13 確認）。全依存の正確な pin、ライセンス、Worker / Vite 8 での browser bundle と版別データ網羅性は M0 で検証し、§10.5 に記録する。実行時には minecraft-data の全データを含めず、必要なブロック・バイオーム・legacy 対応表だけを生成し、対象版ごとに遅延読込する |
@@ -66,10 +66,42 @@
 | パック作成（FR-28・FR-29、M7） | 既存の JSON 編集（`@uiw/react-codemirror`）＋ `zip.js` | `pack.mcmeta` の生成と検証、`assets/`・`data/` の編集、ZIP 書出は既存の経路（§12.4・§9.2）を流用する。新規依存は追加しない |
 | インスタンス登録（FR-33、M7） | FSA（`showDirectoryPicker`）＋ ZIP 読み込み | 既存の Mode A / Mode B 経路を流用。`mojo_instance.json` の読取は新規の小さなパーサで行う |
 
-- ロックファイル（`bun.lock`）をコミットし、CI では **`bun ci`（= `bun install --frozen-lockfile`）** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 1209600`（14 日）で遅延し、依存の自動更新 PR も「公開から 14 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
+- この表は**固定リストではない**。開発中に必要になったライブラリは追加してよい。追加時はこの表・§10.5 のライセンス確認・§6.5 の依存方針を同じ変更で更新する。
+
+**現状（2026-12-29・受領アプリ取り込み後）:** Vite 8（8.4.5）・Vitest（5.1.2）・React 19・Tailwind CSS 4・`zod`・`nbtify`・`@zip.js/zip.js`・`hash-wasm`・`idb` は導入済みです。受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、`bun run check` の 9 ゲート（うち「アプリテスト」は Vitest）で検証しています。**未導入は Playwright・fast-check のアプリ側適用・`trustedDependencies`・`bun audit` の CI ゲート**です（現状の依存監査は OSV-Scanner）。PWA は `vite-plugin-pwa`（2.0.0）に移行済みです（T-012）。Service Worker はビルド時に生成し、同一オリジンのビルド成果物だけをプリキャッシュします。外部フォントの自前配信（T-014）と更新案内ダイアログ（T-015）は未着手です。`bunfig.toml` の `minimumReleaseAge` は導入済みです。
+
+- ロックファイル（`bun.lock`）をコミットし、CI では **`bun install --frozen-lockfile`** のみで導入する。依存のインストール時スクリプトは既定で実行せず、必要なものだけを `trustedDependencies` に許可リストとして明示する（`bun pm untrusted` で確認。§5.2）。新しすぎる依存は `bunfig.toml` の `[install]` セクションの `minimumReleaseAge = 604800`（7 日）で遅延し、依存の自動更新 PR も「公開から 7 日未満のバージョン」を対象外とする。外部 CDN からのスクリプト読込は禁止し、全て自己配信する。
 
 <a id="section-3-3"></a>
 ### 3.3 ディレクトリ構成
+
+**取り込み済み（2026-12-29）。** 受領アプリ（`upload/claude-fable-5.2-max.zip`）を取り込み、2026-12-30 に Feature-based 構造へ再編しました（仕様 §3.1 の層は `src/app/`・`src/features/`・`src/shared/` に対応づけ。2026-12-30 の構造リファクタリングで `app/`・`features/`・`shared/` の 3 層へ移し、境界は `bun run depcruise` で検査）。`features/auth/`・`features/dashboard/`・`pages/`・`routes/` は、現時点で置く中身がないため作っていません（空のプレースホルダは作らない方針）。現状の `src/` は次のとおりです。
+
+```text
+src/
+├── app/                       # 組み立て層（features・shared を使う）
+│   ├── App.tsx, main.tsx, connectivity.ts
+│   ├── layout/                # AppShell, TaskBanner
+│   └── styles/index.css       # Tailwind・テーマ変数
+├── features/                  # タブ単位の機能（公開 API は各 feature の index.ts のみ）
+│   ├── content/               # components/, lib/（actions・migration）
+│   ├── instance/              # components/, lib/（exporting）
+│   ├── search/                # components/
+│   ├── settings/              # components/, lib/（optionsTxt）
+│   └── worlds/                # components/
+└── shared/                    # 共有層（app・features に依存しない）
+    ├── components/            # media・gates・ManualDownloadList・Lightbox
+    ├── core/                  # 解析・同期・インスタンス・Modrinth・mrpack・session（層 2）
+    ├── hooks/                 # useBackDismiss（戻る操作で閉じる）
+    ├── infra/                 # adapters・security・storage・vfs・workers（層 3・4）
+    ├── lib/                   # deps・parsers・format・utils・files（純粋 TS）
+    ├── stores/                # instance, ui, dryrun（zustand）
+    ├── theme/                 # color・motion・fonts
+    ├── types/                 # index.ts（ドメイン型）, vfs.ts（VFS の型）
+    └── ui/                    # Button, Chip, Switch, Icon など共通 UI
+```
+
+以下は M1 以降で埋める目標構成です（未作成のファイルを含む）。配置名は現行構成に読み替える: `app/` は `src/app/`、`design/` は `src/shared/theme/`、`store/` は `src/shared/stores/`、`core/`・`parsers/`・`vfs/`・`storage/`・`security/`・`adapters/`・`workers/` は `src/shared/` 配下（`core/`・`lib/`・`infra/` のいずれか）。
 
 ```text
 src/
@@ -100,7 +132,7 @@ src/
 ├── features/     # importer, content-manager, dependency-modal, migration-wizard,
 │                 # explorer, sync-backup, editors, viewers (M6: schematic3d/, world-map/),
 │                 # (M7: saves/, world-builder/, pack-builder/, instance-register/)
-└── scripts/      # CI 用チェック（check-literal-imports.ts。`bun run` で実行）
+└── scripts/      # CI 用チェック（check-literal-imports.ts は未実装。実装時に `bun run` で実行）
 ```
 
 - **ZIP の読み込み（中央ディレクトリ解析・エントリ走査・メタデータ展開・ハッシュ計算）は `zip-read.worker.ts` 内で実行する**（NFR-P2: メインスレッドで 50 ms 超の Long Task を発生させない）。メインスレッドは進捗表示と結果の受け渡しだけを行う。`ReadableStream` の Worker 転送が使えない環境では、`arrayBuffer` 経由のフォールバック（メモリバジェット §6.3 の制約つき）に切り替える。

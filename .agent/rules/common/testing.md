@@ -26,6 +26,8 @@ paths:
 
 ## Minimum Test Coverage: 80%
 
+> 目標値である。計測コマンドはプロジェクトごとに `AGENTS.md` §6.1 へ記録し、記録が無い間は「未計測」として扱う（このリポジトリでは 2026-12-29 現在、未計測）。
+
 Test Types (ALL required):
 1. **Unit Tests** - Individual functions, utilities, components
 2. **Integration Tests** - API endpoints, database operations

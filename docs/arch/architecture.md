@@ -6,24 +6,29 @@
 
 ```
 MineVault/
-├── AGENTS.md              # 作業規約（§1〜§5・§7・§8は汎用、§6は MineVault 固有）
-├── CLAUDE.md              # AGENTS.md への symlink
-├── .claude -> .agent      # .agent への symlink
+├── AGENTS.md              # 作業規約（§1〜§5・§7 は汎用、§6 は MineVault 固有）
 ├── README.md              # プロジェクトの概要
 ├── LICENSE
-├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks / setup）
-├── package.json / bun.lock # Bun の依存・検証・setup の入口
-├── patches/               # Bun install で適用する agents-md-lint の修正
-├── .githooks/             # Bun 検証と commit-msg フック
+├── Makefile               # Bun コマンドの互換入口（check / links / mermaid / agents / lang / index / knip / test / hooks）
+├── package.json / bun.lock # Bun の依存・検証の入口
+├── bunfig.toml            # 依存導入の方針（公開 7 日未満の版を入れない）
+├── .githooks/             # Bun 検証と commit-msg / pre-commit フック（chain-legacy は既存フックの連鎖）
 ├── biome.json             # JSON / JS / TS / CSS の整形と lint
-├── tsconfig.json          # 型検査の対象（scripts/ と tests/）
+├── tsconfig.json          # 型検査の対象（scripts/ と tests/gates/）
+├── tsconfig.app.json      # アプリ（src/・tests/app/）の型検査設定（@/ のパス解決を含む）
+├── vite.config.ts         # Vite 8 のビルド設定と Vitest の設定（@/workers/pool を tests/app/poolShim.ts に差し替え）
+├── index.html             # アプリの入口
+├── public/                # アイコン・manifest（Service Worker は vite-plugin-pwa がビルド時に生成）
+├── src/                   # アプリ本体（`@app/`・`@features/`・`@shared/` と `@/` の alias。app / features / shared の 3 層）
+│   ├── app/               # 組み立て（App.tsx・main.tsx・connectivity.ts・layout/・styles/）
+│   ├── features/          # タブ単位の機能（content / instance / search / settings / worlds。公開 API は各 index.ts）
+│   └── shared/            # 共通部品（core・lib・infra・ui・components・hooks・stores・theme・types）
+├── .dependency-cruiser.cjs # 層の境界規則（`bun run depcruise`）
 ├── knip.jsonc             # 未使用コード・依存の独立ゲート設定
 ├── .editorconfig          # エディタ間の基本書式
 ├── .gitleaks.toml         # 秘密情報検出の許可リスト
 ├── .gitignore
 ├── scripts/               # Bun の TypeScript CLI と検査
-│   ├── setup.ts / setup_manifest.ts / setup_schema.ts # 初期設定・選択肢・Zod スキーマ
-│   ├── verify_generated.ts # 生成物の静的検査・明示ビルド
 │   ├── check.ts / check_agents.ts / walk.ts # 全ゲート・指示ファイル・ファイル列挙
 │   ├── check_index.ts     # 入口索引と frontmatter
 │   ├── check_doc_links.ts # Markdown の内部リンク
@@ -32,19 +37,23 @@ MineVault/
 │   ├── check_commit.ts / conventional_commit.ts # コミットメッセージ形式
 │   ├── git_report.ts      # 読み取り専用の Git/PR レポート
 │   └── install_hooks.ts   # Git フックの安全な導入
-├── tests/                 # セットアップ・スキーマ・コミット・Git レポート・フック・knip・計画検証・索引の回帰テスト
+├── tests/                 # テストの 3 階層
+│   ├── app/               # アプリの結合テスト（Vitest。bun run test:app。Worker は poolShim に差し替え）
+│   ├── gates/             # 検査スクリプト・Git・フック・索引・AGENTS.md・文書規約の回帰テスト（bun test tests/gates）
+│   └── fixtures/          # actionlint / zizmor の負例
 ├── .github/               # CI・リリース・依存関係レビュー・dependabot
-├── .agent/                # Agent の設定と知識（.claude はここへの symlink）
+├── .agent/                # Agent の設定と知識
 │   ├── README.md          # .agent/ の説明
 │   ├── THIRD_PARTY_NOTICES.md # 取り込んだ上流 OSS のライセンス表示
 │   ├── settings.json      # 共有設定（permissions・hooks・env）
-│   ├── rules/             # トピック別ルール（プロジェクト固有: project-template.md）
+│   ├── rules/             # トピック別ルール
 │   ├── skills/            # 分野別ノウハウ（入口: skills/index.md）
 │   ├── hooks/             # トリガー別の手順（.md）と実行スクリプト（.sh）
 │   ├── agents/            # サブエージェントの定義
 │   ├── commands/          # 単一ファイルのプロンプト
 │   ├── output-styles/     # 出力スタイル
 │   └── workflows/         # 複数エージェントをまとめる手順
+├── upload/                # 受領アプリのソース ZIP（claude-fable-5.2-max.zip。編集せず取り込み時に展開）
 └── docs/                  # ドキュメント（目次: docs/README.md）
     ├── task-list.md       # 進捗の正本（タスク・証拠）
     ├── arch/              # 仕様（spec.md は章別仕様の目次、spec/ に本文）
@@ -87,4 +96,4 @@ MineVault/
 - 図の正本は `.md` 内の Mermaid ソースで、生成物の画像をリポジトリに置かない。図の検証は `make mermaid`。
 - `.agent` の入口索引（rules / skills / hooks）・`docs/README.md` の網羅・skills/agents の frontmatter は `make index`（`bun run check` の 1 ゲート）で検査する。索引の内容の妥当性はレビューで確認する。
 - `scripts/` の検証スクリプトは TypeScript / Bun を前提とする。日本語判定には Bun 管理の `iconv-lite` を用いる。
-- `biome.json` は `.agent/skills` と `.agent/workflows` を除外し、`tsconfig.json` の型検査は `scripts/` と `tests/` を対象にする。スキル内のサンプルコードは言語ゲートと knip の対象で、Biome・型検査の対象外。
+- `biome.json` は `.agent/skills` と `.agent/workflows` を除外し、`tsconfig.json` の型検査は `scripts/` と `tests/gates/` を対象にする。スキル内のサンプルコードは言語ゲートと knip の対象で、Biome・型検査の対象外。

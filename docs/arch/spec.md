@@ -5,7 +5,7 @@
 - **文書ステータス:** Draft for M0a。M1 着手前に §13.1 の M0a 通過が必要です。
 - **受領原本:** [Minecraft 管理Webツール 完全仕様 v2.8.md](../upload/Minecraft%20管理Webツール%20完全仕様%20v2.8.md)（`docs/upload/` に未加工で保管）。
 - **仕様の正本:** このページと下記 9 ファイルを合わせた文書群です。更新時は該当する章ファイルとこの目次を同時に整合させます。
-- **ツール方針:** 製品のユニット／統合テストは Vitest。テンプレート自身の検証テストである `bun test` とは別です。Vitest の実導入・互換性は M0 / M1 で確認します。
+- **ツール方針:** 製品のユニット／統合テストは Vitest。検査スクリプトの `bun test`（`tests/gates`）とは別です。Vitest の実導入・互換性は M0 / M1 で確認します。
 
 ## 目的別の読み方
 
@@ -39,4 +39,6 @@
 
 - 節番号（例: §8.6）と `FR-` / `NFR-` / `SEC-` 要件 ID は受領原本との対応を保つため変更していません。各ファイルの先頭にそのファイル内の見出し一覧があります。
 - 「Draft for M0a」は実装前の検証待ちを示します。仕様書を分割したことは、製品実装や M0a 検証の完了を意味しません。
+- **未作成の参照先:** 本文が参照する（計画上の配置を含む）`src/features/viewers/schematic3d/`・`src/parsers/mca/`・`docs/research/POSITIONING_RESEARCH.md`・`docs/research/MODRINTH_TERMS_RESEARCH.md`・`docs/arch/compat-matrix.md`・`docs/arch/licenses.md`・`pack-formats.json`・`game-version-dates.json`・`compat-rules.json`・`fixtures/attacks/`・`fixtures/real/` はまだありません（多くは M0 で作成します）。
+- **§17（ワールドマップ）と §18（統合IDE）は受領原本に無い追加節です。** 正本だけにあり、T-007 / T-008 で追加しました。原本に対応する章はありません。
 - 未受領の改訂履歴と対応表は [upload 索引](../upload/README.md) を確認してください。

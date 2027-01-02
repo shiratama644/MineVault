@@ -1,11 +1,11 @@
 # .agent/ — Agent設定ディレクトリ
 
-> 本ディレクトリは Claude Code の `.claude/` 構成に準拠する。リポジトリ直下の `.claude` は本ディレクトリへの **symlink**、`CLAUDE.md` は `AGENTS.md` への **symlink** で、Claude Code はどちらの名前でも同じ内容を読む。
+> 本ディレクトリは Claude Code の `.claude/` 構成に準拠する。ただし本リポジトリはツール別の別名ファイルや symlink を置かず、正本は `AGENTS.md` と `.agent/` のみとする。
 > 公式仕様: https://code.claude.com/docs/en/claude-directory.md
 >
-> **指示ファイルの正本 `AGENTS.md` はツール非依存の公開標準**（Linux Foundation の Agentic AI Foundation が管理。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが読む）。`.agent/` の構成は Claude Code 準拠だが、`AGENTS.md` 側は特定ツールの書式に寄せない。どちらが何を読むかは `AGENTS.md §8.2` とリポジトリ直下 `README.md` の「どのツールで読まれるか」を参照。
+> **指示ファイルの正本 `AGENTS.md` はツール非依存の公開標準**（Linux Foundation の Agentic AI Foundation が管理。Codex / Claude Code / Cursor / Copilot coding agent ほか 24+ ツールが読む）。`.agent/` の構成は Claude Code 準拠だが、`AGENTS.md` 側は特定ツールの書式に寄せない。どちらが何を読むかはリポジトリ直下 `README.md` の「どのツールで読まれるか」を参照。
 >
-> `.agent/hooks/` の Claude Code フックは `sh` と標準的な Unix コマンドで動く。検証・セットアップ・Git フックは Bun を前提とする（`bun run check` / `bun run setup`）。
+> `.agent/hooks/` の Claude Code フックは `sh` と標準的な Unix コマンドで動く。検証・セットアップ・Git フックは Bun を前提とする（`bun run check`）。
 
 ## ディレクトリ構成
 
@@ -25,7 +25,7 @@
 │   ├── block-dangerous-git.sh # PreToolUse(Bash): 破壊的 git 操作のブロック
 │   ├── pre-edit-guard.sh      # PreToolUse(Edit/Write): 編集禁止領域ブロック
 │   └── post-edit-verify.sh    # PostToolUse: 事後検証
-├── commands/                  # スラッシュコマンド（commit, test, code-review, checkpoint, plan, update-docs, project-init）
+├── commands/                  # スラッシュコマンド（commit, test, code-review, checkpoint, plan, update-docs）
 ├── output-styles/             # 出力スタイル（concise, detailed）
 ├── workflows/                 # 動的ワークフロー（複数サブエージェントを束ねる）
 └── agent-memory/              # サブエージェント永続メモリ（自動生成・gitignore）
@@ -54,7 +54,7 @@
 | 公式 `.claude/` | 本テンプレート | 備考 |
 |---|---|---|
 | — | `hooks/` | 手順 `.md` ＋ 実行 `.sh`。登録は公式どおり `settings.json` の `hooks` 経由 |
-| `CLAUDE.md` | `CLAUDE.md` → `AGENTS.md`（symlink） | 正本は `AGENTS.md`。どちらの名前でも同じ内容が読まれる |
+| `CLAUDE.md` | （置かない） | 正本はリポジトリ直下の `AGENTS.md`。別名ファイルと symlink は作らない |
 
 `rules/`・`skills/`・`hooks/` の各ディレクトリ直下には **`index.md`**（入口）を置く。
 
@@ -82,20 +82,7 @@ sh .agent/hooks/session-start.sh | head -c 200                                  
 - **agents/** は `name`, `description`, `tools`, `model` 等の frontmatter + システムプロンプト本文。
 - **hooks/** は手順(.md)と実行スクリプト(.sh)の両方を置く。`SessionStart` は `AGENTS.md §1.3` への入口を注入し、`pre-task` → `verify-commit` → `log-task` で目的・検証・報告をつなぐ。実行登録は `settings.json` の `hooks` で行う。
 - **workflows/** の `implement-task.js` は探索・計画・テスト観点・検証計画まで。**実装や検証の成功を保証しない**（戻り値 `ready_for_implementation`）。
+- **記憶の同期**: 再利用できる知見は該当の `skills/<name>/SKILL.md` に反映し、`skills/index.md` の該当行を同じ変更で直す。新スキルは読み方ガイドと一覧の両方に追記する。汎用的な作業規約は `rules/` に追加し、`paths` で発火条件を絞る。
 - 作業用ログはテンプレートに同梱しない。進捗・検証証拠は `docs/task-list.md` に記録する。
 - 上流から取り込んだ skill / agent / command / hook は出典を `skills/index.md` と `THIRD_PARTY_NOTICES.md` に記録する。
 - 入口索引（rules / skills / hooks）・`docs/README.md`・skills/agents の frontmatter は `bun run index`（`bun run check` に含む）が検査する。
-
-## 新規プロジェクトへの適用手順
-
-Agent に任せる（推奨）: 「初期設定して」と依頼し、[`.agent/skills/project-init/SKILL.md`](./skills/project-init/SKILL.md) に従う。質問 → 計画の承認 → 文書と Agent 設定の書き換え。承認前にファイルを触らせない。
-
-自分で書く場合:
-
-1. GitHubで「Use this template」から新規リポジトリ作成
-2. `AGENTS.md §6` にプロジェクト固有のルールを追記（特に §6.1 に検証コマンドを記録）
-3. `.agent/skills/project-overview/SKILL.md` をプロジェクト用に書き換え
-4. `README.md` をプロジェクト用に書き換え
-5. `docs/` を必要に応じて整理（`docs/README.md` の目次も更新）
-6. 分野に合わない skill（例: Web 専用の `e2e`、ソフトウェア専用の `import-boundaries`）は削除してよい（独断では削らない）
-7. ファイル名は短く正確、ハイフン最大1つ（例: `yaml-top.test.ts` OK）
